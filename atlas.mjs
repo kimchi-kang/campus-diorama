@@ -1,0 +1,56 @@
+import {readFileSync as read,writeFileSync as write,existsSync} from 'node:fs'
+const schools=[
+['knu','경북대학교','대구'],['kangwon','강원대학교','춘천'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕']]
+// 화면(app.html)에 엔진 코드와 학교 10곳의 자료를 모두 넣어 index.html 하나로 만든다.
+const safe=t=>t.replaceAll('</script','<\\/script'),block=(id,type,text)=>`<script id="${id}" type="${type}">${safe(text)}</script>\n`
+const engine=['detail','material','facade','scenery','landscape','blueprint'].map(f=>read(f+'.js','utf8')).join('\n')
+let sources=block('lib-three','text/plain',read('three.min.js','utf8'))+block('engine','text/plain','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read('world.js','utf8')+'\n'+read('controls.js','utf8'))
+const list=[]
+for(const [code,name,campus] of schools){
+ const data=read('data/'+code+'.json','utf8'),own='designs/'+code+'.js',thumb='thumbs/'+code+'.jpg'
+ sources+=block('data-'+code,'application/json',data.replaceAll('<','\\u003c'))
+ if(existsSync(own))sources+=block('design-'+code,'text/plain',read(own,'utf8'))
+ list.push({code,name,campus,count:JSON.parse(data).buildings.length,image:existsSync(thumb)?'data:image/jpeg;base64,'+read(thumb).toString('base64'):''})
+}
+write('index.html',read('app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
+const rows=[]
+for(const [code,name] of schools){
+ const d=JSON.parse(read('data/'+code+'.json','utf8'))
+ d.buildings.forEach(([title,n],i)=>{
+ const ref=d.comparison[i]
+ rows.push([name,title||'이름 미등록 건물 '+(i+1),n||'',ref.state,ref.roof,ref.src,'index.html#'+code+'/b'+i,ref.angles||[]])
+ })
+}
+write('buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
+body{max-width:1120px;margin:4vw auto;font:15px system-ui;color:#14223d;padding:16px;background:#f8faf9}a{color:#24489c}h1{font-size:30px}p{line-height:1.7}input,select{padding:12px;max-width:90%;font:inherit;border:1px solid #ccc;border-radius:7px;margin:4px 6px 8px 0}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dbe5e2}th{position:sticky;top:0;background:#24489c;color:white}i{display:inline-block;width:22px;height:16px;border-radius:3px;vertical-align:middle}section{overflow:auto;max-height:68vh}small{font-size:13px;color:#3f6a61}</style>
+<a href="index.html">← 캠퍼스 디오라마</a><h1>건물별 대조 기록</h1>
+<p>건물 이름을 선택하면 입구 주변의 3D 모형이 열립니다. 지붕 색은 위성영상 안쪽에서 추출한 표본입니다. 사진과 로드뷰는 촬영 당시의 모습이며, 일부 주변 건물과 수목도 포함됩니다.</p>
+<p><small>로드뷰 육안 참고, 네이버 거리뷰 참고, 공식 사진 참고는 사진을 직접 보고 재질과 입면을 정한 건물입니다. 로드뷰 가림과 지붕 색 표본은 외벽을 확인하지 못해 가까운 확인 건물의 재질로 추정했습니다. 층수는 지도에 등록된 값만 표시합니다. 추가 자료는 사진에서 확인 가능한 면에 한해 기록했습니다. 공식 사진의 촬영일은 불명입니다.</small></p>
+<select id="uni" aria-label="대학교"><option value="">전체 대학</option></select><select id="statusFilter" aria-label="참고 자료"><option value="">전체 자료</option></select>
+<input type="search" id="term" placeholder="건물 이름 검색"><b id="amount"></b>
+<section><table><thead><tr><th>대학</th><th>건물 · 걷기</th><th>지도 층수</th><th>지붕</th><th>대조 상태</th><th>자료</th></tr></thead><tbody id="items"></tbody></table></section>
+<script>
+const data=${JSON.stringify(rows).replaceAll('<','\\u003c')}
+for(const [select,i] of [[uni,0],[statusFilter,3]])for(const s of new Set(data.map(row=>row[i])))select.add(new Option(s,s))
+function refresh(){
+ items.replaceChildren()
+ for(const [school,name,n,state,color,url,link,angles] of data){
+ if(uni.value&&uni.value!==school||statusFilter.value&&state!==statusFilter.value||!name.toLowerCase().includes(term.value.trim().toLowerCase()))continue
+ const tr=items.insertRow()
+ tr.insertCell().textContent=school
+ const a=document.createElement('a');a.href=link;a.textContent=name;tr.insertCell().append(a)
+ tr.insertCell().textContent=n?n+'층':'—'
+ const swatch=document.createElement('i');swatch.style.background=color;swatch.title=color;tr.insertCell().append(swatch)
+ tr.insertCell().textContent=state
+ const ref=tr.insertCell()
+ if(url){const source=document.createElement('a');source.href=url;source.target='_blank';source.rel='noopener';source.textContent=url.includes('kakao')?'카카오 ↗':'사진 ↗';ref.append(source)}
+ for(const angle of angles){
+ const src=document.createElement('a');src.target='_blank';src.href=angle.url;src.rel='noopener';src.textContent=angle.source+' ↗';src.title=angle.note
+ const note=document.createElement('small');note.textContent=angle.note;note.style.cssText='display:block;white-space:normal;max-width:24em;line-height:1.4'
+ ref.append(document.createElement('br'),src,note)
+ }
+ }
+ amount.textContent=items.rows.length+'동'
+}
+uni.onchange=statusFilter.onchange=term.oninput=refresh;refresh()
+</script></html>`)

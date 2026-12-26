@@ -1,0 +1,253 @@
+'use strict'
+const T=THREE,S=D.size,half=S/2,scene=new T.Scene(),model=new T.Group()
+scene.add(model)
+const R=new T.WebGLRenderer({alpha:true,antialias:true}),el=R.domElement
+document.body.append(el)
+R.setPixelRatio(Math.min(devicePixelRatio,1.75))
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
+const sun=new T.DirectionalLight(0xfff1da,2.64)
+sun.position.set(-S,S*1.45,S*.64);sun.castShadow=true
+Object.assign(sun.shadow.camera,{left:-S*.72,right:S*.72,top:S*.72,bottom:-S*.72,near:1,far:S*4})
+sun.shadow.mapSize.set(4096,4096);sun.shadow.normalBias=.14
+const ambient=new T.HemisphereLight(0xe5f0ff,0xd6cabb,1.36)
+scene.add(sun,ambient)
+let seed=412
+const rand=()=> (seed=seed*16807%2147483647)/2147483647
+const pick=a=>a[Math.floor(rand()*a.length)]
+const clamp=(v,a,b)=>Math.min(b,Math.max(v,a))
+const lerp=(a,b,t)=>a+(b-a)*t
+function level(x,z){return groundAt(x,z)}
+function surface(w,h=w){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')
+}
+function texture(g){
+ const t=new T.CanvasTexture(g.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t
+}
+const res=4096
+function groundCanvas(){
+ const g=surface(res);g.scale(res/S,res/S);g.translate(half,half);g.lineJoin='round';g.lineCap='round';return g
+}
+function line(g,p){g.beginPath();for(const [x,z] of p)g.lineTo(x,z)}
+const mask=groundCanvas(),g=groundCanvas()
+mask.fillStyle='white';line(mask,D.edge);mask.fill()
+g.fillStyle='#97a371';g.fillRect(-half,-half,S,S)
+for(let i=0;i<42000;i++){
+ g.fillStyle=pick(['#404b2812','#f2e3bc19','#9d906522'])
+ g.beginPath();g.arc((rand()-.5)*S,(rand()-.5)*S,rand()*12,0,7);g.fill()
+}
+const colors={wood:'#516940',forest:'#516940',parking:'#92928d',track:'#b96f55',pitch:'#54805a',water:'#737a58',farmland:'#a7905f',grass:'#8fa666',sand:'#c8ad82'}
+for(const [kind,p,sport] of D.areas){
+ line(g,p);g.fillStyle=kind==='pitch'||kind==='track'?'#'+courtColor(kind,sport,D.areas.findIndex(a=>a[1]===p))[1].toString(16).padStart(6,'0'):colors[kind]||'#809562';g.fill();if(kind==='water')for(const [x,z,r] of land.islet){g.beginPath();g.arc(x,z,r,0,7);g.fillStyle='#8a8f5c';g.fill()}
+ if(kind==='pitch'||kind==='track'){
+ g.closePath();g.strokeStyle='#eadfc7';g.lineWidth=.45;g.stroke()
+ }
+ if(kind==='parking'){
+ g.save();g.clip();g.fillStyle='#ddd9c8'
+ const x=p.map(q=>q[0]),z=p.map(q=>q[1])
+ for(let a=Math.min(...x);a<Math.max(...x);a+=2.7)for(let b=Math.min(...z);b<Math.max(...z);b+=11)g.fillRect(a,b,.13,5)
+ g.restore()
+ }
+}
+for(const k of [0,1,2])for(const [w,p] of D.roads){
+ if(k===2&&w<7)continue
+ line(g,p);g.strokeStyle=k===0?'#c8bfae':k===1?(w===2?'#c9b8a4':'#747777'):'#e9d492'
+ g.lineWidth=k===0?w+2:k===1?w:.17;g.setLineDash(k===2?[3,4]:[]);g.stroke()
+}
+g.setLineDash([])
+for(const [,,p] of D.buildings){line(g,p);g.closePath();g.lineWidth=4;g.strokeStyle='#c1bdb0';g.stroke();g.fillStyle='#ada89c';g.fill()}
+const groundTex=texture(g),cut=texture(mask)
+cut.colorSpace=T.NoColorSpace
+shapeGround()
+const plane=new T.PlaneGeometry(S,S,GN,GN).rotateX(-Math.PI/2),pos=plane.attributes.position
+for(let i=0;i<pos.count;i++)pos.setY(i,level(pos.getX(i),pos.getZ(i)))
+plane.computeVertexNormals()
+const lawn=new T.Mesh(plane,new T.MeshStandardMaterial({map:groundTex,alphaMap:cut,alphaTest:.5}))
+lawn.receiveShadow=true;scene.add(lawn)
+const rim=[]
+function eachEdge(points,fn){
+ points.forEach(([x,z],i)=>{const [a,b]=points[(i+1)%points.length];fn(x,z,a,b,Math.hypot(a-x,b-z),-Math.atan2(b-z,a-x))})
+}
+eachEdge(D.edge,(x,z,a,b,len)=>{
+ const n=Math.ceil(len/6)
+ for(let j=0;j<n;j++){
+ const u=lerp(x,a,j/n),v=lerp(z,b,j/n),s=lerp(x,a,(j+1)/n),t=lerp(z,b,(j+1)/n)
+ const h=level(u,v),k=level(s,t)
+ rim.push(u,h,v,u,-15,v,s,k,t,s,k,t,u,-15,v,s,-15,t)
+ }
+})
+const side=new T.BufferGeometry();side.setAttribute('position',new T.Float32BufferAttribute(rim,3));side.computeVertexNormals()
+scene.add(new T.Mesh(side,new T.MeshStandardMaterial({color:0xab9880,side:T.DoubleSide})))
+const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,1),pole=new T.CylinderGeometry(.5,.5,1,10)
+const batch=new Map(),dummy=new T.Object3D()
+function part(x,y,z,w,h,d,color,rot=0,geo=cube){
+ dummy.position.set(x,y+h/2,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,rot,0);dummy.updateMatrix()
+ if(!batch.has(geo))batch.set(geo,[])
+ batch.get(geo).push([dummy.matrix.clone(),color])
+}
+const glassBox=new T.BoxGeometry()
+const glassMaterial=windowFinish()
+const targets=[],pickables=[]
+// 걸어서 지나갈 수 있는 구조물을 뺀 충돌 대상
+const solid=D.buildings.filter((b,i)=>!['deck','gate','pavilion'].includes(D.comparison[i].kind))
+const shapePoints=p=>p.map(([x,z])=>new T.Vector2(x,-z))
+const roofMats=[0x939994,0xb0b1a9,0x769890,0xa1a29b,0x718e80].map(color=>new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide}))
+function building([name,n,p,holes,wall,roof,ref],id){
+ const spec=D.comparison[id]
+ if(designs[id])return blueprint(name,n,p,ref,id,designs[id])
+ if(spec.kind)return special(name,p,id,spec.kind)
+ const shape=new T.Shape(shapePoints(p))
+ shape.holes=holes.filter(h=>h.length>=3).map(h=>new T.Path(shapePoints(h)))
+ const geometry=new T.ShapeGeometry(shape).rotateX(-Math.PI/2)
+ geometry.computeBoundingBox();const center=geometry.boundingBox.getCenter(new T.Vector3())
+ const area=Math.abs(T.ShapeUtils.area(shapePoints(p)))
+ const hq=isHQ(name),profile=profiles[D.id]
+ const mass=volumes(id,name,spec.h||n,p)
+ const floors=mass.base||(hq?({knu:3,pnu:5,pknu:8,cnu:4})[D.id]:0)||(/기숙|생활관|학사/.test(name)?9:area<130?1:area<430?2:area>1800?5:4)
+ const ys=[p,...holes].flat().map(([x,z])=>level(x,z)),bottom=Math.min(...ys)-.55,base=level(center.x,center.z),top=Math.max(base+3.85*floors,Math.max(...ys)+2.9)
+ const style=hq?2:spec.mat?palettes[spec.mat][1]:/글로벌플라자|테크노|국제관|컨벤션|학산도서관|INU CUBE/.test(name)?3:/다산관|박물관|인문|농업|공과/.test(name)||wall==='red'?0:/본관|본부/.test(name)?1:pick([0,1,1,2,4])
+ roofVolumes(id,name,mass,top,floors,spec)
+ const rp=geometry.attributes.position
+ for(let i=0;i<rp.count;i++)geometry.attributes.uv.setXY(i,rp.getX(i)/S+.5,.5-rp.getZ(i)/S)
+ const lid=new T.Mesh(geometry,roofMats[roof==='green'?2:id%5])
+ if(spec.roof){
+ const c=new T.Color(spec.roof).lerp(new T.Color(0xb9bcb6),.2)
+ const tint=new Float32Array(rp.count*3)
+ for(let q=0;q<rp.count;q++)c.toArray(tint,q*3)
+ geometry.setAttribute('color',new T.BufferAttribute(tint,3))
+ }
+ lid.position.y=top;lid.receiveShadow=lid.castShadow=true;model.add(lid)
+ const store=wallStore(),mapped=locateEntry(p,name)
+ let longest=0,entry,widest=0
+ eachEdge(p,(x,z,a,b,len)=>widest=Math.max(widest,len))
+ for(const loop of [p,...holes])eachEdge(loop,(x,z,a,b,len,rot)=>{
+ if(len<.03)return
+ const X=(x+a)/2,Z=(z+b)/2
+ if(loop===p&&len>longest){longest=len;entry=[X,Z,rot]}
+ if(hq&&len>2){
+ const side=inside(p,X+Math.sin(rot)*.15,Z+Math.cos(rot)*.15)?-1:1
+ const [,,,stone,frame,spacing,ratio,H]=profile
+ const count=Math.max(1,Math.round(len/spacing)),pitch=len/count
+ const place=(q,out,y,w,h,d,c,geo=cube)=>part(x+Math.cos(rot)*q+side*Math.sin(rot)*out,y,z-Math.sin(rot)*q+side*Math.cos(rot)*out,w,h,d,c,rot,geo)
+ place(len/2,.08,bottom,len,top-bottom,.2,stone)
+ for(let j=1;j<=floors;j++){
+ const y=top-j*3.85+(3.85-H)*.56
+ for(let i=0;i<count;i++){
+ const q=(i+.5)*pitch,W=pitch*ratio
+ place(q,.21,y-.07,W+.13,H+.14,.11,frame)
+ place(q,.275,y,W,H,.036,pick([0xc8dbe2,0x92a8b6,0x799aa8,0xa9c5ce]),glassBox)
+ place(q,.31,y,.063,H,.1,frame)
+ place(q,.31,y+H*.33,W,.075,.12,frame)
+ place(q,.31,y-.135,W+.26,.1,.48,stone)
+ if(ratio>.75)place(q-W/2,.32,y-.06,.095,H+.14,.34,frame)
+ }
+ place(len/2,.21,y+H+.15,len,.045,.14,0x938d82)
+ }
+}
+ // 짧은 측면은 실제로 창이 없는 경우가 많다. 출입구가 있는 면은 항상 창을 둔다.
+ const near=mapped&&closestPoint(mapped[0],mapped[1],x,z,a,b),front_=near&&Math.hypot(near[0]-mapped[0],near[1]-mapped[1])<.5
+ const blank=!hq&&loop===p&&!front_&&len>4&&len<widest*.4&&Math.abs(Math.sin(id*7.13+X*.37+Z*.71))<.42
+ pushWall(store,[x,z,a,b,len],bottom,top,floors,Math.abs(Math.sin(id*12.9)),blank)
+ part(X,top-.22,Z,len+.16,.63,.45,0xd6d3c9,rot)
+ part(X,bottom,Z,len,Math.max(.38,base-bottom+.32),.2,0x8b8881,rot)
+ if(len>7&&(spec.form==='band'&&spec.mat!=='brick'||spec.form==='balcony'))for(let j=1;j<floors;j++)part(X,top-j*3.85-.08,Z,len,.13,.24,0xc0b9ac,rot)
+ })
+ const face=wallMesh(store,spec);model.add(face)
+ for(const mesh of [lid,face]){mesh.userData.idx=id;pickables.push(mesh)}
+ const title=name||ref||'이름 미등록 건물 '+(id+1)
+ const [x,z,r,len,known]=mapped||[...entry,longest,false],sign=inside(p,x+Math.sin(r)*.3,z+Math.cos(r)*.3)?-1:1
+ const at=(a,b)=>[x+Math.cos(r)*a+Math.sin(r)*b*sign,z-Math.sin(r)*a+Math.cos(r)*b*sign]
+ const y=level(x,z)
+ const door=(a,b,h,w,H,d,c,geo=cube)=>{const [u,v]=at(a,b);part(u,y+h,v,w,H,d,c,r,geo)}
+ const library=libraryPattern[D.id].test(name)
+ if(library)libraryFront(door,len,y,top)
+ if(!library&&!hq)customFront(spec,door,len,y,top,at,r,sign)
+ const pitched=!hq&&!library&&roofForm(spec,p,top,id)
+ const front=len>5?addEntrance({name,door,at,y,r,sign,len,style}):null
+ const bb=geometry.boundingBox
+ for(let j=0;j<(mass.pieces.length||hq||pitched?0:Math.min(30,area/70));j++){
+ const u=lerp(bb.min.x,bb.max.x,rand()),v=lerp(bb.min.z,bb.max.z,rand())
+ if(!inside(p,u,v)||holes.some(h=>inside(h,u,v)))continue
+ const w=j===0?4:1.35
+ part(u,top,v,w,w*.68,w*.8,0xd1d0c9,r)
+ part(u,top+w*.68,v,w*.62,.07,w*.62,0x626b6b,r,pole)
+ }
+ targets.push({x:center.x,z:center.z,top,title,n,floors,maxFloor:Math.max(floors,...mass.pieces.map(q=>q[0])),hq,library,style,at,front,known,r,sign,entry:((hq||library||spec.h>=5||floors>=6)?[36,31,26,21,16,11,8]:[25,20,15,10,6,3]).map(d=>at(0,d)).find(([u,v])=>inside(D.edge,u,v)&&!D.buildings.some(q=>inside(q[2],u,v)))||at(0,3),door:[x,z],scale:Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)})
+ places.add(new Option(title,id))
+}
+// 동상, 공중보행로처럼 건물이 아닌 구조물도 목록과 걷기 대상에는 포함한다.
+function special(name,p,id,kind){
+ const top=structure(kind,p,id),xs=p.map(q=>q[0]),zs=p.map(q=>q[1])
+ const x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2,scale=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))
+ const [a,b]=p.reduce((m,q)=>Math.hypot(q[0]-x,q[1]-z)<Math.hypot(m[0]-x,m[1]-z)?q:m)
+ let entry=[a,b+8]
+ search:for(const r of [10,14,7,20,28])for(let j=0;j<16;j++){
+ const u=a+r*Math.cos(j*.3927+1.57),v=b+r*Math.sin(j*.3927+1.57)
+ if(inside(D.edge,u,v)&&!D.buildings.some(q=>inside(q[2],u,v))){entry=[u,v];break search}
+ }
+ const title=name||'이름 미등록 구조물 '+(id+1)
+ targets.push({x,z,top,title,entry,door:kind==='statue'||kind==='pavilion'?[x,z]:[a,b],scale,r:0,sign:1,kind})
+ places.add(new Option(title,id))
+}
+function inside(p,x,y){
+ let hit=false
+ for(let i=0,j=p.length-1;i<p.length;j=i++){
+ const [a,b]=p[i],[c,d]=p[j]
+ if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+ }
+ return hit
+}
+D.buildings.forEach(building)
+function monument(title,x,z,profile,color){
+ const y=level(x,z),geo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),40)
+ const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}))
+ m.position.set(x,y,z);m.castShadow=true;model.add(m);m.userData.idx=targets.length;pickables.push(m)
+ places.add(new Option(title,targets.length))
+ targets.push({title,x,z,top:y+profile.at(-1)[1],entry:[x,z+30],door:[x,z],scale:30})
+ for(let j=0;j<28;j++){
+ const a=j*Math.PI/14
+ const line=new T.CatmullRomCurve3(profile.map(([r,h])=>new T.Vector3(x+r*Math.sin(a),y+h,z+r*Math.cos(a))))
+ const rib=new T.Mesh(new T.TubeGeometry(line,12,.072,4,false),new T.MeshStandardMaterial({color:0xbcb6a4}))
+ model.add(rib)
+ }
+}
+if(D.id==='inu')monument('24 전망타워',318.48,-113.04,[[6,0],[4.2,10],[3.6,18],[4.3,25],[5.9,34],[0,34]],0x3f3d42)
+if(D.id==='knu'){
+ monument('시계탑',106,46.8,[[3,0],[1.9,20],[2.7,22],[0,22]],0xdcc7a1)
+ part(106,level(106,46.8)+22,46.8,6,.7,6,0x55544c,0,pole)
+}
+function entranceClear(x,z,forLamp=false){
+ return !targets.some(b=>{
+ const [u,v]=b.door,[a,c]=b.entry,t=clamp(((x-u)*(a-u)+(z-v)*(c-v))/((a-u)**2+(c-v)**2||1),0,1)
+ return Math.hypot(x-lerp(u,a,t),z-lerp(v,c,t))<(forLamp?2.5:b.hq&&b.custom?17:5.5)
+ })
+}
+mapTurf()
+const playfields=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
+plantTrees(D.trees.concat(land.trees?land.trees():[],avenue(),willows()).filter(([x,z])=>grassy(x,z)&&(land.islet.some(q=>Math.hypot(x-q[0],z-q[1])<q[2])||!playfields.some(a=>inside(a[1],x,z)))&&!onLane(x,z,-1,.6)&&entranceClear(x,z)))
+for(const [w,p] of D.roads){
+ if(w<5)continue
+ let offset=12
+ for(let i=1;i<p.length;i++){
+ const [x,z]=p[i-1],[a,b]=p[i],l=Math.hypot(a-x,b-z)
+ for(;offset<l;offset+=34){
+ const u=lerp(x,a,offset/l)+(b-z)/l*(w/2+.45),v=lerp(z,b,offset/l)-(a-x)/l*(w/2+.45),y=level(u,v)
+ if(!entranceClear(u,v,true))continue
+ part(u,y,v,.2,.5,.2,0x394243,0,pole);part(u,y,v,.1,4.6,.1,0x394243,0,pole);part(u,y+4.55,v,.42,.1,.42,0x394243,0,pole);part(u,y+4.65,v,.34,.34,.34,0xf3efe4,0,pole)
+ }
+ offset-=l
+ }
+}
+const pavement=streets(),sky=skyTexture()
+landscape()
+const pmrem=new T.PMREMGenerator(R),daylight=pmrem.fromEquirectangular(sky).texture
+pmrem.dispose()
+const reflection=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+const probe=new T.CubeCamera(.5,S*2,reflection)
+let glassMesh
+for(const [geo,items] of batch){
+ const mesh=new T.InstancedMesh(geo,geo===glassBox?glassMaterial:geo===cube?masonry():geo.stone?stoneMaterial():new T.MeshStandardMaterial(),items.length)
+ items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
+ if(geo===glassBox)glassMesh=mesh
+ mesh.castShadow=mesh.receiveShadow=true;model.add(mesh)
+}
+batch.clear()

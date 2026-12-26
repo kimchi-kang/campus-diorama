@@ -1,0 +1,57 @@
+const fs=require('fs'),path=require('url').pathToFileURL
+const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']})
+ try{
+ const page=await browser.newPage({viewport:{width:1152,height:760},locale:'ko-KR'});page.on('pageerror',e=>{console.log('빠른중단',e.message);process.exit(1)})
+ let failures=[]
+ page.on('pageerror',e=>failures.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(-150))})
+ const root=process.cwd()+'/'
+ await page.goto(path(root+'buildings.html').href)
+ const count=await page.locator('tbody tr').count()
+ if(count!==1177)failures.push('ledger '+count)
+ for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22})){
+ // 학교를 인수로 주면 그 학교만 검사한다. 여러 개를 동시에 실행할 수 있다.
+ if(process.argv.length>2&&!process.argv.includes(id))continue
+ await page.goto(path(root+'index.html').href+'#'+id+'/b'+num,{timeout:25000})
+ await page.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live,null,{timeout:25000});await page.waitForTimeout(420)
+ const result=await page.evaluate(()=>{
+ const invalid=targets.filter(t=>!Number.isFinite(t.top+t.entry[0]+t.entry[1])).length
+ const invalidGeo=pickables.filter(m=>!m.geometry.attributes.position.array.every(Number.isFinite)).length
+ const first=walking&&R.info.render.triangles>1000
+ const current=selection
+ let missing=0
+ for(let i=0;i<D.buildings.length;i++){
+ const item=targets[i]
+ if(!item||!D.comparison[i]||!item.door||!item.title)missing++
+ }
+ // 벽 하단이 지면보다 높으면 공중에 뜬 건물, 지붕이 지면보다 낮으면 지형 관통이다.
+ let floating=0,buried=0,blocked=0
+ for(const m of pickables){
+ const w=m.geometry.attributes.aWall,p=m.geometry.attributes.position
+ if(!w||m.userData.raised)continue
+ const base=targets[m.userData.idx].top
+ let low=Infinity,high=-Infinity
+ for(let i=0;i<w.count;i++){if(w.getZ(i)>.01)low=Math.min(low,-w.getW(i));else high=Math.max(high,w.getW(i))}
+ if(Math.abs(p.getY(0)-base)>.1&&low<0)floating++
+ if(high<1.5)buried++
+ }
+ // 모든 건물에서 걷기를 시작했을 때 벽 안에 서지 않는지 본다.
+ const real=view;view=()=>{};const wasWalking=walking
+ for(let i=0;i<D.buildings.length;i++){walking=false;selection=i;choose(i);const t=targets[i];let [x,z]=t.entry,ok=free(x,z)
+ for(const r of [15,8,5,24,32,44,60])for(let j=0;j<28&&!ok;j++)ok=free(t.door[0]+r*Math.cos(j*.2244),t.door[1]+r*Math.sin(j*.2244))
+ if(!ok)blocked++}
+ view=real
+ return {invalid,invalidGeo,first,current,missing,floating,buried,blocked}
+ })
+ console.log(id,JSON.stringify(result))
+ if(result.invalid||result.invalidGeo||!result.first||result.current!==num||result.missing||result.floating||result.buried||result.blocked)failures.push(id)
+ await page.screenshot({path:root+'sample-'+id+'.jpg',quality:94})
+ await page.keyboard.press('Escape')
+ await page.evaluate(()=>choose(-1))
+ await page.waitForTimeout(280)
+ }
+ if(failures.length)throw Error(JSON.stringify(failures))
+ }finally{await browser.close()}
+})()

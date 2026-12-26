@@ -1,0 +1,526 @@
+// 지형지물: 잔디 언덕, 옹벽과 석축, 경사 계단, 화단과 관목, 풀잎, 운동장 시설, 벤치, 볼라드, 건물 표지판
+// 학교별 설정은 designs/<학교>.js의 land에 적는다.
+// land.rise = {건물번호: [높이 m, 'stone'|'concrete'|'grass']}: 로드뷰에서 길보다 높게 앉은 건물
+// land.paver: 1 회색 판석, 2 작은 점토블록, 8 붉은 벽돌. land.court = {구역번호:[코트 색, 바깥 색]}
+// land.plateau = [[구역번호, 높이, 옹벽 재질]]: 옹벽 위에 올라앉은 운동장. land.guard = 노란 차단석을 놓을 선
+const land={rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[]}
+// 종목별 바닥 색 [코트, 바깥]
+function courtColor(kind,sport,i){
+ if(land.court[i])return land.court[i]
+ if(kind==='track')return [0xa84f3c,0xa84f3c]
+ if(/basket/.test(sport)&&!/soccer/.test(sport))return [0x4a7f6a,0x9a5442]
+ if(/tennis/.test(sport))return [0x3f6f9e,0x477a5c]
+ if(/volley|jokgu|badminton/.test(sport))return [0x4a7f6a,0x55806a]
+ if(/baseball/.test(sport)&&!/soccer/.test(sport))return [0x7c9a5a,0x7c9a5a]
+ return [0x5c8a4e,0x5c8a4e]
+}
+// 구역 하나를 표준 육상 트랙으로 바꾼다. 가운데 잔디밭은 축구장이 된다. field를 주면 그 구역을 잔디밭으로 쓴다.
+function stadium(track,field,{lanes=8,lane=1.22,pad=0,court}={}){
+ const p=D.areas[track][1],f=parkingFrame(p)
+ let W=(f.u1-f.u0)/2-pad,H=(f.v1-f.v0)/2-pad;const cu=(f.u0+f.u1)/2,cv=(f.v0+f.v1)/2,tall=H>W;if(tall)[W,H]=[H,W]
+ const oval=o=>{const R=H-o,a=Math.max(1,W-H);return Array.from({length:64},(_,i)=>{const side=i<32?1:-1,t=(i%32)/31*Math.PI-Math.PI/2,u=side*(a+Math.cos(t)*R),v=side*Math.sin(t)*R,[x,z]=tall?[-v,u]:[u,v];return [(cu+x)*f.c+(cv+z)*f.s,-(cu+x)*f.s+(cv+z)*f.c]})}
+ const inner=oval(lanes*lane+.6);D.areas[track]=['track',oval(0),'running'];D.areas[track].lanes=Array.from({length:lanes+1},(_,i)=>oval(.3+i*lane))
+ if(field===undefined)D.areas.push(['pitch',inner,'soccer']);else D.areas[field]=['pitch',inner,'soccer']
+ land.level.push(track);D.areas[track].frame={cu,cv,W,H,tall,...{c:f.c,s:f.s,r:f.r}}
+ return D.areas[track].frame
+}
+// 숲속 길은 흙길로 그린다.
+const woods=D.areas.filter(a=>a[0]==='wood'||a[0]==='forest')
+function onTrail(a,b){const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;return woods.some(w=>inside(w[1],x,z))}
+const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+function edgeDistance(p,x,z){
+ let d=1e9
+ for(let i=0;i<p.length;i++){const [a,b]=p[i],[c,e]=p[(i+1)%p.length],[u,v]=closestPoint(x,z,a,b,c,e);d=Math.min(d,Math.hypot(x-u,z-v))}
+ return d
+}
+// 지면 높이 격자. 화면의 지면 삼각형과 똑같이 보간해서 길과 잔디가 서로 뚫고 나오지 않는다.
+let GN=320,heights
+function elevation(x,z){
+ const u=Math.min(63.999,Math.max(0,(x/D.size+.5)*64)),v=Math.min(63.999,Math.max(0,(z/D.size+.5)*64)),i=Math.floor(u),j=Math.floor(v)
+ const row=k=>D.elev[k][i]+(D.elev[k][i+1]-D.elev[k][i])*(u-i)
+ return row(j)+(row(j+1)-row(j))*(v-j)
+}
+function shapeGround(){
+ if(Object.keys(land.rise).length||land.plateau.length)GN=480
+ heights=new Float32Array((GN+1)**2)
+ const n=GN+1,S=D.size,cell=S/GN
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++)heights[j*n+i]=elevation(i*cell-S/2,j*cell-S/2)
+ // 트랙이 있는 운동장은 완만한 한 평면으로 고르고 둘레 12m에서 원래 땅과 잇는다.
+ for(const id of land.level){
+ if(land.plateau.some(q=>q[0]===id))continue
+ const p=D.areas[id][1],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),box=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)],mx=(box[0]+box[2])/2,mz=(box[1]+box[3])/2,cells=[]
+ let c=0,h=0,xx=0,zz=0,xz=0,xh=0,zh=0
+ for(let j=Math.max(0,Math.floor((box[1]-12+S/2)/cell));j<=Math.min(GN,(box[3]+12+S/2)/cell);j++)for(let k=Math.max(0,Math.floor((box[0]-12+S/2)/cell));k<=Math.min(GN,(box[2]+12+S/2)/cell);k++){
+ const x=k*cell-S/2,z=j*cell-S/2,far=inside(p,x,z)?0:edgeDistance(p,x,z),q=j*n+k;if(far>12)continue
+ cells.push([q,x-mx,z-mz,far]);if(!far){c++;h+=heights[q]}
+ }
+ h/=c;for(const [q,x,z,far] of cells)if(!far){xx+=x*x;zz+=z*z;xz+=x*z;xh+=x*(heights[q]-h);zh+=z*(heights[q]-h)}
+ const det=xx*zz-xz*xz,A=clamp((xh*zz-zh*xz)/det,-.012,.012),B=clamp((zh*xx-xh*xz)/det,-.012,.012)
+ for(const [q,x,z,far] of cells)heights[q]=lerp(h+A*x+B*z,heights[q],smooth((far-2.5)/9.5))
+ }
+ for(const [i,H] of land.plateau){
+ const p=D.areas[i][1],mean=p.reduce((q,[x,z])=>q+elevation(x,z),0)/p.length,top=mean+H,xs=p.map(q=>q[0]),zs=p.map(q=>q[1])
+ for(let j=0;j<n;j++)for(let k=0;k<n;k++){const x=k*cell-S/2,z=j*cell-S/2;if(x<Math.min(...xs)-4||x>Math.max(...xs)+4||z<Math.min(...zs)-4||z>Math.max(...zs)+4)continue;if(inside(p,x,z)||edgeDistance(p,x,z)<2.4)heights[j*n+k]=top}
+ }
+ for(const [id,[H,type]] of Object.entries(land.rise)){
+ const p=D.buildings[id][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),R=30,box=[Math.min(...xs)-R,Math.min(...zs)-R,Math.max(...xs)+R,Math.max(...zs)+R]
+ const segs=[]
+ for(const [w,r] of D.roads)if(w>=4)for(let i=1;i<r.length;i++){const [a,b]=r[i-1],[c,d]=r[i];if(Math.min(a,c)<box[2]+14&&Math.max(a,c)>box[0]-14&&Math.min(b,d)<box[3]+14&&Math.max(b,d)>box[1]-14)segs.push([a,b,c,d,w/2])}
+ const flat=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
+ const ramp=type==='stone'||type==='boulder'?3:type==='concrete'?6:9
+ for(let j=Math.max(0,Math.floor((box[1]+S/2)/cell));j<=Math.min(GN,(box[3]+S/2)/cell);j++)for(let i=Math.max(0,Math.floor((box[0]+S/2)/cell));i<=Math.min(GN,(box[2]+S/2)/cell);i++){
+ const x=i*cell-S/2,z=j*cell-S/2,near=inside(p,x,z)?0:edgeDistance(p,x,z)
+ if(near>R)continue
+ let road=99
+ for(const [a,b,c,d,w] of segs){const [u,v]=closestPoint(x,z,a,b,c,d);road=Math.min(road,Math.hypot(x-u,z-v)-w)}
+ for(const [,q] of flat)road=Math.min(road,inside(q,x,z)?0:edgeDistance(q,x,z)+3)
+ const h=H*smooth((road-3.4)/ramp)*(1-smooth((near-11)/(R-11))),k=j*n+i
+ heights[k]=Math.max(heights[k],elevation(x,z)+h)
+ }
+ }
+ digPonds()
+}
+// 연못은 바닥을 파고 수면을 평평하게 놓는다. 물가 높이 차이가 큰 하천은 지면을 따라 그린다.
+function digPonds(){
+ const n=GN+1,S=D.size,cell=S/GN
+ for(const a of D.areas)if(a[0]==='water'){
+ const p=a[1],e=p.map(([x,z])=>groundAt(x,z)),low=Math.min(...e);if(Math.max(...e)-low>5)continue
+ a.level=low-.12;const xs=p.map(q=>q[0]),zs=p.map(q=>q[1])
+ for(let j=Math.max(0,Math.floor((Math.min(...zs)+S/2)/cell));j<=Math.min(GN,(Math.max(...zs)+S/2)/cell);j++)for(let i=Math.max(0,Math.floor((Math.min(...xs)+S/2)/cell));i<=Math.min(GN,(Math.max(...xs)+S/2)/cell);i++){
+ const x=i*cell-S/2,z=j*cell-S/2;if(inside(p,x,z)){let h=a.level-.25-.8*smooth(edgeDistance(p,x,z)/6);for(const [u,v,r] of land.islet){const q=Math.hypot(x-u,z-v);if(q<r+2.5)h=Math.max(h,lerp(a.level+.75,a.level-.6,smooth((q-r*.55)/(r*.45+1.2))))}heights[j*n+i]=h}}
+ }
+}
+let ripple
+function ponds(){
+ for(const a of D.areas)if(a[0]==='water'&&a.level!==undefined){
+ if(!ripple){const c=surface(256,256),d=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){let u=0,v=0;for(const [f,g,s] of [[3,5,1],[7,-4,.7],[-5,11,.5],[13,9,.35],[17,-15,.25]]){const t=(x*f+y*g)/256*6.2832+f;u+=Math.cos(t)*s*f*.05;v+=Math.cos(t)*s*g*.05}const i=(y*256+x)*4;d.data[i]=128+u*70;d.data[i+1]=128+v*70;d.data[i+2]=250;d.data[i+3]=255}c.putImageData(d,0,0);ripple=texture(c);ripple.colorSpace=T.NoColorSpace;ripple.wrapS=ripple.wrapT=T.RepeatWrapping}
+ const g=new T.ShapeGeometry(new T.Shape(a[1].map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-Math.PI/2),uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/9,ps.getZ(i)/9)
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({color:land.water[D.areas.indexOf(a)]||0x2f4f4a,roughness:.07,metalness:.1,normalMap:ripple,normalScale:new T.Vector2(.16,.16),envMapIntensity:1.25,side:T.DoubleSide}));m.position.y=a.level;m.receiveShadow=true;model.add(m)
+ }
+}
+function groundAt(x,z){
+ const n=GN+1,S=D.size,u=Math.min(GN-.0001,Math.max(0,(x/S+.5)*GN)),v=Math.min(GN-.0001,Math.max(0,(z/S+.5)*GN)),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j
+ const a=heights[j*n+i],d=heights[j*n+i+1],b=heights[(j+1)*n+i],c=heights[(j+1)*n+i+1]
+ return f+g<=1?a+f*(d-a)+g*(b-a):c+(1-f)*(b-c)+(1-g)*(d-c)
+}
+// 잔디로 덮인 자리인지 미리 그려 둔 지도. 관목과 풀잎이 길이나 건물 위에 올라가지 않게 한다.
+let turf
+const TN=2048
+function mapTurf(){
+ const c=surface(TN),s=TN/D.size
+ c.fillStyle='#fff';c.fillRect(0,0,TN,TN);c.scale(s,s);c.translate(D.size/2,D.size/2);c.lineJoin=c.lineCap='round'
+ c.strokeStyle=c.fillStyle='#000'
+ const trace=p=>{c.beginPath();for(const [x,z] of p)c.lineTo(x,z)}
+ for(const [w,p] of D.roads){trace(p);c.lineWidth=w<4?w+.5:w+3.4;c.stroke()}
+ for(const [,,p] of D.buildings){trace(p);c.closePath();c.fill();c.lineWidth=1.3;c.stroke()}
+ for(const [kind,p] of D.areas)if(['pitch','track','water','parking','sand'].includes(kind)){trace(p);c.closePath();c.fill();c.lineWidth=1;c.stroke()}
+ for(const t of targets)if(t.front){const wide=t.hq||t.library,[a,b]=t.door,[u,v]=wide?t.entry:t.at(0,8);c.lineCap='butt';c.lineWidth=wide?Math.max(10,t.front.W*1.4)+2:t.front.W+1;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
+ c.fillStyle='#fff';for(const [x,z,r] of land.islet){c.beginPath();c.arc(x,z,r*.8,0,7);c.fill()}
+ const q=c.getImageData(0,0,TN,TN).data;turf=new Uint8Array(TN*TN);for(let i=0;i<turf.length;i++)turf[i]=q[i*4]>200?1:0
+}
+function grassy(x,z){
+ const i=Math.floor((x/D.size+.5)*TN),j=Math.floor((z/D.size+.5)*TN)
+ return i>=0&&j>=0&&i<TN&&j<TN&&turf[j*TN+i]===1&&inside(D.edge,x,z)
+}
+// 두 점을 잇는 막대
+function beam(a,b,t,color,w=t){
+ const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],flat=Math.hypot(dx,dz),L=Math.hypot(flat,dy)
+ dummy.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);dummy.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(dy,flat),'YXZ');dummy.scale.set(L,t,w);dummy.updateMatrix();dummy.rotation.order='XYZ'
+ if(!batch.has(cube))batch.set(cube,[])
+ batch.get(cube).push([dummy.matrix.clone(),color])
+}
+const bushes=[]
+// land.bloom에 색을 적으면 관목 무리마다 철쭉이 핀다
+const petals=[],shrub=(x,z,h=.8,w=1.2)=>{const f=land.bloom&&.5+.5*Math.sin(x*.083+Math.cos(z*.061)*1.7)*Math.cos(z*.077-x*.031);f>.44?petals.push([x,z,h*1.15,w*1.1,land.bloom[Math.floor((x*.045+z*.037+400)*1.3)%land.bloom.length]]):bushes.push([x,z,h,w])}
+function plantBushes(){bushRow(bushes);bushRow(petals,true)}
+function bushRow(bushes,bloom){
+ if(!bushes.length)return
+ const mat=new T.MeshStandardMaterial({map:leafTexture(false),alphaTest:.42,side:T.DoubleSide,vertexColors:true,roughness:.95,envMapIntensity:.5})
+ mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))}
+ if(bloom){const base=mat.onBeforeCompile;mat.onBeforeCompile=s=>{base(s);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float l=dot(diffuseColor.rgb,vec3(.4,.4,.2));float g=smoothstep(.05,.2,l);diffuseColor.rgb=mix(vec3(.2,.3,.12)/max(vColor.rgb,vec3(.12)),vec3(.95),g)*(.5+l*2.2);}')}}
+ mat.customProgramCacheKey=()=>bloom?'bloom':'bush';matte(mat)
+ const mesh=new T.InstancedMesh(crownGeometry('bush'),mat,bushes.length),color=new T.Color()
+ bushes.forEach(([x,z,h,w,tint],i)=>{
+ dummy.position.set(x,level(x,z)-.06,z);dummy.rotation.set(0,rand()*6.283,0);dummy.scale.set(w,h,w);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)
+ mesh.setColorAt(i,tint!==undefined?color.set(tint).offsetHSL((rand()-.5)*.02,0,(rand()-.5)*.1):color.setHSL(.2+rand()*.1,.2+rand()*.2,.55+rand()*.2))
+ })
+ mesh.castShadow=mesh.receiveShadow=true;model.add(mesh)
+}
+// 걷는 사람 둘레에만 풀잎을 세운다. 격자 자리마다 모양이 정해져 있어 움직여도 흔들리지 않는다.
+const meadow={max:9000}
+function growGrass(){
+ const xyz=[],nor=[],col=[]
+ for(let i=0;i<16;i++){
+ const a=rand()*6.283,r=Math.sqrt(rand())*.24,x=Math.cos(a)*r,z=Math.sin(a)*r,t=rand()*6.283,w=.008+rand()*.006,h=.05+rand()*.075,lean=.05*rand()
+ xyz.push(x-Math.cos(t)*w,0,z-Math.sin(t)*w,x+Math.cos(t)*w,0,z+Math.sin(t)*w,x+Math.sin(t)*lean,h,z+Math.cos(t)*lean)
+ for(let k=0;k<3;k++){nor.push(0,1,0);const q=k===2?1.12:.62;col.push(q,q,q)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1})
+ mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))}
+ mat.customProgramCacheKey=()=>'blade';matte(mat)
+ const m=new T.InstancedMesh(g,mat,meadow.max);m.frustumCulled=false;m.receiveShadow=true;m.visible=false
+ m.setColorAt(0,new T.Color());meadow.mesh=m;scene.add(m)
+}
+function moveGrass(x,z){
+ if(!meadow.mesh||Math.hypot(x-meadow.x,z-meadow.z)<2.5)return
+ meadow.x=x;meadow.z=z
+ const m=meadow.mesh,color=new T.Color(),h=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};let n=0
+ for(const [step,from,to,size] of [[.4,0,11,1],[.85,11,30,1.75]]){
+ const R=Math.ceil(to/step),ci=Math.round(x/step),cj=Math.round(z/step)
+ for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
+ const u=(ci+i)*step+(h(ci+i,cj+j,1)-.5)*step,v=(cj+j)*step+(h(ci+i,cj+j,2)-.5)*step,d=Math.hypot(u-x,v-z)
+ if(d<from||d>to||n>=meadow.max||!grassy(u,v))continue
+ const s=size*(.7+.6*h(ci+i,cj+j,3))*(to>20?1-smooth((d-22)/8):1)
+ if(s<.1)continue
+ dummy.position.set(u,groundAt(u,v),v);dummy.rotation.set(0,h(ci+i,cj+j,4)*6.283,0);dummy.scale.set(s*1.25,s,s*1.25);dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix)
+ const q=h(ci+i,cj+j,5);m.setColorAt(n++,color.setRGB(.22+.1*q,.3+.08*q,.1+.04*q))
+ }
+ }
+ m.count=n;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true
+}
+// 큰 자연석을 겹쳐 쌓은 석축. 바위 사이로 철쭉이 덮인다.
+let rock
+function stone(x,y,z,w,h,d,color,r=rand()*6.28){
+ dummy.position.set(x,y,z);dummy.rotation.set((rand()-.5)*.5,r,(rand()-.5)*.5);dummy.scale.set(w,h,d);dummy.updateMatrix()
+ rock??=[0,1,2,3].map(rockShape);const g=pick(rock);if(!batch.has(g))batch.set(g,[]);batch.get(g).push([dummy.matrix.clone(),color])
+}
+// 자연석: 공을 임의의 평면들로 깎아 모난 면을 만든다. 모양 네 가지를 섞어 쓴다.
+function rockShape(){
+ const g=new T.IcosahedronGeometry(.62,3),p=g.attributes.position,uv=g.attributes.uv,v=new T.Vector3(),cuts=Array.from({length:17},()=>[new T.Vector3(rand()-.5,(rand()-.5)*.9,rand()-.5).normalize(),.37+rand()*.13])
+ for(let i=0;i<p.count;i++){
+ v.fromBufferAttribute(p,i);for(const [n,d] of cuts){const o=v.dot(n)-d;if(o>0)v.addScaledVector(n,-o)}
+ const e=1+Math.sin(v.x*17+v.y*11)*Math.cos(v.z*15-v.y*7)*.022;p.setXYZ(i,v.x*e,v.y*e,v.z*e)
+ }
+ g.computeVertexNormals();const n=g.attributes.normal
+ for(let i=0;i<p.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));if(b>a&&b>c)uv.setXY(i,p.getX(i),p.getZ(i));else if(a>c)uv.setXY(i,p.getZ(i),p.getY(i));else uv.setXY(i,p.getX(i),p.getY(i))}
+ g.stone=true;return g
+}
+let stoneSkin
+function stoneMaterial(){
+ if(stoneSkin)return stoneSkin
+ const c=surface(256);c.fillStyle='#e4dfd8';c.fillRect(0,0,256,256)
+ for(let i=0;i<60;i++){const x=rand()*256,y=rand()*256,r=14+rand()*40;for(const u of [-256,0,256])for(const w of [-256,0,256]){const g=c.createRadialGradient(x+u,y+w,0,x+u,y+w,r);g.addColorStop(0,pick(['rgba(120,104,88,.26)','rgba(250,246,238,.3)','rgba(96,104,80,.2)','rgba(168,132,108,.24)']));g.addColorStop(1,'rgba(200,190,180,0)');c.fillStyle=g;c.fillRect(x+u-r,y+w-r,r*2,r*2)}}
+ for(let i=0;i<5200;i++){c.fillStyle=pick(['rgba(70,62,56,.4)','rgba(255,252,246,.45)','rgba(130,116,102,.45)']);c.fillRect(rand()*256,rand()*256,1+rand()*1.4,1+rand())}
+ for(let i=0;i<9;i++){let x=rand()*256,y=rand()*256,a=rand()*6.28;c.strokeStyle='rgba(58,50,44,.42)';c.lineWidth=.9;c.beginPath();c.moveTo(x,y);for(let k=0;k<9;k++){a+=(rand()-.5)*1.1;x+=Math.cos(a)*11;y+=Math.sin(a)*11;c.lineTo(x,y)}c.stroke()}
+ const map=texture(c);map.repeat.set(1.3,1.3);return stoneSkin=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:1.6,roughness:.96})
+}
+function boulders(x,z,r,h){
+ const tones=[0x9c8b7a,0xa8937f,0x857a6e,0xb09c86,0x93806f,0x776f66,0x9f9488],c=Math.cos(r),s=Math.sin(r),y=level(x,z)
+ for(let e=-.1,row=0;e<h-.25;row++){
+ const H=(.62+rand()*.5)*(row?.82:1),n=rand()<.45?1:2
+ for(let i=0;i<n;i++){const o=(n===1?0:(i-.5)*.72)+(rand()-.5)*.34,W=(n===1?1.45:.86)+rand()*.4;stone(x+c*o,y+e+H*.42,z-s*o,W,H*(1.15+rand()*.3),1+rand()*.45,pick(tones),r+(rand()-.5)*.7)}
+ e+=H*.74
+ }
+ if(rand()<.35){const o=(rand()-.5)*.8;shrub(x+c*o,z-s*o,.5+h*.45+rand()*.3,1+rand()*.5)}
+}
+// 노란 바탕에 검은 빗금이 있는 주차 차단석
+function guards(p){
+ for(let i=1;i<p.length;i++){const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),r=-Math.atan2(d-b,c-a),n=Math.floor(L/1.5)
+ for(let k=0;k<n;k++){const t=(k+.5)/n,x=lerp(a,c,t),z=lerp(b,d,t),y=level(x,z);part(x,y+.1,z,1.15,.46,.3,0xe2b62e,r);for(const e of [-.32,.05,.42])part(x+Math.cos(r)*e,y+.115,z-Math.sin(r)*e,.17,.452,.306,0x2e2c28,r)}}
+}
+// 조명탑과 관람석. r은 길이 방향
+function lightTower(x,z,h=18){
+ const y=level(x,z);part(x,y-.3,z,.42,h,.42,0xb9c0c2,0,pole);part(x,y+h-1.6,z,3,1.9,.25,0x8d979b)
+ for(let i=0;i<8;i++)part(x-1.1+(i%4)*.73,y+h-1.4+Math.floor(i/4)*.85,z,.56,.6,.42,0xf4f3e4)
+}
+function stands(x,z,r,L,rows=6,color=0xbdb8ac,seat=0x4d86b5){
+ const c=Math.cos(r),s=Math.sin(r),y=level(x,z),put=(a,b,e,W,h,d,k)=>part(x+c*a+s*b,y+e,z-s*a+c*b,W,h,d,k,r)
+ for(let i=0;i<rows;i++){put(0,i*.85,-.4,L,.8+i*.42,.86,color);const n=Math.floor(L/12);for(let q=0;q<n;q++)put((q+.5)/n*L-L/2,i*.85+.1,.4+i*.42,L/n-1.3,.09,.42,seat)}
+}
+// 막돌 석축 한 구간
+function rubble(x,z,r,L,h){
+ const tones=[0x8f8778,0xa39a88,0x7d766a,0xb0a690,0x958b7b,0x86806f,0x9b8a78],y=level(x,z)
+ part(x-Math.sin(r)*0,y-.2,z,L*1.02,h+.05,.42,0x6d675d,r)
+ for(let e=0;e<h-.05;){
+ const H=Math.min(h-e+.06,.24+rand()*.16)
+ for(let s=-L/2;s<L/2;){const w=.28+rand()*.42;stone(x+Math.cos(r)*(s+w/2),y+e+H*.42,z-Math.sin(r)*(s+w/2),w*1.22,H*1.42,.78+rand()*.14,pick(tones),r+(rand()-.5)*.24);s+=w}
+ e+=H*.9
+ }
+}
+function retaining(){
+ const kind=(x,z)=>{let best,d=34;for(const [id,[H,type]] of Object.entries(land.rise)){const q=edgeDistance(D.buildings[id][2],x,z);if(q<d){d=q;best=[H,type]}}return best}
+ if(!Object.keys(land.rise).length)return
+ for(const [w,p] of D.roads){
+ if(w<4)continue
+ let walked=0
+ for(let i=1;i<p.length;i++){
+ const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L
+ for(let s=.6;s<L;s+=1.2)for(const side of [-1,1]){
+ const o=[1.95,3.7,5.2,6.8].map(q=>w/2+q).find(q=>[.5,1.5].every(e=>grassy(a+dx*s-dz*side*(q+e),b+dz*s+dx*side*(q+e))));if(!o)continue
+ const x=a+dx*s-dz*side*o,z=b+dz*s+dx*side*o,at=e=>[a+dx*s-dz*side*(o+e),b+dz*s+dx*side*(o+e)]
+ if(level(...at(6))-level(x,z)<.7||!grassy(...at(.5))||!grassy(...at(1.5))||onLane(x,z,-1,1.6))continue
+ const found=kind(x,z);if(!found)continue
+ const [H,type]=found
+ if((type==='boulder'||type==='stone')&&targets.some(t=>{if(!t.front)return false;const [u,v]=t.door,[e,f]=t.at(0,15),q=closestPoint(x,z,u,v,e,f);return Math.hypot(x-q[0],z-q[1])<t.front.W/2+1.6}))continue
+ if(type==='boulder'){boulders(x,z,r,Math.min(1.7,H*.75));if(rand()<.55){const [u,v]=at(1.5);if(grassy(u,v))shrub(u,v,1.1+rand()*.4,1.7+rand()*.5)}if(rand()<.4){const [u,v]=at(3);if(grassy(u,v))shrub(u,v,.9+rand()*.4,1.8)}}
+ else if(type==='stone')rubble(x,z,r,1.24,Math.min(1.1,H*.6))
+ else if(type==='concrete'){part(x,level(x,z)-.2,z,1.22,1.05,.28,0xc6c4bc,r);part(x,level(x,z)+.82,z,1.24,.1,.38,0xb4b2aa,r)}
+ if(rand()<(type==='grass'?.3:.72)){const [u,v]=at(type==='grass'?1.6:.95);if(grassy(u,v))shrub(u,v,type==='grass'?.7:type==='stone'?1.5:1.15,1.35)}
+ }
+ walked+=L
+ }
+ }
+}
+// 둥근 화단(회차로 가운데 섬). 화강석 경계석, 잔디, 둥글게 다듬은 관목과 가운데 나무
+function island(x,z,r,{tree=true,n=14}={}){
+ const y=Math.max(...[0,1,2,3].map(i=>level(x+Math.cos(i*1.57)*r,z+Math.sin(i*1.57)*r)))
+ part(x,y-.5,z,r*2,.72,r*2,0xc6c1b6,0,pole);part(x,y-.4,z,r*2-.5,.72,r*2-.5,0x6f8f4a,0,pole)
+ for(let i=0;i<n;i++){const a=i/n*6.283,q=r-1.2-(i%2)*.5;shrub(x+Math.cos(a)*q,z+Math.sin(a)*q,1.1+rand()*.3,1.5+rand()*.4)}
+ if(tree)for(let i=0;i<3;i++)shrub(x+Math.cos(i*2.1)*r*.3,z+Math.sin(i*2.1)*r*.3,2+rand(),1.9)
+ return y
+}
+// 가로수. 로드뷰에 보이는 대로 차도 옆 보도 뒤에 일정한 간격으로 심는다. 현관 앞, 교차로, 이미 나무가 있는 자리는 비운다.
+// land.avenue: 간격(m). 0이면 심지 않는다.
+function avenue(){
+ const gap=land.avenue??9;if(!gap)return []
+ const out=[],cells=new Set(D.trees.map(([x,z])=>Math.round(x/6)+','+Math.round(z/6))),busy=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(cells.has((Math.round(x/6)+a)+','+(Math.round(z/6)+b)))return true}
+ const gates=targets.map(t=>t.entry&&t.door&&[t.door,t.entry]).filter(Boolean)
+ D.roads.forEach(([w,p],id)=>{
+ if(w<5)return
+ let left=gap/2
+ for(let i=1;i<p.length;i++){
+ const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<.1)continue
+ for(;left<L;left+=gap)for(const s of [-1,1]){
+ const o=(w/2+2.3)*s,x=a+(c-a)*left/L-(d-b)/L*o,z=b+(d-b)*left/L+(c-a)/L*o
+ if(out.length>620||!grassy(x,z)||onLane(x,z,id,3.4)||busy(x,z)||rand()<.12)continue
+ if(D.buildings.some(q=>{const g=q[2][0];return Math.abs(g[0]-x)<120&&Math.abs(g[1]-z)<120&&edgeDistance(q[2],x,z)<4.2}))continue
+ if(gates.some(([[u,v],[e,f]])=>{const t=clamp(((x-u)*(e-u)+(z-v)*(f-v))/((e-u)**2+(f-v)**2||1),0,1);return Math.hypot(x-lerp(u,e,t),z-lerp(v,f,t))<7.5}))continue
+ out.push([x,z]);cells.add(Math.round(x/6)+','+Math.round(z/6))
+ }
+ left-=L
+ }
+ })
+ return out
+}
+// 보행로가 가파른 곳에는 계단과 난간을 놓는다.
+function slopeSteps(){
+ for(const [w,p] of D.roads){
+ if(w>=4)continue
+ for(let i=1;i<p.length;i++){
+ const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1)continue
+ const r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L;let run=0
+ for(let s=.18;s<L;s+=.36){
+ const x=a+dx*s,z=b+dz*s,rise=level(x+dx*.6,z+dz*.6)-level(x-dx*.6,z-dz*.6),wood=onTrail(p[i-1],p[i])
+ if(Math.abs(rise)<.17||onLane(x,z,-1,1.5)){run=0;continue}
+ const side=[-1,0,1].map(k=>level(x-dz*k*w/2,z+dx*k*w/2)),y=Math.max(...side)+.1,deep=.42+y-.1-Math.min(...side);if(wood){if(run%2===0)part(x,y-deep,z,.24,deep+Math.abs(rise)*.14,w+.2,pick([0x6f5a45,0x7b6650,0x66523f]),r)}else part(x,y-deep,z,.38,deep+Math.abs(rise)*.12,w+.5,run%2?0xb7b3a8:0xc4c0b5,r)
+ if(run%4===0)for(const k of wood?[-1]:[-1,1]){
+ const u=x-dz*k*(w/2+.2),v=z+dx*k*(w/2+.2);part(u,level(u,v)-.2,v,wood?.1:.05,1.2,wood?.1:.05,wood?0x7a6048:0x8b9396,r)
+ beam([u,level(u,v)+.98,v],[u+dx*1.44,level(u+dx*1.44,v+dz*1.44)+.98,v+dz*1.44],.055,wood?0xb9a583:0x8b9396)
+ }
+ run++
+ }
+ }
+ }
+}
+// 보도 가장자리의 낮은 관목띠. 무리 지어 이어지게 한다.
+function hedges(){
+ for(const [w,p] of D.roads){
+ if(w<4)continue
+ for(let i=1;i<p.length;i++){
+ const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),dx=(c-a)/L,dz=(d-b)/L
+ for(let s=.4;s<L;s+=.72)for(const side of [-1,1]){
+ const o=w/2+2.55,x=a+dx*s-dz*side*o,z=b+dz*s+dx*side*o
+ const patch=.5+.5*Math.sin(x*.071+Math.sin(z*.053)*2.1+side)*Math.cos(z*.067+x*.019)
+ if(patch<1-land.hedge*1.6||!grassy(x,z)||level(x-dz*side*4,z+dx*side*4)-level(x,z)>.5)continue
+ shrub(x,z,.62+rand()*.16,.95+rand()*.2)
+ }
+ }
+ }
+}
+function bench(x,z,r){
+ const y=level(x,z),c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
+ for(let i=0;i<4;i++){const [u,v]=at(0,-.18+i*.13);part(u,y+.43,v,1.7,.045,.11,0x9a7148,r)}
+ for(let i=0;i<3;i++){const [u,v]=at(0,-.27);part(u,y+.56+i*.13,v,1.7,.1,.04,0x9a7148,r)}
+ for(const k of [-.72,.72]){const [u,v]=at(k,0),[e,f]=at(k,-.25);part(u,y,v,.06,.43,.46,0x3d4346,r);part(e,y+.4,f,.06,.52,.05,0x3d4346,r)}
+}
+function furniture(){
+ for(const [i,t] of targets.entries()){
+ if(!t.front||t.kind)continue
+ const W=t.front.W/2
+ for(const [a,b] of [[W+1.6,6.4],[-W-1.6,6.4]]){const [x,z]=t.at(a,b);if(grassy(x,z)&&rand()<.7)bench(x,z,t.r+(a>0?-1:1)*Math.PI/2*t.sign)}
+ {const [x,z]=t.at(W+1.3,3.6);if(grassy(x,z)){part(x,level(x,z),z,.42,.85,.42,0x4c5558,t.r);part(x,level(x,z)+.85,z,.48,.08,.48,0x2f3639,t.r)}}
+ for(const s of [-1,1])for(let j=0;j<3;j++){const [x,z]=t.at(s*(W+1.1+j*.95),1.5);if(grassy(x,z))shrub(x,z,.7+rand()*.2,1)}
+ const found=land.sign&&D.buildings[i]?.[0]?.match(/\((\d+)\)/)
+ if(found){
+ const spot=[[-W-3,7.5],[W+3.4,7.5],[-W-5,4.5],[W+5,5]].map(q=>t.at(...q)).find(q=>grassy(...q));if(!spot)continue
+ const c=surface(512,256);c.fillStyle=land.sign;c.fillRect(0,0,512,256);c.fillStyle='#fff';c.font='500 30px sans-serif';c.fillText(D.buildings[i][0].replace(/\s*\(.*/,''),34,62,430);c.font='700 104px sans-serif';c.fillStyle='#f3a83b';c.fillText(+found[1],34,190);const wide=c.measureText(+found[1]).width;c.font='600 50px sans-serif';c.fillText('호관',46+wide,190)
+ const face=new T.MeshStandardMaterial({map:texture(c),roughness:.4}),edge=new T.MeshStandardMaterial({color:land.sign,roughness:.5}),m=new T.Mesh(new T.BoxGeometry(2,1,.16),[edge,edge,edge,edge,face,face])
+ m.position.set(spot[0],level(...spot)+.62,spot[1]);m.rotation.y=t.r;m.castShadow=m.receiveShadow=true;model.add(m);part(spot[0],level(...spot)-.1,spot[1],2.2,.26,.42,0xa9a59b,t.r)
+ }
+ }
+ for(const [x,z,dx,dz,w] of streets.crossings||[])for(const s of [-1,1]){
+ const u=x-dz*s*(w/2+.62),v=z+dx*s*(w/2+.62),r=-Math.atan2(dz,dx)
+ part(u,level(u,v)+.2,v,2.6,.03,.62,0xe0b33a,r)
+ for(const k of [-1.5,0,1.5]){const e=x-dz*s*(w/2+.3)+dx*k,f=z+dx*s*(w/2+.3)+dz*k;if(k===0)continue;part(e,level(e,f)+.18,f,.15,.82,.15,0x6f777a,0,pole);part(e,level(e,f)+.78,f,.16,.1,.16,0xe6c23c,0,pole)}
+ }
+}
+// 운동장: 구획선, 골대, 농구대, 네트, 트랙 레인
+function ribbon(points,w,lift,color,group,closed=true){
+ const v=[],n=points.length
+ for(let i=0;i<(closed?n:n-1);i++){
+ const [a,b]=points[i],[c,d]=points[(i+1)%n],L=Math.hypot(c-a,d-b)||1,ox=-(d-b)/L*w/2,oz=(c-a)/L*w/2,parts=Math.ceil(L/4)
+ for(let k=0;k<parts;k++){
+ const P=(t,s)=>{const x=lerp(a,c,t)+ox*s,z=lerp(b,d,t)+oz*s;return [x,level(x,z)+lift,z]},s=k/parts,e=(k+1)/parts
+ v.push(...P(s,-1),...P(s,1),...P(e,-1),...P(s,1),...P(e,1),...P(e,-1))
+ }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.9}));m.receiveShadow=true;group.add(m)
+}
+function sports(group){
+ const net=color=>new T.MeshStandardMaterial({map:meshTexture(),color,transparent:true,alphaTest:.25,side:T.DoubleSide,roughness:.9})
+ const turf=textures3()
+ const cover=(p,lift,color,map,step=4)=>{const m=drape(p,lift,step,new T.MeshStandardMaterial({color,map:map||null,side:T.DoubleSide,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;group.add(m)}
+ for(const [id,[kind,p,sport]] of D.areas.entries()){
+ if(kind==='track'){cover(p,.05,courtColor(kind,sport,id)[1]);for(const l of D.areas[id].lanes||[])ribbon(l,.07,.09,0xf0ece2,group)}
+ if(kind==='pitch'){
+ const [court,rim]=courtColor(kind,sport,id),soft=/soccer|futsal|baseball|^$|football|multi/.test(sport);const soil=land.dirt[id];cover(p,p.length>40?.13:soil?.055:.07,soil?(soil===1?0xffffff:soil):soft?0xa9c99a:rim,soil===1?soilMap():soft&&!soil?turf:null);if(soil>1)continue
+ const f=parkingFrame(p),oval=p.length>40,once=new Set()
+ for(const [cu,cv,W,H,turn] of courts(p,f,sport)){
+ const at=(a,b)=>{if(turn){const [u,v]=[a-cu,b-cv];a=cu-v;b=cv+u}return [a*f.c+b*f.s,-a*f.s+b*f.c]},spin=f.r+(turn?-Math.PI/2:0),floor=(w,h)=>cover([[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,b])=>at(cu+a,cv+b)),.14,court,null,2)
+ const line=(...q)=>ribbon(q.map(([a,b])=>at(cu+a,cv+b)),.1,.19,0xf2f1ea,group),ring=(a,b,r,from=0,to=6.283)=>ribbon(Array.from({length:33},(_,i)=>{const t=lerp(from,to,i/32);return at(cu+a+Math.cos(t)*r,cv+b+Math.sin(t)*r)}),.1,.19,0xf2f1ea,group,false)
+ if(sport==='basketball'){
+ const w=Math.min(W/2-.8,14),h=Math.min(H/2-.6,7.5);floor(w,h);line([-w,-h],[w,-h],[w,h],[-w,h]);line([0,-h],[0,h]);ring(0,0,1.8)
+ for(const s of [-1,1]){
+ line([s*w,-2.45],[s*(w-5.8),-2.45],[s*(w-5.8),2.45],[s*w,2.45]);ring(s*(w-1.6),0,6.2,s>0?Math.PI/2:-Math.PI/2,s>0?Math.PI*1.5:Math.PI/2)
+ const [x,z]=at(cu+s*(w+.6),cv),[u,v]=at(cu+s*(w-1.1),cv),[a,b]=at(cu+s*(w-1.5),cv),y=level(x,z)
+ part(x,y,z,.2,3.2,.2,0x33506f,spin);beam([x,y+3.1,z],[u,y+3.4,v],.14,0x33506f);part(u,y+2.9,v,.06,1.05,1.8,0xeef1f1,spin);part(a,y+3.02,b,.46,.03,.46,0xd9572b,0,pole)
+ }
+ }else if(sport==='tennis'){
+ const w=Math.min(W/2-1,11.9),h=Math.min(H/2-1,5.5);floor(w,h);line([-w,-h],[w,-h],[w,h],[-w,h]);line([-w,-h*.75],[w,-h*.75],[w,h*.75],[-w,h*.75]);line([-6.4,-h*.75],[-6.4,h*.75]);line([6.4,-h*.75],[6.4,h*.75]);line([-6.4,0],[6.4,0])
+ const a=at(cu,cv-h-.4),b=at(cu,cv+h+.4),m=new T.Mesh(new T.PlaneGeometry(h*2+.8,.95),net(0x3a3f40));m.material.map=meshTexture().clone();m.material.map.repeat.set(30,3);m.position.set((a[0]+b[0])/2,level(...at(cu,cv))+.55,(a[1]+b[1])/2);m.rotation.y=spin+Math.PI/2;model.add(m)
+ part(m.position.x,m.position.y+.45,m.position.z,.05,.08,h*2+.8,0xf4f4f0,spin);for(const q of [a,b])part(q[0],level(...q),q[1],.09,1.08,.09,0x39443f,0,pole)
+ if(!once.has(p)){once.add(p);fence(p,3.2,0x3d6b52)}
+ }else{
+ const w=Math.min(W/2-2,oval?W/2-20:52),h=Math.min(H/2-2,34);line([-w,-h],[w,-h],[w,h],[-w,h]);line([0,-h],[0,h]);ring(0,0,Math.min(9.15,h*.4))
+ for(const s of [-1,1]){
+ const k=Math.min(1,h/30);line([s*w,-20*k],[s*(w-16*k),-20*k],[s*(w-16*k),20*k],[s*w,20*k]);line([s*w,-9*k],[s*(w-5.5*k),-9*k],[s*(w-5.5*k),9*k],[s*w,9*k])
+ const y=level(...at(cu+s*w,cv)),P=(o,q,e)=>{const [x,z]=at(cu+s*(w+o),cv+q);return [x,y+e,z]}
+ for(const q of [-3.66,3.66]){beam(P(0,q,0),P(0,q,2.44),.12,0xf2f3f1);beam(P(0,q,2.44),P(1.6,q,0),.06,0xdfe2e0)}
+ beam(P(0,-3.66,2.44),P(0,3.66,2.44),.12,0xf2f3f1);beam(P(1.6,-3.66,.04),P(1.6,3.66,.04),.06,0xdfe2e0)
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([P(0,-3.66,2.44),P(0,3.66,2.44),P(1.6,3.66,0),P(0,-3.66,2.44),P(1.6,3.66,0),P(1.6,-3.66,0)].flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,24,0,24,10,0,0,24,10,0,10],2));g.computeVertexNormals();model.add(new T.Mesh(g,net(0xf4f5f3)))
+ }
+ }
+ }
+ }
+ if(kind==='water')for(let i=0;i<p.length;i++){
+ const [a,b]=p[i],[c,d]=p[(i+1)%p.length],L=Math.hypot(c-a,d-b)
+ for(let s=0;s<L;s+=.75){const x=lerp(a,c,s/L)+(rand()-.5)*.4,z=lerp(b,d,s/L)+(rand()-.5)*.4,k=.35+rand()*.45;if(onLane(x,z,-1,1))continue;dummy.position.set(x,level(x,z)+k*.12,z);dummy.rotation.set(rand(),rand()*6,rand());dummy.scale.set(k*.75,k*.45,k*.6);dummy.updateMatrix();if(!batch.has(ball))batch.set(ball,[]);batch.get(ball).push([dummy.matrix.clone(),pick([0x9a958a,0x86827a,0xaaa598])]);if(rand()<.16)shrub(x+(rand()-.5)*2,z+(rand()-.5)*2,.9,.7)}
+ }
+ }
+ for(const i of land.nets)golfNet(D.areas[i][1])
+}
+// 넓은 구역에는 표준 크기 코트를 여러 면 놓는다. [가운데 u, v, 길이, 폭, 90도 돌림]
+function courts(p,f,sport){
+ const W=f.u1-f.u0,H=f.v1-f.v0,cu=(f.u0+f.u1)/2,cv=(f.v0+f.v1)/2
+ const size=/tennis/.test(sport)?[36,18]:sport==='basketball'?[30,17]:null
+ if(!size)return [[cu,cv,W,H,false]]
+ let best=[]
+ for(const turn of [false,true]){
+ const [a,b]=turn?[size[1],size[0]]:size,n=Math.max(1,Math.floor(W/a*1.06)),m=Math.max(1,Math.floor(H/b*1.06)),list=[]
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){const u=f.u0+W*(i+.5)/n,v=f.v0+H*(j+.5)/m,w=W/n,h=H/m;if(n*m>1&&![[0,0],[.4,.4],[-.4,.4],[.4,-.4],[-.4,-.4]].every(([q,e])=>{const x=u+w*q,z=v+h*e;return inside(p,x*f.c+z*f.s,-x*f.s+z*f.c)}))continue;list.push([u,v,turn?h:w,turn?w:h,turn])}
+ const fit=list.filter(q=>q[2]>size[0]*.6&&q[3]>size[1]*.6);if(fit.length>best.length)best=fit
+ }
+ return best.length?best:[W<H?[cu,cv,H,W,true]:[cu,cv,W,H,false]]
+}
+let turfMap
+function textures3(){
+ if(turfMap)return turfMap
+ const c=surface(256);for(let i=0;i<4;i++){c.fillStyle=i%2?'#7fa15f':'#92b371';c.fillRect(0,i*64,256,64)}
+ for(let i=0;i<9000;i++){c.fillStyle=pick(['#5f8246','#a5c283','#769858','#8fae6c']);c.fillRect(rand()*256,rand()*256,1,2)}
+ turfMap=texture(c);return turfMap
+}
+// 마사토 운동장: 고운 모래흙에 밟힌 자국과 물 고였던 얼룩
+let dirtMap
+function soilMap(){
+ if(dirtMap)return dirtMap
+ const c=surface(512);c.fillStyle='#cdb78f';c.fillRect(0,0,512,512)
+ for(let i=0;i<70;i++){const x=rand()*512,y=rand()*512,r=30+rand()*70;for(const u of [-512,0,512])for(const v of [-512,0,512]){const g=c.createRadialGradient(x+u,y+v,0,x+u,y+v,r);g.addColorStop(0,pick(['rgba(176,150,108,.2)','rgba(226,211,176,.22)','rgba(190,165,122,.18)']));g.addColorStop(1,'rgba(200,180,140,0)');c.fillStyle=g;c.fillRect(x+u-r,y+v-r,r*2,r*2)}}
+ for(let i=0;i<16000;i++){c.fillStyle=pick(['#b99f74','#dccaa4','#c4ab80','#a88d64']);c.fillRect(rand()*512,rand()*512,1,1)}
+ dirtMap=texture(c);dirtMap.repeat.set(.28,.28);return dirtMap
+}
+// 숲길: 가장자리 통나무, 밧줄 난간, 안내판, 쉼터 긴 의자, 낮은 돌
+function trails(){
+ for(const [id,[w,p]] of D.roads.entries()){
+ if(w>=4)continue
+ let walked=0,sign=false,lastBench=-30
+ for(let i=1;i<p.length;i++){
+ const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1||!onTrail(p[i-1],p[i])){walked+=L;continue}
+ const r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L,at=(s,o)=>[a+dx*s-dz*o,b+dz*s+dx*o]
+ let post=null
+ for(let s=.8;s<L;s+=1.6){
+ const here=walked+s
+ if(onLane(...at(s,0),id,1.2)){post=null;continue}
+ for(const k of [-1,1])if(rand()<.55){const [x,z]=at(s,k*(w/2+.12));if(grassy(...at(s,k*(w/2+.6))))part(x,level(x,z)-.06,z,1.5,.17,.16,pick([0x7a634b,0x6d5843,0x87705a]),r)}
+ if(rand()<.16){const k=rand()<.5?-1:1,[x,z]=at(s,k*(w/2+.5+rand()*.8));if(grassy(x,z))stone(x,level(x,z),z,.35+rand()*.4,.25+rand()*.25,.35+rand()*.3,pick([0x8c877c,0x9d988c,0x7d796f]))}
+ // 옆이 낮은 비탈이면 밧줄 난간을 두른다.
+ const drop=k=>level(...at(s,0))-level(...at(s,k*(w/2+3.2))),low=drop(1)>drop(-1)?1:-1
+ if(drop(low)>.75){const [x,z]=at(s,low*(w/2+.35)),y=level(x,z);if(grassy(x,z)){part(x,y-.2,z,.12,1.15,.12,0x7a6048,0,pole);if(post&&post.low===low){beam([post.x,post.y+.86,post.z],[x,y+.86,z],.035,0xc4b48f);beam([post.x,post.y+.5,post.z],[x,y+.5,z],.035,0xc4b48f)}post={x,y,z,low}}else post=null}else post=null
+ if(!sign&&here>3){const [x,z]=at(s,w/2+1.1);if(grassy(x,z)){sign=true;const y=level(x,z);for(const k of [-.55,.55])part(x+dx*k,y-.2,z+dz*k,.1,1.9,.1,0x6d5843,r);part(x,y+.95,z,1.3,.75,.06,0x8a7152,r);part(x,y+.99,z,1.16,.63,.1,0xdfe0cf,r);part(x,y+1.7,z,1.6,.07,.5,0x5d4a38,r)}}
+ if(here-lastBench>55){const k=rand()<.5?-1:1,[x,z]=at(s,k*(w/2+1));if(grassy(x,z)&&Math.abs(level(x+dx,z+dz)-level(x-dx,z-dz))<.35){lastBench=here;bench(x,z,r+(k>0?Math.PI:0))}}
+ }
+ walked+=L
+ }
+ }
+}
+// 연못의 연잎과 수련
+function lilies(){
+ const pads=[],blooms=[]
+ for(const [x,z,r,n] of land.lotus)for(let i=0;i<n;i++){const a=rand()*6.283,q=Math.sqrt(rand())*r,u=x+Math.cos(a)*q,v=z+Math.sin(a)*q,w=D.areas.find(k=>k[0]==='water'&&k.level!==undefined&&inside(k[1],u,v));if(!w||level(u,v)>w.level-.05)continue;const up=rand()<.35?.15+rand()*.45:.03;pads.push([u,w.level+up,v,.28+rand()*.4,up>.1?.25:.02]);if(rand()<.05)blooms.push([u+.2,w.level+up+.18,v])}
+ if(!pads.length)return
+ const g=new T.CircleGeometry(1,12,.25,5.8).rotateX(-Math.PI/2),m=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:0xffffff,roughness:.6,side:T.DoubleSide}),pads.length),c=new T.Color()
+ pads.forEach(([x,y,z,s,t],i)=>{dummy.position.set(x,y,z);dummy.rotation.set((rand()-.5)*t*2,rand()*6.283,(rand()-.5)*t*2);dummy.scale.set(s,1,s);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,c.set(pick([0x5d8a4b,0x6c9a54,0x4f7b45,0x7fa45c])))})
+ m.receiveShadow=true;model.add(m);for(const [x,y,z] of blooms)part(x,y-.08,z,.11,.08,.11,pick([0xf0c3d2,0xf6eef0,0xe59ab8]),0,ball)
+}
+// 물가를 따라 버드나무를 심는다. [연못 번호, 간격, 물가에서 거리]
+function willows(){
+ return land.willow.flatMap(([id,gap,off])=>{const p=D.areas[id][1],out=[];let next=gap/2,run=0;for(let i=0;i<p.length;i++){const [a,b]=p[i],[c,d]=p[(i+1)%p.length],L=Math.hypot(c-a,d-b);for(;next<run+L;next+=gap*(.7+rand()*.6)){const t=(next-run)/L,x=lerp(a,c,t),z=lerp(b,d,t),q=[[-1],[1]].map(([k])=>[x-(d-b)/L*off*k,z+(c-a)/L*off*k,4]).find(q=>!inside(p,q[0],q[1]));if(q)out.push(q)}run+=L}return out})
+}
+// 운동장을 받치는 옹벽과 위쪽 초록 울타리
+function fieldWall(p,text='conc'){
+ const color=text==='rock'?0x9a8d7c:0xaeaaa0,n=p.length,c=p.reduce(([a,b],[x,z])=>[a+x/n,b+z/n],[0,0])
+ const out=p.map(([x,z])=>{const L=Math.hypot(x-c[0],z-c[1]);return [x+(x-c[0])/L*2.6,z+(z-c[1])/L*2.6]}),top=level(...p[0])
+ eachEdge(out,(x,z,a,b,L,r)=>{for(let k=0,m=Math.max(1,Math.round(L/2));k<m;k++){const t=(k+.5)/m,u=lerp(x,a,t),v=lerp(z,b,t),e=1.6/Math.hypot(u-c[0],v-c[1]),lo=Math.min(level(u,v),level(u+(u-c[0])*e,v+(v-c[1])*e)),h=top-lo;if(h<.5||onLane(u,v,-1,.4))continue
+ part(u,lo-.6,v,L/m+.12,h+.85,.45,color,r);part(u,top+.2,v,L/m+.14,.14,.62,0xc4c1b8,r);for(let y=1.4;y<h;y+=1.4)part(u,lo+y,v,L/m+.12,.05,.5,0x8f8b81,r)}})
+ fence(out,3,0x3f8f6d)
+}
+let meshMap
+function meshTexture(){
+ if(meshMap)return meshMap
+ const c=surface(64);c.strokeStyle='#fff';c.lineWidth=7;c.strokeRect(0,0,64,64);meshMap=texture(c);return meshMap
+}
+function fence(p,h,color){
+ eachEdge(p,(x,z,a,b,L,r)=>{
+ const n=Math.max(1,Math.round(L/3))
+ for(let i=0;i<n;i++){const u=lerp(x,a,i/n),v=lerp(z,b,i/n);part(u,level(u,v),v,.07,h,.07,color,0,pole)}
+ for(const y of [.1,h])beam([x,level(x,z)+y,z],[a,level(a,b)+y,b],.05,color)
+ const map=meshTexture().clone();map.repeat.set(L/.35,h/.35);map.needsUpdate=true
+ const m=new T.Mesh(new T.PlaneGeometry(L,h),new T.MeshStandardMaterial({map,color,transparent:true,alphaTest:.12,side:T.DoubleSide}));m.position.set((x+a)/2,(level(x,z)+level(a,b))/2+h/2,(z+b)/2);m.rotation.y=r;model.add(m)
+ })
+}
+// 흰 철골 트러스 기둥과 초록 그물
+function golfNet(p,h=13){
+ p.forEach(([x,z],i)=>{
+ const [a,b]=p[(i+1)%p.length],L=Math.hypot(a-x,b-z),y=level(x,z)
+ for(const [u,v] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])part(x+u,y,z+v,.12,h,.12,0xe9ebea,0,pole)
+ for(let e=0;e<h-1;e+=1.4){beam([x-.5,y+e,z-.5],[x+.5,y+e+1.4,z-.5],.06,0xe9ebea);beam([x+.5,y+e,z+.5],[x-.5,y+e+1.4,z+.5],.06,0xe9ebea);beam([x-.5,y+e,z+.5],[x-.5,y+e+1.4,z-.5],.06,0xe9ebea)}
+ if(L<6)return
+ for(const e of [4.2,h])beam([x,y+e,z],[a,level(a,b)+e,b],.22,0xe9ebea)
+ const map=meshTexture().clone();map.repeat.set(L/.5,(h-4.2)/.5);map.needsUpdate=true
+ const m=new T.Mesh(new T.PlaneGeometry(L,h-4.2),new T.MeshStandardMaterial({map,color:0x2f9a78,transparent:true,opacity:.75,alphaTest:.06,side:T.DoubleSide}));m.position.set((x+a)/2,y+4.2+(h-4.2)/2,(z+b)/2);m.rotation.y=-Math.atan2(b-z,a-x);model.add(m)
+ })
+}
+// 콘크리트 지하주차장 출입구. r은 들어가는 방향
+function portal(x,z,r,w=12,color=0xcfc0a2){
+ const y=level(x,z),c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b],put=(a,b,e,W,H,d,k)=>{const [u,v]=at(a,b);part(u,y+e,v,W,H,d,k,r)}
+ for(const k of [-1,1]){put(k*(w/2-1.1),0,-.3,2.2,3.7,7,color);put(k*(w/2+.2),6,-.3,.4,1.9,7,color)}
+ put(0,0,2.7,w,.9,7,color);put(0,0,3.6,w+.3,.16,7.3,0xb3a78e);put(0,-.6,-.2,w-2,2.9,5.6,0x17191a);put(0,3.55,2.75,w-3,.5,.1,0x3b4f8a)
+}
+function landscape(){
+ ponds();growGrass();retaining();slopeSteps();trails();lilies();hedges();furniture();sports(model)
+ for(const p of land.guard)guards(p)
+ for(const [i,,text] of land.plateau)fieldWall(D.areas[i][1],text)
+ for(const make of land.extra)make()
+ plantBushes()
+}
