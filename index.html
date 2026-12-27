@@ -10720,8 +10720,135 @@ designs[48]=k=>{const H=30.4;k.mass(k.p,0,H,{all:'wtile/pair/3.8',2:'aqua/cwband
 designs[49]=k=>{k.open(k.p);const W=E(k,3),q=k.rect(1,-E(k,1)+1,E(k,1)-1,-.6,-8);k.mass(q,0,4.4,{all:'silver/ribbon/4.4',2:'dark/hall/4.4'},{cope:null});k.gable(q,0,4.4,1.8,0x4f8a5f,.8);const N=(j)=>{const w=E(k,j),n=Math.max(2,Math.round(w*2/11));for(let i=0;i<=n;i++)k.box(j,-w+w*2*i/n,-.3,0,.34,16,.34,0x6f8f7a);for(const y of [5,10,15.8])k.box(j,0,-.3,y,w*2,.07,.07,0x6f8f7a);const e=k.edge(j),[x,z]=e.at(0,-.3),m=new T.Mesh(new T.PlaneGeometry(w*2,15.6),new T.MeshStandardMaterial({color:0x4f8a5f,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false}));m.position.set(x,k.y0+8,z);m.rotation.y=e.r;model.add(m)};for(const j of [3,4,5])N(j);k.sign(1,0,-.4,3.2,'골프학습장',.8);k.enter(1,0,-.6,{w:3,path:5})}
 // 50 농업생명과학대학 1호관(E10-1): 붉은 벽돌 4층, 맨 위 아치창, 막힌 벽돌 탑
 designs[50]=k=>{redbrick(k,15.6,{face:'pair',step:3.8,short:13,end:'blank',band:0xb58c80});for(const j of [3,19,16,10,8,6]){const W=E(k,j),n=Math.floor(W*2/3.4);for(let i=0;i<n;i++){const s=(i-(n-1)/2)*3.4;k.box(j,s,.08,12,1.7,1.3,.12,0x4d5a60,glassBox);k.box(j,s,.08,13.25,.85,.8,.07,0x4d5a60,ball)}k.box(j,0,.14,11.2,W*2,.35,.24,0xd5c8ba)}k.mass(k.rect(5,-E(k,5)-.4,E(k,5)+.4,.6,-6),0,18.4,{all:'brick/blank'},{cope:0x9a7468});gate(k,3,4,'농업생명과학대학 1호관',LINT,11,4.8);k.door(19,0,0,{w:4,canopy:2.6});k.door(8,4,0,{w:3.6,canopy:2.2});back(k,16,10);back(k,10,0);mark(k,1,0,13,'E10-1','#e8e4da',1.4)}
-// 51 도서관 별관: 검은 유리 상자의 세로 살 위에 흰 상자
-designs[51]=k=>{k.mass(k.p,0,6,{all:'smoke/cw/3',14:'dark/bays/3',16:'dark/bays/3'},{cope:0x6d7579});k.p.forEach((_,j)=>{const W=E(k,j);if(W>4){const n=Math.round(W*2/1.4);for(let i=0;i<=n;i++)k.box(j,-W+W*2*i/n,.25,0,.16,6,.5,j===14||j===16?0xa9b0b3:0x43494c)}});k.mass(shrink(k.p,.62),6,10.4,{all:'paint/sparse/4.4'},{cope:WHITE});k.box(9,-4,2.4,3.6,9,.4,4.8,0xd8dad8);k.columns(9,[-7.6,-.4],4.4,0,3.6,.35,0x9aa1a3);k.door(9,-4,0,{w:5,h:3,canopy:0,known:true,path:9});k.sign(9,-4,4.85,3.65,'도서관 별관',.55,NAVY);k.door(5,6,0,{w:4,h:2.9,canopy:2});back(k,14,4)}
+// 51 도서관 별관(창조학술정보관). 브이월드 16방향·상공, 카카오 로드뷰 cnu-51 대조.
+// 경사 대지(서측 광장 32.5m ~ 동측 도로 37.5m)에 맞춰 어두운 유리 커튼월과 불규칙 리듬의 검은 수직 루버,
+// 둥근 모서리의 흰 상부 매스, 옥상 CNU 글자·태양광·설비, 동측 소나무 군락 및 북측 장애인 주차 구획을 구현한다.
+designs[51]=k=>{
+ const e5=k.edge(5),e9=k.edge(9),e14=k.edge(14),e16=k.edge(16)
+ const H1=7.0,H2=11.4,lo=-4.2
+ const darkFin=0x262b2f,frameCol=0x373f44,whiteClad=masonry('ashlar',0xe5e6e1),copeCol=0xd6d8d4
+ const roofSkin=plain(0xc7c2b0,.92,0)
+ // 하부 2층 규모 암회색 유리·루버 본체(서측 낮은 광장 지면까지 -4.2m 연장)
+ k.mass(k.p,lo,H1,{all:null},{autoRoof:false,cope:null,roof:0xc7c2b0})
+ const glassRows=[[lo,lo+3.6,0],[lo+3.6,lo+4.2,1,.62],[lo+4.2,2.2,2],[2.2,2.85,1,.62],[2.85,H1-.45,2],[H1-.45,H1,1,.68]]
+ for(let j=0;j<k.p.length;j++){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2
+  if(e.L<.3)continue
+  real.curtain(f,-L,L,glassRows,{o:-.16,pitch:Math.min(1.35,e.L/Math.max(1,Math.round(e.L/1.3))),floors:[lo,lo+4.2,2.85],frame:frameCol,deep:.16,shade:.78})
+  // 상부 밝은 석재 두겁과 하부 기단 띠
+  real.bar(f,0,-.02,H1,e.L+.16,.24,.46,copeCol)
+  real.bar(f,0,-.06,lo,e.L+.14,1.1,.42,0xbcbab2)
+  // 외곽을 감싸는 리듬감 있는 검은 수직 알루미늄 루버(로드뷰 cnu-51 대조)
+  if(e.L>2.2){
+   const n=Math.max(2,Math.round(e.L/1.05))
+   for(let i=0;i<=n;i++){
+    const s=-L+e.L*i/n
+    const h=Math.sin(j*13.7+i*4.3)*43758.5453,frac=h-Math.floor(h)
+    // 남·동측은 촘촘하고 서측 입구부는 약간 열어 리듬감을 준다
+    if(j===16&&Math.abs(s+2)<3.4)continue
+    const w=frac<.25?.38:frac<.6?.22:.12
+    const d=frac<.3?.56:.38
+    real.bar(f,s,.2,lo+.4,w,H1-lo-.45,d,frac<.5?darkFin:0x32383d)
+   }
+  }else{
+   // 둥근 모서리 구간에도 얇은 수직 핀 유지
+   real.bar(f,0,.18,lo+.4,.14,H1-lo-.45,.36,darkFin)
+  }
+ }
+ // 상부 둥근 모서리 흰색 매스(남·서측 옥상 위, 브이월드 cnu51-top & 로드뷰 cnu-51 대조)
+ {
+  const at5=(s,o)=>e5.at(s,o)
+  const upPoly=[at5(-13.8,-1.2),at5(14.5,-1.2),at5(14.5,-7.5),at5(2.5,-7.5),at5(2.5,-13.6),at5(-7.8,-13.6),at5(-14.6,-5.8)]
+  k.mass(upPoly,H1,H2,{all:null},{autoRoof:false,cope:null,roof:0xd8dad6})
+  for(let j=0;j<upPoly.length;j++){
+   const e=k.edge(j,upPoly),f=real.frame(e,k.y0),L=e.L/2,holes=[]
+   const n=Math.floor(e.L/4.2)
+   if(e.L>6)for(let i=0;i<n;i++){
+    const sx=-L+(i+.5)*e.L/n
+    holes.push([sx-.72,sx+.72,H1+1.35,H1+2.85,[H1+2.35]])
+   }
+   real.wall(f,-L,L,H1,H2+.3,holes,{skin:whiteClad,inset:.24,floor:4.4})
+   real.bar(f,0,-.06,H2+.3,e.L+.16,.14,.44,0xeef0ec)
+  }
+  // 상부 흰 매스 서측 지붕 태양광 모듈(브이월드 cnu51-top 확인)
+  for(let r=0;r<3;r++)for(let c=0;c<4;c++){
+   const [sx,sz]=at5(-7.5+c*1.35,-7.2-r*1.55)
+   part(sx,k.y0+H2+.18,sz,1.24,.12,1.38,0x2e4a66,e5.r)
+  }
+  // L자 안쪽 옥상 공조 설비(냉각기·배관, 브이월드 cnu51-top 확인)
+  for(let i=0;i<4;i++){
+   const [hx,hz]=at5(4.8+i*2.2,-10.2)
+   part(hx,k.y0+H1+.05,hz,1.7,1.25,2.4,0x9ea5a7,e5.r)
+   part(hx,k.y0+H1+1.3,hz,1.2,.08,1.2,0x495357,e5.r,pole)
+  }
+ }
+ // 옥상 바닥의 대형 'CNU' 글자(브이월드 cnu51-top·cnu67-top 확인)
+ {
+  const [cx,cz]=e5.at(-1.2,-20.2)
+  const cv=surface(512,256)
+  cv.fillStyle='#c7c2b0';cv.fillRect(0,0,512,256)
+  cv.fillStyle='#3c4246';cv.font='900 185px sans-serif';cv.textAlign='center';cv.textBaseline='middle';cv.fillText('CNU',256,134)
+  const m=new T.Mesh(new T.PlaneGeometry(11.5,5.8),new T.MeshStandardMaterial({map:texture(cv),roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}))
+  m.rotation.set(-Math.PI/2,0,e5.r,'YXZ');m.position.set(cx,k.y0+H1+.05,cz);m.receiveShadow=true;model.add(m)
+ }
+ // 출입구: 동측 도로(e9) 부출입구 + 서측 선큰광장(e16) 주출입구 + 남측(e5) 보조 출입구
+ k.door(16,-2,.05,{w:4.8,h:3.1,canopy:0,known:true,path:8,trim:darkFin})
+ k.door(9,-4,.05,{w:4.2,h:3.0,canopy:2.2,main:false,trim:darkFin,color:0x394045})
+ k.door(5,4,.05,{w:3.6,h:2.9,canopy:1.8,main:false,trim:darkFin,color:0x394045})
+
+ // 창조학술정보관 주변 지형지물: 동측 소나무 군락·벽돌 보도·볼라드(로드뷰 cnu-51) + 북측 장애인 주차열(브이월드 cnu51-top)
+ land.extra.push(()=>{
+  // 동측·남동측 모서리 적송(소나무) 군락(로드뷰 cnu-51에서 확인된 키 큰 소나무 9주)
+  const pines=[
+   ...[-9,-4.5,0,5,9.5].map(s=>[...e9.at(s,3.2),9.2+Math.abs(Math.sin(s))*2.6]),
+   ...[9,13.5,17].map(s=>[...e5.at(s,3.4),8.8+Math.abs(Math.cos(s))*2.2]),
+   [...e9.at(13,2.6),10.4]
+  ]
+  const foliage=new T.MeshStandardMaterial({map:leafTexture(true),alphaTest:.42,side:T.DoubleSide,vertexColors:true,roughness:.95})
+  matte(foliage)
+  const crowns=new T.InstancedMesh(crownGeometry('pine'),foliage,pines.length)
+  pines.forEach(([x,z,h],i)=>{
+   const y=level(x,z)
+   part(x,y-.1,z,.28,h*.7,.28,0x6e4c3a,0,pole)
+   for(let j=0;j<4;j++){
+    const a=i*1.7+j*1.65
+    beam([x,y+h*(.56+j*.04),z],[x+Math.cos(a)*h*.16,y+h*(.7+j*.03),z+Math.sin(a)*h*.16],.095,0x664835)
+   }
+   dummy.position.set(x,y,z);dummy.rotation.set(0,i*2.1,0);dummy.scale.set(.68*h,h,.68*h);dummy.updateMatrix()
+   crowns.setMatrixAt(i,dummy.matrix);crowns.setColorAt(i,new T.Color(i%2?0x8ea98a:0xa3ba98))
+  })
+  crowns.castShadow=crowns.receiveShadow=true;model.add(crowns)
+  // 동측 화단 관목띠 & 남서 광장 진입부 스테인리스 볼라드(로드뷰 cnu-51 확인)
+  for(let s=-11;s<=12;s+=1.2)bushes.push([...e9.at(s,1.8),.78,1.08])
+  for(let s=6;s<=15;s+=1.2)bushes.push([...e5.at(s,1.8),.72,1.02])
+  for(let i=0;i<5;i++){
+   const [bx,bz]=e5.at(-16.5-i*1.8,3.2),by=level(bx,bz)
+   part(bx,by,bz,.16,.76,.16,0x8c9396,0,pole)
+   part(bx,by+.64,bz,.17,.08,.17,0x343a3d,0,pole)
+  }
+  // 북측(e14 앞) 주차 열(브이월드 cnu51-top 확인: 12면 + 좌측 장애인 구획 3면 + 바퀴 멈춤턱)
+  const g14=gateFrame(...e14.at(0,0),e14.r)
+  g14.apron({u:[-14,14],v:[1.2,7.2],roads:[],side:'#5c5f62',tile:[14,6],draw:({c})=>{
+   const pitch=2.55
+   for(let i=0;i<10;i++){
+    const u=-12.8+i*pitch,isDis=i>=7
+    if(isDis){
+     c.fillStyle='#326a96';c.fillRect(u,1.5,pitch,5.1)
+     c.fillStyle='#f4f4f0';c.font='1.6px sans-serif';c.textAlign='center';c.fillText('♿︎',u+pitch/2,4.4)
+    }
+    c.strokeStyle='#efeee6';c.lineWidth=.11;c.strokeRect(u,1.5,pitch,5.1)
+   }
+  }})
+  for(let i=0;i<10;i++){
+   const u=-12.8+(i+.5)*2.55
+   for(const du of [-.55,.55]){
+    const [bx,bz]=e14.at(u+du,2.2),by=level(bx,bz)+.23
+    part(bx,by,bz,.5,.12,.16,0x3a3b38,e14.r)
+    part(bx,by+.12,bz,.22,.014,.165,0xdfb03a,e14.r)
+   }
+  }
+ })
+}
 // 52 박물관(N8): 창이 거의 없는 흰 벽, 푸른 창틀 띠, 검은 격자 유리와 원뿔 지붕창
 designs[52]=k=>{const H=12;std(k,H,'paint',{face:'blank',step:4,short:8,cope:WHITE,more:{2:'smoke/cw/3',8:'paint/sparse/4'}});for(const j of [0,9,8,4]){const W=E(k,j);k.box(j,0,.25,4.6,W*2,.35,.6,0x6f8f8a)}k.mass(k.rect(0,-E(k,0)+.4,E(k,0)-.4,1.4,-8),5,H+1.4,{all:'paint/blank'},{cope:WHITE,soffit:0xdedfda});strip(k,4,-8,8,2,8,'azure/slit/3',.2);const at=(s,o)=>k.edge(8).at(s,o);for(const [s,o] of [[-10,-12],[2,-12]]){const [x,z]=at(s,o);put(x,k.y0+H+1.6,z,new T.ConeGeometry(3.4,3.2,20),0x9fc3c6,0,{transparent:true,opacity:.85,roughness:.2});part(x,k.y0+H-.1,z,7,.3,7,0xb9bcbb,0,pole)}k.box(2,0,3,4,14,.5,6,WHITE);k.columns(2,[-6,6],5.4,0,4,.6,WHITE);k.door(2,0,0,{w:6,h:3.1,canopy:0,known:true,path:9});k.sign(2,0,6.1,4.05,'충남대학교 박물관',.8,'#3b4347');back(k,9,-8);back(k,6,3)}
 // 53 법학전문대학원: 주황 벽돌과 흰 틀 유리 6층, 낮은 석재 동, 은색 캐노피
@@ -10795,11 +10922,448 @@ designs[66]=k=>{const H=11.6;std(k,H,'darkmetal',{face:'blank',step:3.8,short:12
  k.box(3,-1.3,3.88,3.32,5.56,.81,1.95,0x2d3032)
  k.door(3,-1.3,3.05,{w:4.7,h:3.1,canopy:0,path:8})
  loggia(k,16,0,7,H,3.8,2,WHITE);k.brace(16,-3.4,.4,3.4,3.9,1.4,.6,WHITE);k.brace(16,3.4,4,-3.4,7.6,1.4,.6,WHITE);k.door(9,0,.3,{w:4,canopy:2.4});back(k,17,8)}
-// 67 중앙도서관(N1): 분홍빛 석재 5층. 막힌 벽 사이 세로 유리틈, 좁은 창 두 줄, 떠 있는 옥상 보
-designs[67]=k=>{const H=21;std(k,H,'blush',{face:'ribbon',step:4.1,short:15,end:'blank',cope:PINK,more:{0:'blush/blank',1:'blush/wide/4.1',6:'blush/blank',7:'blush/ribbon/4.1',5:'blush/wide/4.1'}});const W=E(k,0);strip(k,0,2,4.6,0,H-1,'azure/cw/4.1',.12);for(let f=0;f<5;f++)for(const s of [8.4,14.4])k.box(0,s,.06,f*4.1+1.3,1.8,2,.12,0x4d5a64,glassBox);for(let f=1;f<5;f++)k.box(0,-9,.06,f*4.1+1,1.4,2.2,.12,0x4d5a64);for(let y=1.4;y<H;y+=1.4)k.box(0,0,.02,y,W*2,.04,.05,0xb5a89c);k.sign(0,W-2.6,.16,H-2.4,'N1',1.7,NAVY);k.box(0,-9,-4,H-.2,14,1,1.4,PINK);k.box(6,-6,-4,H-.2,14,1,1.4,PINK);for(let f=1;f<5;f++)for(const s of [-12,-3])k.box(6,s,.06,f*4.1+1,1.6,2.2,.12,0x4d5a64);strip(k,6,4,14,0,4.4,'dark/shop/4.4',.15)
- for(const j of [1,5,3]){const w=E(k,j);strip(k,j,-w+1.4,w-1.4,.2,H-2,'azure/cwband/4.1',.2);for(let s=-w+3;s<w-1;s+=4)k.box(j,s,.7,0,.7,H,1,PINK)}k.box(3,0,4,4.6,20,.9,8,PINK);k.columns(3,[-9,-3,3,9],7.2,0,4.6,1,PINK,false);k.stairs(3,-9,9,8.4,1,0xc9c6bc,.42);k.door(3,0,0,{w:9,h:3.3,canopy:0,known:true,path:14});k.sign(3,0,8.15,4.7,'중앙도서관',1.1,NAVY);k.door(0,-13,0,{w:3.4,canopy:2.2});k.door(6,9,.2,{w:4,canopy:2.4});back(k,16,0)
- // 서쪽 마당의 둥근 유리 카페
- const [x,z]=k.edge(1).at(-8,20);part(x,level(x,z)-.3,z,11,.4,9,0xb9bcbb,k.edge(1).r);part(x,level(x,z)+.1,z,10,3.4,8,0x8fa6ac,k.edge(1).r,glassBox);part(x,level(x,z)+3.5,z,11,.7,9,0xa9adac,k.edge(1).r)}
+// 67 중앙도서관(N1). 브이월드 16방향·상공, 카카오 로드뷰 cnu-67·cnu-51 대조.
+// 5층 대칭 사다리꼴 분홍빛 화강석 본관 + 1층 전면 포치(상부 태양광) + 에메랄드 녹색 방수 옥상(3열 태양광·청록 팔각 옥탑·5개 채광돔·서측 냉각탑 2기)
+// + 동측 창조학술정보관 연결 유리 브릿지 + 전면 명암 줄무늬 대광장·원형 유리 카페·원형/반원형 선큰·CNU 조형물·남측 대계단과 수반·서측 주차장 옹벽.
+designs[67]=k=>{
+ const e3=k.edge(3),at=(s,o)=>e3.at(s,o),F3=real.frame(e3,k.y0)
+ const pinkStone=masonry('ashlar',0xd6c3b6),pinkDark=masonry('ashlar',0xc4b0a3),slateStone=masonry('ashlar',0x4d5558)
+ const pinkCol=0xd6c3b6,copeCol=0xe3d6cc,darkFrame=0x455055,metal=0x8d9799
+ // k.y0(33.01m) 기준: 전면 광장 지면은 약 -2.0m(31.0m), 1층 포치 바닥은 -0.95m(32.06m), 5층 본관 옥상은 19.6m(총고 ~21.6m)
+ const lo=-2.4,yP=-.95,Hp=4.8,H=19.6,FL=[yP,3.5,7.6,11.6,15.6]
+ // 전체 윤곽을 5층 본관(p[0],1,6,7..16)과 1층 전면 돌출 포치(p[2],3,4,5)로 분리한다!
+ const mainPoly=k.pick(0,1,6,7,8,9,10,11,12,13,14,15,16)
+ const porchPoly=k.pick(2,3,4,5)
+ // 5층 본관 본체(에메랄드 녹색 방수 옥상)
+ k.mass(mainPoly,lo,H,{all:null},{autoRoof:false,cope:null,roof:0x3d8b4b})
+ // 1층 전면 포치 상부 지붕판(y=3.6..Hp, 하부는 열주 필로티로 개방!)
+ k.mass(porchPoly,3.6,Hp,{all:null},{autoRoof:false,cope:null,roof:0xc9cbc6,soffit:0x7c7872})
+ // 포치 바닥 기단(y=lo..yP, 광장에서 7단 계단으로 오르는 화강석 포디움)
+ k.mass(porchPoly,lo,yP,{all:null},{autoRoof:false,cope:null,roof:0xc4bfb6})
+ // 포치 기단 외벽 마감
+ for(const j of [2,3,4]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2
+  real.wall(f,-L,L,lo,yP,[],{skin:pinkDark,depth:.35})
+  // 포치 상부 두꺼운 화강석 처마 보(3.6..Hp) + 두겁
+  real.bar(f,0,-.06,3.6,e.L+.3,Hp-3.6,.72,pinkCol)
+  real.bar(f,0,.02,Hp,e.L+.45,.16,.88,copeCol)
+  real.soft(f,-L,L,3.6,2.1,.05,.45)
+ }
+ // 포치 전면 4개 대형 사각 화강석 기둥 + 양측 기둥(k.open으로 필로티 및 주출입문 전면 개방)
+ k.open(k.rect(3,-11.5,11.5,.6,-9.3))
+ for(const s of [-10.7,-3.6,3.6,10.7]){
+  real.bar(F3,s,-.65,yP-.2,.96,3.6-yP+.25,.96,pinkCol)
+  ;(k.posts??=[]).push([...at(s,-.65),.65])
+ }
+ for(const s of [-10.7,10.7]){
+  real.bar(F3,s,-4.6,yP-.2,.88,3.6-yP+.25,.88,pinkCol)
+  ;(k.posts??=[]).push([...at(s,-4.6),.6])
+ }
+ // 포치 천장 매입등 + 정면 '충남대학교 중앙도서관' 표지
+ for(const s of [-7.2,0,7.2])for(const o of [-2.4,-5.8])real.bar(F3,s,o,3.55,.6,.05,.6,0xf4eedc)
+ k.sign(3,0,.38,4.22,'중앙도서관',1.05,'#203f75')
+ // 포치 지붕 전면 태양광 패널 배열(브이월드 cnu67-top·front 확인)
+ for(let r=0;r<4;r++)for(let c=-8;c<=8;c++){
+  const [sx,sz]=at(c*1.22,-1.3-r*1.88)
+  part(sx,k.y0+Hp+.16,sz,1.14,.1,1.62,0x2b4560,e3.r)
+ }
+ // 포치 정면 7단 화강석 대계단(o=0..3.6m, 광장 y≈-2.0 → 포치 yP=-0.95m, 보행 플랫폼 연동!)
+ {
+  const nSt=7,tr=.48,sw=20.4
+  for(let i=0;i<nSt;i++){
+   const y=lerp(yP,-2.05,(i+1)/nSt),o=.12+(i+.5)*tr
+   const [sx,sz]=at(0,o)
+   part(sx,k.y0-2.6,sz,sw,y+2.6,tr+.04,i%2?0xc4bfb6:0xbab5ac,e3.r)
+   part(sx,k.y0+y+.006,sz,sw,.014,.05,0xdcd8cf,e3.r)
+  }
+  platforms.push((x,z)=>{
+   const dx=x-e3.at(0,0)[0],dz=z-e3.at(0,0)[1]
+   const u=dx*Math.cos(e3.r)-dz*Math.sin(e3.r),v=(dx*Math.sin(e3.r)+dz*Math.cos(e3.r))*e3.sign
+   if(Math.abs(u)<=sw/2&&v>=0&&v<=nSt*tr+.2){
+    const step=Math.floor(v/tr)
+    return k.y0+lerp(yP,-2.05,clamp((step+1)/nSt,0,1))
+   }
+   if(Math.abs(u)<=11.4&&v>=-8.8&&v<0)return k.y0+yP
+  })
+ }
+
+ // 1) 남측 전면 파사드(76m 전폭: 서측 날개 e1 + 중앙 로비·상부벽 + 동측 날개 e5)
+ // 5층 수평 커튼월 행(1층 포치~5층 옥상)
+ const cw5=[[yP,2.8,0],[2.8,3.5,1,.68],[3.5,6.8,2],[6.8,7.6,1,.72],[7.6,10.8,2],[10.8,11.6,1,.72],[11.6,14.8,2],[14.8,15.6,1,.72],[15.6,18.7,2],[18.7,H,1,.74]]
+ // 1-a) 중앙 주출입 로비 및 2~5층 중앙 파사드(s=-11.6..+11.6, o=-8.85m)
+ {
+  const fMid=real.span(at(-11.6,-8.85),at(11.6,-8.85),at(0,-25),k.y0)
+  real.curtain(fMid,-11.6,11.6,cw5,{o:-.25,pitch:1.36,floors:FL,frame:darkFrame,deep:.18,open:.03})
+  // 수직 화강석 피어(4.6m 간격) + 수평 화강석 층간 띠 + 옥상 처마
+  for(let i=0;i<=5;i++){
+   const sx=-11.6+i*(23.2/5)
+   real.bar(fMid,sx,.22,Hp,.78,H-Hp+.45,1.05,pinkCol)
+  }
+  for(const y of [7.6,11.6,15.6,H]){
+   real.bar(fMid,0,.15,y,23.4,.52,.88,pinkCol)
+   if(y<H)real.soft(fMid,-11.6,11.6,y,y-.95,.02,.4)
+  }
+  real.bar(fMid,0,.1,H+.52,23.6,.16,1.05,copeCol)
+  // 주출입 유리문(포치 바닥 yP에 맞춰 배치)
+  k.door(3,0,-8.75,{w:8.4,h:3.3,y:yP,canopy:0,pairs:3,known:true,path:14,trim:darkFrame})
+ }
+ // 1-b) 남측 좌우 날개 파사드(e1 서측 L=26.66m, e5 동측 L=26.45m)
+ for(const j of [1,5]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2
+  // 양 끝 3.2m는 묵직한 분홍 화강석 코너 벽체, 안쪽은 수직 석재 피어 + 깊은 유리 커튼월
+  const a=-L+3.2,b=L-3.2
+  real.wall(f,-L,a,lo,H+.52,[],{skin:pinkStone,inset:.28})
+  real.wall(f,b,L,lo,H+.52,[],{skin:pinkStone,inset:.28})
+  real.curtain(f,a,b,cw5,{o:-.35,pitch:1.32,floors:FL,frame:darkFrame,deep:.18,open:.04})
+  const nP=5
+  for(let i=0;i<=nP;i++){
+   const sx=lerp(a,b,i/nP)
+   real.bar(f,sx,.18,lo,.76,H-lo+.52,1.05,pinkCol)
+  }
+  for(const y of [3.5,7.6,11.6,15.6,H]){
+   real.bar(f,(a+b)/2,.12,y,b-a+.4,.52,.86,pinkCol)
+   if(y<H)real.soft(f,a,b,y,y-.95,-.05,.42)
+  }
+  real.bar(f,0,.05,H+.52,e.L+.3,.16,.95,copeCol)
+  real.bar(f,0,-.05,lo,e.L+.2,1.25,.42,0x8f8880) // 화강석 기단
+ }
+
+ // 2) 서측(e0 L=36.0m) & 동측(e6 L=35.26m) 사선 날개 외벽 — 로드뷰 cnu-67 정밀 대조!
+ // cnu-67 확인: 분홍 화강석 애슐러 벽체, 어두운 슬레이트 석재+청회 유리 세로 계단 슬릿, 우측 2열 정사각 펀치창, 좌측 1열 창 및 상단 N1 표지
+ for(const j of [0,6]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2,isW=j===0
+  // 세로 계단 유리 슬릿 위치(cnu-67 기준: 중앙에서 남쪽으로 치우친 s=+2.2..+4.8 / 동측 거울 대칭)
+  const [slA,slB]=isW?[1.8,4.4]:[-4.4,-1.8]
+  const leftH=[],rightH=[]
+  // 북쪽 구간(-L..slA on W, slB..L on E): 2열 펀치창(1~5층)
+  const colsA=isW?[-11.5,-4.5]:[4.5,11.5]
+  const colsB=isW?[8.5,14.2]:[-14.2,-8.5]
+  for(const sx of colsA){
+   ;(isW?leftH:rightH).push([sx-.82,sx+.82,.25,2.15,[1.05]])
+   for(const y of [3.5,7.6,11.6,15.6])(isW?leftH:rightH).push([sx-.82,sx+.82,y+.85,y+2.65,[y+1.45]])
+  }
+  for(const sx of colsB){
+   ;(isW?rightH:leftH).push([sx-.82,sx+.82,.25,2.15,[1.05]])
+   for(const y of [3.5,7.6,11.6,15.6])(isW?rightH:leftH).push([sx-.82,sx+.82,y+.85,y+2.65,[y+1.45]])
+  }
+  real.wall(f,-L,slA,lo,H+.52,leftH,{skin:pinkStone,inset:.32,floor:4.1})
+  real.wall(f,slB,L,lo,H+.52,rightH,{skin:pinkStone,inset:.32,floor:4.1})
+  // 세로 슬릿: 어두운 슬레이트 석재 스팬드럴 + 깊은 청회 유리창(로드뷰 cnu-67의 짙은 회색 세로 띠!)
+  real.wall(f,slA,slB,lo,H+.52,[],{o:-.22,skin:slateStone,depth:.25})
+  for(const y of [3.5,7.6,11.6,15.6]){
+   real.curtain(f,slA+.12,slB-.12,[[y+.65,y+2.85,2]],{o:-.16,pitch:2.4,floors:[y],frame:darkFrame,deep:.12})
+  }
+  // 슬릿 하단 흰색 서비스 출입문(로드뷰 cnu-67 확인!)
+  real.bar(f,(slA+slB)/2,-.14,yP,2.0,2.4,.14,0xdcded9)
+  // 수평 석재 두겁 및 옥상 장식 떠 있는 보
+  real.bar(f,0,-.06,H+.52,e.L+.2,.16,.56,copeCol)
+  if(isW)k.sign(0,L-1.45,.22,H-1.15,'N1',1.45,'#24467e')
+  // 측면 부출입구
+  k.door(j,isW?-14.5:14.5,.06,{w:3.4,h:2.8,canopy:2.2,main:false,trim:darkFrame,color:0xb8b4ac})
+ }
+
+ // 3) 북측 후면 외벽(e7~e16, 숲 언덕 쪽) — 분홍 화강석 + 리듬감 있는 펀치창·세로 계단 유리
+ for(let j=7;j<=16;j++){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2,holes=[]
+  // e7(동측 단차 테라스)과 e16(서측 냉각탑 테라스)은 지붕이 조금 낮은 4층(16.2m) 단차 느낌으로 상부 파라펫 구분
+  const isWing=j===7||j===16
+  const topH=H+.48
+  if(e.L>5.5){
+   const n=Math.max(1,Math.floor((e.L-2.2)/4.2)),bw=(e.L-2.2)/n
+   for(let i=0;i<n;i++){
+    const sx=-L+1.1+(i+.5)*bw
+    for(const y of [3.5,7.6,11.6,15.6])holes.push([sx-.82,sx+.82,y+.9,y+2.65,[y+2.05]])
+   }
+  }
+  real.wall(f,-L,L,lo,topH,holes,{skin:pinkStone,inset:.28,floor:4.0})
+  real.bar(f,0,-.06,topH,e.L+.2,.15,.52,copeCol)
+ }
+
+ // 4) 중앙도서관 옥상 디테일(브이월드 cnu67-top·S·W·E 정밀 대조!)
+ // 4-a) 에메랄드 녹색 방수 옥상 위 3열 대형 태양광 패널 배열
+ {
+  const solarRow=(s0,s1,o,cols)=>{
+   for(let i=0;i<cols;i++){
+    const s=lerp(s0,s1,(i+.5)/cols),w=(s1-s0)/cols-.14
+    const [sx,sz]=at(s,o)
+    part(sx,k.y0+H+.04,sz,.14,.42,.14,0x788286,e3.r)
+    part(sx,k.y0+H+.38,sz,w,.1,2.6,0x27405c,e3.r)
+   }
+  }
+  solarRow(-34,34,-18.5,24)      // 중앙 최장열(68m)
+  solarRow(-31,29,-13.8,20)      // 남측 전면열
+  solarRow(-30,-11,-23.5,7)      // 북서 보조열
+  solarRow(15,32,-23.5,6)        // 북동 보조열
+ }
+ // 4-b) 북중앙 청록색(0x286f5d) 계단형 팔각/부채꼴 옥탑 + 전방 5개 원형 채광돔(브이월드 cnu67-top!)
+ {
+  const [px,pz]=at(0,-42.5)
+  part(px,k.y0+H,pz,19.5,3.4,13.5,0x286f5d,e3.r)
+  part(px,k.y0+H+3.4,pz,20.0,.2,14.0,0x378570,e3.r)
+  // 좌우 사선 날개형 부속 옥탑(브이월드 cnu67-top의 V자 청록 지붕)
+  for(const side of [-1,1]){
+   const [wx,wz]=at(side*11.5,-34.5)
+   part(wx,k.y0+H,wz,12.5,2.2,6.8,0x2b7562,e3.r+side*.46)
+   part(wx,k.y0+H+2.2,wz,12.9,.16,7.2,0x3c8a75,e3.r+side*.46)
+  }
+  // 청록 옥탑 앞 호형으로 배치된 5개 원형 채광 돔(스카이라이트)
+  for(const [ds,doff,dr] of [[-7.2,-27.2,1.6],[-3.6,-30.8,1.5],[0,-32.2,1.5],[3.6,-30.8,1.5],[6.8,-27.6,1.5]]){
+   const [dx,dz]=at(ds,doff)
+   part(dx,k.y0+H,dz,dr*2,.42,dr*2,0xdadcd8,0,pole)
+   part(dx,k.y0+H+.42,dz,dr*1.65,.55,dr*1.65,0x7da4a8,0,ball)
+  }
+ }
+ // 4-c) 서측 밝은 회색 옥상 테라스 + 대형 원형 냉각탑 2기(브이월드 cnu67-top 좌상단!)
+ {
+  const westRoof=[at(-55.2,-40.2),at(-47.5,-26.5),at(-22.5,-41.5),at(-25.0,-56.5)]
+  real.plate(westRoof,k.y0+H+.06,.12,plain(0xcfd1cc,.9,0))
+  for(const [cs,co] of [[-44.5,-40.5],[-33.5,-46.8]]){
+   const [cx,cz]=at(cs,co)
+   part(cx,k.y0+H+.18,cz,6.2,1.55,6.2,0xdadcd7,0,pole)
+   part(cx,k.y0+H+1.73,cz,4.2,.18,4.2,0x353c40,0,pole)
+   part(cx,k.y0+H+1.78,cz,4.1,.08,.45,0x7d8588,e3.r)
+   part(cx,k.y0+H+1.78,cz,.45,.08,4.1,0x7d8588,e3.r)
+  }
+  // 남서 모서리 소형 기계실
+  const [mx,mz]=at(-39.5,-21.5)
+  part(mx,k.y0+H,mz,6.5,2.4,4.8,0xc4c7c2,e3.r-.5)
+  part(mx,k.y0+H+2.4,mz,6.9,.18,5.2,0xe1e3de,e3.r-.5)
+ }
+ // 4-d) 동측 밝은 회색 옥상 테라스 + 소형 승강기 옥탑(브이월드 cnu67-top 우상단!)
+ {
+  const eastRoof=[at(18.0,-48.0),at(36.0,-49.5),at(54.5,-39.0),at(43.5,-20.5)]
+  real.plate(eastRoof,k.y0+H+.06,.12,plain(0xd3d5d0,.9,0))
+  const [ex,ez]=at(39.0,-20.5)
+  part(ex,k.y0+H,ez,5.8,2.5,9.5,0xc6c8c3,e3.r+.52)
+  part(ex,k.y0+H+2.5,ez,6.2,.18,9.9,0xe3e5e0,e3.r+.52)
+ }
+
+ // 5) 중앙도서관(67) ↔ 창조학술정보관(51) 공중 연결 유리 브릿지(브이월드 cnu67-top·cnu51-top 확인!)
+ {
+  const bA=at(42.0,-16.8),bB=at(56.4,-11.2)
+  const bL=Math.hypot(bB[0]-bA[0],bB[1]-bA[1]),bR=-Math.atan2(bB[1]-bA[1],bB[0]-bA[0])
+  const bMid=[(bA[0]+bB[0])/2,(bA[1]+bB[1])/2],bW=4.2,by0=2.4,by1=5.9
+  const bAt=(s,o)=>[bMid[0]+Math.cos(bR)*s+Math.sin(bR)*o,bMid[1]-Math.sin(bR)*s+Math.cos(bR)*o]
+  const bPoly=[bAt(-bL/2,bW/2),bAt(bL/2,bW/2),bAt(bL/2,-bW/2),bAt(-bL/2,-bW/2)]
+  real.plate(bPoly,k.y0+by0,.34,plain(0x4b5256,.6,.2))
+  real.plate(bPoly,k.y0+by1,.28,plain(0x3a4145,.55,.25))
+  for(const side of [-1,1]){
+   const fBr=real.span(bAt(-bL/2,side*bW/2),bAt(bL/2,side*bW/2),bMid,k.y0)
+   real.curtain(fBr,-bL/2,bL/2,[[by0+.34,by1,2]],{pitch:1.35,floors:[by0+.34],frame:0x323a3e,deep:.14,shade:.85})
+  }
+  // 브릿지 지붕을 감싸는 검은 강재 아치 리브(브이월드 cnu51-top의 줄무늬 지붕!)
+  for(let i=-4;i<=4;i++){
+   const s=i*(bL/8.8),[rx,rz]=bAt(s,0)
+   part(rx,k.y0+by1+.28,rz,.22,.16,bW+.3,0x2c3236,bR)
+  }
+ }
+
+ // =========================================================================
+ // 6) 주변 지형지물·전면 줄무늬 선큰광장·원형 카페·원형/반원형 선큰·남측 수반과 대계단·서측 옹벽
+ // =========================================================================
+ const g3=gateFrame(...e3.at(0,0),e3.r) // u = 동쪽(+s), v = 남쪽 광장 방향(+o)
+ const plazaPoly=[at(-58,-9),at(56,-9),at(56,56),at(-58,56)]
+ land.paved.push((x,z)=>inside(plazaPoly,x,z))
+
+ // 남측 대계단 보행 플랫폼(좌우 두 계단: u∈[-14.5,-8.0] 및 [+8.0,+14.5], v∈[44,54])
+ platforms.push((x,z)=>{
+  const dx=x-e3.at(0,0)[0],dz=z-e3.at(0,0)[1]
+  const u=dx*Math.cos(e3.r)-dz*Math.sin(e3.r),v=(dx*Math.sin(e3.r)+dz*Math.cos(e3.r))*e3.sign
+  if(v>=44&&v<=54&&(u>=-14.5&&u<=-8.0||u>=8.0&&u<=14.5)){
+   const yHi=groundAt(...at(u,44))+.22,yLo=groundAt(...at(u,54))+.12
+   const step=Math.floor((v-44)/10*10)
+   return lerp(yHi,yLo,clamp((step+1)/10,0,1))
+  }
+ })
+
+ land.extra.push(()=>{
+  const trees=[]
+
+  // 6-a) 전면 명암 화강석 줄무늬 대광장(남서·남동 사선 차도 안쪽에 딱 맞춘 다각형 drape 포장!)
+  {
+   const u0=-58,u1=52,v0=-9,v1=46,W=u1-u0,L=v1-v0
+   const cv=surface(mobileGraphics?1024:2048,mobileGraphics?512:1024)
+   cv.scale(cv.canvas.width/W,cv.canvas.height/L);cv.translate(-u0,-v0)
+   // 서측 평탄 광장(-58..-16) 균일 화강석 포장
+   cv.fillStyle='#a8acab';cv.fillRect(u0,v0,42,L)
+   // 중앙~동측(-16..+52) 굵은 명암 화강석 세로 줄무늬(폭 3.2m 교대, 브이월드 cnu67-front!)
+   for(let u=-16,idx=0;u<u1;u+=3.2,idx++){
+    cv.fillStyle=idx%2?'#c5c8c6':'#8e9495'
+    cv.fillRect(u,v0,3.2,L)
+   }
+   cv.fillStyle='rgba(40,42,44,.12)'
+   for(let v=v0;v<=v1;v+=1.6)cv.fillRect(u0,v,W,.04)
+   // 동측 반원형 선큰 내부 어두운 바닥(u=+29, v=+4.5 중심 반지름 10.6m)
+   cv.save();cv.beginPath();cv.arc(29,4.5,10.6,0,Math.PI);cv.closePath();cv.fillStyle='#5c6163';cv.fill()
+   cv.fillStyle='#4e7042';cv.fillRect(18.6,4.5,20.8,2.2);cv.restore()
+   // 서측 원형 선큰 내부 어두운 바닥(u=-26.5, v=+19.5 중심 반지름 10.8m)
+   cv.save();cv.beginPath();cv.arc(-26.5,19.5,10.8,0,Math.PI*2);cv.fillStyle='#565b5e';cv.fill();cv.restore()
+   const map=texture(cv);map.flipY=false;map.wrapS=map.wrapT=T.ClampToEdgeWrapping
+   const mat=new T.MeshStandardMaterial({map,roughness:.94,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})
+   // 차도를 침범하지 않는 실제 광장 윤곽(남서·남동 사선 도로 경계 안쪽으로 깔끔하게 재단)
+   const trimPoly=[
+    at(-55,-8.8),at(45,-8.8),at(50,1),at(50,20),at(44,27),at(18,44.5),
+    at(-18,44.5),at(-34,37),at(-48,25),at(-56,14),at(-57,2)
+   ]
+   const [ex,ez]=e3.at(0,0),cr=Math.cos(e3.r),sr=Math.sin(e3.r)
+   const m=drape(trimPoly,.21,2.2,mat,(x,z)=>{
+    const dx=x-ex,dz=z-ez,u=dx*cr-dz*sr,v=(dx*sr+dz*cr)*e3.sign
+    return [(u-u0)/W,(v-v0)/L]
+   })
+   m.receiveShadow=true;model.add(m)
+   // 광장 다각형 및 남측 대계단·수반 구역의 잔디와 자동 관목 정리
+   const clearPoly=[at(-55,-8.8),at(45,-8.8),at(50,1),at(50,20),at(44,27),at(18,44.5),at(16,56),at(-16,56),at(-18,44.5),at(-34,37),at(-48,25),at(-56,14),at(-57,2)]
+   const TNN=Math.sqrt(turf.length)
+   for(let u=-57;u<=50;u+=.5)for(let v=-9;v<=56;v+=.5){
+    const [tx,tz]=at(u,v)
+    if(!inside(clearPoly,tx,tz))continue
+    const ti=Math.floor((tx/D.size+.5)*TNN),tj=Math.floor((tz/D.size+.5)*TNN)
+    if(ti>=0&&tj>=0&&ti<TNN&&tj<TNN)turf[tj*TNN+ti]=0
+   }
+   for(const list of [bushes,petals]){
+    const keep=list.filter(q=>!inside(clearPoly,q[0],q[1]))
+    list.length=0;list.push(...keep)
+   }
+  }
+
+  // 6-b) 전면 광장 중앙 3D 흰색 'CNU' 조형물(브이월드 cnu67-front 확인, 받침대 상면에 밀착)
+  {
+   const [cx,cz]=at(5.2,16.5),cy=level(cx,cz)+.21
+   part(cx,cy,cz,5.8,.32,1.15,0x6e7376,e3.r)
+   g3.label(5.2,16.5,cy+.82-g3.y0,5.2,1.45,'CNU',{mode:'channel',font:'sans',color:'#f4f5f2',mainPx:260,weight:900,depth:.34,noShadow:true})
+  }
+
+  // 6-c) 서측 원형 유리 카페 파빌리온(브이월드 cnu67-top·front 좌측, u=-47.5, v=+10.5, 반지름 6.8m)
+  {
+   const [cx,cz]=at(-47.5,10.5),cy=level(cx,cz)+.22,R=6.6
+   // 원형 화강석 기단 + 원통형 유리 커튼월 + 방사형 지붕 줄눈을 넣은 둥근 백색 지붕판
+   part(cx,cy-.2,cz,R*2+.8,.45,R*2+.8,0xb8b8b2,0,pole)
+   part(cx,cy+.25,cz,R*1.86,3.55,R*1.86,0x7d98a1,0,pole)
+   // 원주 16개 검은 수직 멀리언 기둥
+   for(let i=0;i<16;i++){
+    const a=i/16*Math.PI*2
+    part(cx+Math.cos(a)*R*.94,cy+.25,cz+Math.sin(a)*R*.94,.12,3.58,.12,0x373e42,0,pole)
+   }
+   part(cx,cy+3.8,cz,R*2.06,.48,R*2.06,0xdadcd7,0,pole)
+   part(cx,cy+4.28,cz,R*2.1,.1,R*2.1,0xc0c4c2,0,pole)
+   // 지붕 위 방사형 이음선(브이월드 cnu67-top 확인)
+   for(let i=0;i<6;i++){
+    const a=i/6*Math.PI
+    part(cx,cy+4.38,cz,R*1.96,.03,.08,0x9a9f9e,a)
+   }
+   // 파빌리온 옆 야외 목재 벤치 3기
+   for(const [bu,bv] of [[-40,12],[-41,6],[-53,16]])bench(...at(bu,bv),e3.r)
+  }
+
+  // 6-d) 서측 원형 선큰 광장 + 내부 Y자 대각 보행교(브이월드 cnu67-top·front 정밀 대조! u=-26.5, v=+19.5, R=10.8m)
+  {
+   const cu=-26.5,cv=19.5,R=10.8,seg=28
+   const rimPt=a=>{const [x,z]=at(cu+Math.cos(a)*R,cv+Math.sin(a)*R);return [x,level(x,z)+.22,z]}
+   for(let i=0;i<seg;i++){
+    const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2
+    const A=rimPt(a0),B=rimPt(a1)
+    // 원형 석재 난간벽(0.42m) + 상부 어두운 금속 안전 난간(1.05m)
+    beam([A[0],A[1]+.2,A[2]],[B[0],B[1]+.2,B[2]],.42,0xc6c4bc,.45)
+    beam([A[0],A[1]+.98,A[2]],[B[0],B[1]+.98,B[2]],.055,0x495155)
+    if(i%2===0)part(A[0],A[1]+.4,A[2],.05,.6,.05,0x495155,0,pole)
+   }
+   // 원형 선큰 내부를 가로지르는 Y자/꺾인 콘크리트 보행교(브이월드 cnu67-front!)
+   const pW=rimPt(Math.PI*.96),pMid=at(cu+1.8,cv-.6),pE=rimPt(.12),pSE=rimPt(Math.PI*.42)
+   const yM=level(...pMid)+.28
+   beam([pW[0],pW[1]+.18,pW[2]],[pMid[0],yM,pMid[1]],.28,0xc4c2ba,1.5)
+   beam([pMid[0],yM,pMid[1]],[pSE[0],pSE[1]+.18,pSE[2]],.28,0xc4c2ba,1.5)
+   beam([pMid[0],yM,pMid[1]],[pE[0],pE[1]+.18,pE[2]],.28,0xc4c2ba,1.3)
+   // 원형 선큰 남서쪽 녹지 둔덕 위 관목 군락(브이월드 cnu67-front 확인)
+   for(let i=0;i<14;i++){
+    const a=Math.PI*.55+i*.11,rr=R+2.2+(i%3)*1.8
+    bushes.push([...at(cu+Math.cos(a)*rr,cv+Math.sin(a)*rr),.85+(i%3)*.25,1.35])
+   }
+  }
+
+  // 6-e) 동측 반원형 선큰 광장(브이월드 cnu67-top·front·cnu51-top 확인! u=+29, v=+4.5, R=10.6m)
+  {
+   const cu=29,cv=4.5,R=10.6,seg=18
+   const rimPt=a=>{const [x,z]=at(cu+Math.cos(a)*R,cv+Math.sin(a)*R);return [x,level(x,z)+.22,z]}
+   for(let i=0;i<seg;i++){
+    const a0=i/seg*Math.PI,a1=(i+1)/seg*Math.PI
+    const A=rimPt(a0),B=rimPt(a1)
+    beam([A[0],A[1]+.24,A[2]],[B[0],B[1]+.24,B[2]],.48,0xc8c6be,.52)
+    beam([A[0],A[1]+1.02,A[2]],[B[0],B[1]+1.02,B[2]],.055,0x495155)
+    if(i%2===0)part(A[0],A[1]+.46,A[2],.05,.58,.05,0x495155,0,pole)
+   }
+   // 반원 직선 북측 경계 옹벽 + 녹지 화단 띠
+   const L0=rimPt(Math.PI),R0=rimPt(0)
+   beam([L0[0],L0[1]+.26,L0[2]],[R0[0],R0[1]+.26,R0[2]],.52,0xc8c6be,.55)
+   for(let u=20;u<=38;u+=1.5)bushes.push([...at(u,5.6),.76,1.05])
+  }
+
+  // 6-f) 남측 중앙 수반(어두운 거울 수조) & 좌우 대칭 화강석 대계단(브이월드 cnu67-front 하단!)
+  {
+   // 중앙 수반(u∈[-7.2,+7.2], v∈[44.5,54.5])
+   const [bx,bz]=at(0,49.5),by=level(bx,bz)+.15
+   part(bx,by-.3,bz,15.2,.65,10.6,0xb6b4ac,e3.r)
+   part(bx,by+.36,bz,13.6,.06,9.2,0x22333b,e3.r) // 어두운 수반 수면
+   // 좌우 10단 화강석 대계단(도로 220·219 정렬) + 양측 건축 콘크리트 측벽
+   for(const [u0,u1] of [[-14.4,-8.0],[8.0,14.4]]){
+    const um=(u0+u1)/2,uw=u1-u0
+    const yHi=groundAt(...at(um,44))+.22,yLo=groundAt(...at(um,54))+.12
+    for(let i=0;i<10;i++){
+     const v=44+(i+.5)*1.0,y=lerp(yHi,yLo,(i+1)/10)
+     const [sx,sz]=at(um,v)
+     part(sx,y-.35,sz,uw,.35,1.04,i%2?0xc4c1b9:0xb9b6ae,e3.r)
+     part(sx,y+.006,sz,uw,.012,.05,0xdcd9d0,e3.r)
+    }
+    for(const su of [u0-.22,u1+.22]){
+     const [ax,az]=at(su,44),[bx2,bz2]=at(su,54)
+     beam([ax,yHi+.32,az],[bx2,yLo+.32,bz2],.65,0xc8c5bd,.36)
+    }
+   }
+  }
+
+  // 6-g) 광장 보행등·벤치·수목(브이월드 cnu67-top·front 및 로드뷰 cnu-51)
+  for(const [lu,lv] of [[-15.5,8],[-15.5,24],[-15.5,38],[15.5,8],[15.5,24],[15.5,38],[44,12],[44,28]]){
+   const [lx,lz]=at(lu,lv),ly=level(lx,lz)+.2
+   part(lx,ly,lz,.2,.42,.2,0x494f52,0,pole)
+   part(lx,ly+.42,lz,.095,3.7,.095,0x5f666a,0,pole)
+   part(lx,ly+4.12,lz,.48,.16,.48,0xf3efe2,0,pole)
+   part(lx,ly+4.28,lz,.56,.07,.56,0x41474a,0,pole)
+  }
+  for(const [bu,bv] of [[-15.2,14],[-15.2,30],[15.2,18],[15.2,32]])bench(...at(bu,bv),e3.r+(bu<0?Math.PI/2:-Math.PI/2))
+  for(const [tu,tv] of [[-38,26],[-44,31],[-52,24],[26,38],[34,34],[42,30]])trees.push(at(tu,tv))
+
+  // 6-h) 서측(e0 앞) 저층 콘크리트 환기구 옹벽 + 서측 주차장 장애인 구획·바퀴 멈춤턱(로드뷰 cnu-67 정밀 대조!)
+  {
+   const e0=k.edge(0)
+   // 로드뷰 cnu-67에 보이는 밝은 회색 콘크리트 환기구 옹벽(높이 ~1.25m, 상단 두겁 + 우측 어두운 루버 그릴)
+   const [wx,wz]=e0.at(3.5,2.6),wy=level(wx,wz)
+   part(wx,wy-.2,wz,19.5,1.42,1.65,0xcfd1cd,e0.r)
+   part(wx,wy+1.22,wz,19.8,.12,1.88,0xe2e4df,e0.r)
+   const [vx,vz]=e0.at(8.2,3.42)
+   part(vx,wy+.78,vz,6.2,.36,.08,0x373e41,e0.r)
+   // 로드뷰 cnu-67의 환기 옹벽 바로 앞 주차 바퀴 멈춤턱 열
+   for(let i=0;i<6;i++){
+    const s=-3.5+i*2.65
+    for(const ds of [-.55,.55]){
+     const [px,pz]=e0.at(s+ds,4.4),py=level(px,pz)+.08
+     part(px,py,pz,.5,.12,.16,0x3a3b38,e0.r)
+     part(px,py+.12,pz,.22,.014,.165,0xdfb03a,e0.r)
+    }
+   }
+   // 서측 주차장 동남단 장애인 주차 구획 3면(브이월드 cnu67-top 좌하단 파란 구획 확인!)
+   const g0=gateFrame(...e0.at(0,0),e0.r)
+   g0.apron({u:[14.5,23.5],v:[4.5,10.5],roads:[],side:'#5c5f62',tile:[9,6],draw:({c})=>{
+    for(let i=0;i<3;i++){
+     const u=14.8+i*2.8
+     c.fillStyle='#326a96';c.fillRect(u,4.8,2.75,5.2)
+     c.fillStyle='#f4f4f0';c.font='1.7px sans-serif';c.textAlign='center';c.fillText('♿︎',u+1.38,7.9)
+     c.strokeStyle='#efeee6';c.lineWidth=.11;c.strokeRect(u,4.8,2.75,5.2)
+    }
+   }})
+  }
+
+  plantTrees(trees)
+ })
+}
 // 68 학군단: 길가의 긴 유리 1층과 크림·흰 띠, 옥상 깃대 난간
 designs[68]=k=>{k.mass(k.p,0,4,{all:'wtile/pair/4',7:'dark/shop/4',0:'dark/shop/4'},{cope:null});k.p.forEach((_,j)=>{const W=E(k,j);k.box(j,0,.5,3.5,W*2+1,1,1.2,0xe6e6e1);k.box(j,0,.7,4.5,W*2+1.2,.5,1.4,0xd8d9d5);k.box(j,0,.35,5,W*2+.6,2.2,.8,0xe0d3b2)});k.mass(shrink(k.p,.72),5,9.4,{all:'wtile/pair/4'},{cope:0xdcd5c0});const W=E(k,7);k.columns(7,Array.from({length:9},(_,i)=>-W+3+i*(W*2-6)/8),.1,0,3.6,.6,0xe0d3b2,false);for(let i=0;i<15;i++){const s=-W+3+i*(W*2-6)/14;k.box(7,s,.3,7.2,.07,3.8,.07,0xdfe3e3);k.box(7,s+.55,.3,9.8,1,.7,.04,[0xb8453f,0x3f62a0,0xe8e8e4,0x4f8a5f,0xd9b64c][i%5])}k.box(7,0,.5,8,W*2,.07,.07,0x9a9e98);k.box(7,0,.5,7.6,W*2,.05,.05,0x9a9e98);k.door(7,-8,0,{w:4,canopy:0,known:true,path:5});k.sign(7,-8,1.2,5.4,'학생군사교육단',1);k.door(3,0,0,{w:3.4,canopy:2});back(k,6,4)}
 // 69~82 학생생활관
