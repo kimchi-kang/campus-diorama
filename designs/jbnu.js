@@ -15,13 +15,13 @@ land.extra.push(()=>{island(-1,384,7.5) // 사회과학대 앞 소나무 회차�
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;part(x+Math.cos(a)*8,y+.2,z+Math.sin(a)*8,.12,.5,.12,0x9aa3a5)}
  // 전북대학교 한옥 신정문 앞 정문 광장 디테일: 화강석 표지석(서측 광장), 전통 석등, 국기게양대, 정문 버스정류장(동측 보도)
  const g=gateFrame(-192.5,645,.295)
- g.put(-15,18,.04,10.2,.14,7.6,0xc6c3ba)
- g.rockSign(-15,18,4.6,1.45,1.35,'전북대학교','JEONBUK NATIONAL UNIVERSITY','#25292d')
- for(const u of [-18.8,-11.2]){
-  g.put(u,20.2,0,.85,.42,.85,0xa8a59c);g.put(u,20.2,.42,.38,1.55,.38,0xbdbab1)
-  g.put(u,20.2,1.97,.62,.42,.62,0xf3e8cb);g.put(u,20.2,2.39,.95,.26,.95,0x8f8c84)
- }
- g.bollards(-18.8,-11.2,21.5,4)
+ // 길가로 층층이 내려오는 긴 화강석 단과 둥근 화단의 노거수(2026.2 로드뷰)
+ {const S=masonry('ashlar',0xb9babb);for(let i=0;i<4;i++)g.slab(-16.5+i*.5,18.2+i*.6,0,15-i*.6,1.75-i*.42,7.4-i*.2+i*1.3,S)
+ g.put(-13,25,0,4.6,.75,4.6,0xb3b4b2,pole);g.put(-13,25,.75,4.2,.1,4.2,0x7a8a45,pole)
+ const [a,b]=g.at(-13,25),y=level(a,b);beam([a,y,b],[a+.5,y+3.2,b],.5,0x7a695b);for(let i=0;i<16;i++){const t=i*.79,q=[a+.5+Math.cos(t)*2.3,y+4.6+rand()*1.4,b+Math.sin(t)*2.3];beam([a+.5,y+2.4+rand(),b],q,.13,0x7a695b);for(let k=0;k<3;k++)beam(q,[q[0]+Math.cos(t+k-1)*1.7,q[1]+.7+rand(),q[2]+Math.sin(t+k-1)*1.7],.09,0x83746a)}}
+ // 초록 주물 가로등, 검정·노랑 볼라드
+ for(const [u,v] of [[-22,23.5],[-8.8,25]]){g.put(u,v,0,.36,.7,.36,0x2f6152,pole);g.put(u,v,.7,.15,4.6,.15,0x2f6152,pole);for(const q of [-.6,0,.6]){g.put(u+q,v,5.2+(q?0:.4),.06,.3,.06,0x2f6152,pole);g.put(u+q,v,5.45+(q?0:.4),.3,.42,.3,0xf1ecd6,pole)}g.bar([u-.6,v,5.2],[u+.6,v,5.2],.06,0x2f6152)}
+ for(let i=0;i<7;i++){const u=-23+i*2.4;g.put(u,26.4,0,.16,.8,.16,0x2b2c2d,pole);g.put(u,26.4,.35,.17,.14,.17,0xe2b02c,pole)}
  g.flags(17.5,27.5,[0xf5f5f2,0x5a2b82,0x1c3f7c],2.0)
  g.busStop(12.2,33.5,'전북대 신정문',0x5a2b82)
 })
@@ -42,10 +42,10 @@ const pent=(h,mat='gray/blank',f=.5)=>k=>{k.mass(shrink(k.p,f),0,h,mat,{cope:0xc
 const core=(k,h,f=.8)=>k.mass(shrink(k.p,f),0,h,'conc/blank',{cope:null})
 // 한옥: 화강석 기단, 흙벽에 나무 기둥과 살창
 const WOOD=0x6b4028
-const hanokBody=(k,poly,h,{base=.6,wall='cream/blank',open=[],roof={},rh=3,step=2.7,door,lattice=true}={})=>{
+const hanokBody=(k,poly,h,{base=.6,wall='cream/blank',open=[],roof={},rh=3,step=2.7,door,lattice=true,wood=WOOD,panel=0xe9dfc6,rib=0x7d5236}={})=>{
  const out=k.edge(0,poly);k.mass(shrink(poly,1.06),0,base,'granite/blank',{cope:null,roof:0xc2beb4});k.mass(poly,base,h,{all:wall,...Object.fromEntries(open.map(j=>[j,'dark/blank']))},{cope:null})
- poly.forEach((_,j)=>{const W=E(k,j,poly),n=Math.max(1,Math.round(W*2/step));for(let i=0;i<=n;i++)k.box(j,-W+W*2*i/n,.06,base,.3,h-base,.3,WOOD,pole,poly);for(const y of [base+.05,base+.95,h-.35])k.box(j,0,.05,y,W*2,.22,.16,WOOD,cube,poly)
-  if(lattice)for(let i=0;i<n;i++){const s=-W+W*2*(i+.5)/n,w=W*2/n-.7;if(w<.8)continue;k.box(j,s,.05,base+1.15,w,h-base-1.7,.1,0xe9dfc6,cube,poly);for(let q=0;q<=4;q++)k.box(j,s-w/2+w*q/4,.11,base+1.15,.06,h-base-1.7,.06,0x7d5236,cube,poly);for(let q=0;q<=3;q++)k.box(j,s,.11,base+1.15+(h-base-1.7)*q/3-.03,w,.06,.06,0x7d5236,cube,poly)}})
+ poly.forEach((_,j)=>{const W=E(k,j,poly),n=Math.max(1,Math.round(W*2/step));for(let i=0;i<=n;i++)k.box(j,-W+W*2*i/n,.06,base,.3,h-base,.3,wood,pole,poly);for(const y of [base+.05,base+.95,h-.35])k.box(j,0,.05,y,W*2,.22,.16,wood,cube,poly)
+  if(lattice)for(let i=0;i<n;i++){const s=-W+W*2*(i+.5)/n,w=W*2/n-.7;if(w<.8)continue;k.box(j,s,.05,base+1.15,w,h-base-1.7,.1,panel,cube,poly);for(let q=0;q<=4;q++)k.box(j,s-w/2+w*q/4,.11,base+1.15,.06,h-base-1.7,.06,rib,cube,poly);for(let q=0;q<=3;q++)k.box(j,s,.11,base+1.15+(h-base-1.7)*q/3-.03,w,.06,.06,rib,cube,poly)}})
  k.hanok(poly,h,rh,roof)
 }
 
@@ -458,7 +458,7 @@ designs[107]=k=>{
 designs[109]=k=>{std(k,8.4,'white',{face:'pair',step:4,cope:WHITE});k.mass(k.rect(1,18,25,.6,-9),0,16.6,{all:'darkmetal/blank'},{cope:0x4b5458});for(let i=0;i<11;i++)k.box(1,18.4+i*.62,.65,.4,.12,16,.14,0x7a8488);gate(k,1,-4,'학생군사교육단',WHITE,9,4.2);back(k,3,8);k.sign(1,-16,.12,7.2,'ROTC',1,'#2f4f3b')}
 // 110 신정문(한옥 정문): 큰길을 가로지르는 기와 다락 문. 양쪽 문간채가 기둥 다락을 받친다
 designs[110]=k=>{
- const a=k.rect(0,-11.6,11.6,-1,-11),b=k.rect(6,-11.6,11.6,-1,-11);for(const q of [a,b])hanokBody(k,q,7,{rh:3.6,base:.7,step:3.2,roof:{over:2,lift:1}});const m=k.edge(9),q=k.rect(9,-13,13,1.4,-8.6);k.open(k.rect(9,-11.4,11.4,3,-11));k.mass(q,5.6,6.3,'dark/blank',{cope:null,soffit:0x7d5236,roof:0x8a6243});for(const j of [0,2]){const W=E(k,j,q);k.columns(j,[-11.4,-4,4,11.4],-.6,0,5.6,.7,0x6b4028,true,q);k.columns(j,[-12,-8,-4,0,4,8,12],-.4,6.3,2.8,.32,0x7d3a2c,true,q);k.box(j,0,.1,6.4,W*2,.8,.1,0x7d3a2c,cube,q);k.box(j,0,-.4,8.8,W*2,.45,.3,0x3f6a55,cube,q)}
+ const a=k.rect(0,-11.6,11.6,-1,-11),b=k.rect(6,-11.6,11.6,-1,-11);for(const q of [a,b])hanokBody(k,q,7,{rh:3.6,base:.7,step:3.2,roof:{over:2,lift:1},wood:0xc4873a,panel:0xd9a552,rib:0xa9692a});const m=k.edge(9),q=k.rect(9,-13,13,1.4,-8.6);k.open(k.rect(9,-11.4,11.4,3,-11));k.mass(q,5.6,6.3,'dark/blank',{cope:null,soffit:0xb57b38,roof:0xb98a4c});for(const j of [0,2]){const W=E(k,j,q);k.columns(j,[-11.4,-4,4,11.4],-.6,0,5.6,.7,0xd8cbb0,true,q);k.columns(j,[-12,-8,-4,0,4,8,12],-.4,6.3,2.8,.32,0xc4873a,true,q);k.box(j,0,.1,6.4,W*2,.8,.1,0xc4873a,cube,q);k.box(j,0,-.4,8.8,W*2,.45,.3,0xa9692a,cube,q)}
  k.hanok(q,9.2,3.6,{over:2,lift:.9});k.box(0,0,.2,7.6,7,1.7,.2,0x2b2f31,cube,k.rect(3,-11,11,2.8,2));k.sign(3,0,3.1,8,'전북대학교',1.5,'#e9dcae');k.sign(9,0,1.6,7.9,'전북대학교',1.5,'#e9dcae');k.enter(3,0,0,{path:0,known:true})
 }
 designs[111]=k=>{k.mass(shrink(k.p,.995),0,9,{all:'wtile/wide/4.4',9:'paint/sparse/4.4'},{cope:0xd8dad8});k.box(12,0,3.6,4,16,.9,7.2,0xc0392f);k.columns(12,[-7,7],6.4,0,4,.5,0xd8dad8);k.sign(12,0,7.25,4.45,'응급의료센터',.9,'#fff');k.door(12,0,0,{w:5,h:3,canopy:0,known:true,path:8});back(k,9,4)}

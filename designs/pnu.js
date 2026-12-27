@@ -17,92 +17,66 @@ land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f
 // 노란 차단석과 담장
 land.guard=[[[-262,-190],[-268,-214],[-279,-232]],[[-232,22],[-233,50]]]
 land.court={1:[0x3a6ea5,0xb8763f],33:[0x3a6ea5,0x477a5c],34:[0x4a7f6a,0x55806a]}
-// 부산대학교 무지개문(국가등록문화유산 제642호, 김중업 설계, 1957) + 구 수위실 + 현 정문 + NC백화점(효원산학협동관) + 복원 시계탑 + 버스정류장
-land.gateZones.push([324.6,319.6,16],[431.9,260.3,22])
+// 부산대학교 무지개문(국가등록문화유산, 김중업 설계). 2025.11 로드뷰로 실제 자리를 찾아 옮겼다. 위로 갈수록 가늘어지는 흰 콘크리트 아치가 길을 비스듬히 가로지른다.
+land.gateZones.push([284.5,384.5,15],[438,261.5,20])
 land.extra.push(()=>{
- // 1) 무지개문: 넓게 벌어진 경사 다리 하부에 세로 아치 개구부가 뚫린 순백 포물선 아치 + 좌측 반원통 구 수위실(자연석 기단 위 띠창 드럼)
- const g=gateFrame(324.6,319.6,-.297)
- const span=15.8,H=12.3,N=30
- for(const s of [-1,1]){
-  g.put(s*span/2,0,0,2.4,.5,2.6,0xb6b3ab)
-  // 경사 다리 하부 세로 개구부 표현(어두운 리세스 슬릿)
-  g.put(s*(span/2-.85),.42,.55,.52,2.7,1.45,0x494f54)
+ const g=gateFrame(284.5,384,1.139),C=masonry('conc',0xf6f4ee)
+ {
+  const N=44,H=10.8,W=7.3,curve=t=>[t*W,H*(1-Math.pow(Math.abs(t),2.35))],out=[],inn=[]
+  for(let i=0;i<=N;i++){const t=i/N*2-1,[a,b]=curve(t),e=.004,[p,q]=curve(Math.min(1,t+e)),[p2,q2]=curve(Math.max(-1,t-e)),dx=p-p2,dy=q-q2,l=Math.hypot(dx,dy)||1,k=.26+.72*Math.pow(Math.abs(t),2.6);out.push([a-dy/l*k,Math.max(-.5,b+dx/l*k)]);inn.push([a+dy/l*k,Math.max(-.5,b-dx/l*k)])}
+  g.shape([...out,...inn.reverse()],{depth:1.05,skin:C})
+  // 다리 밑동은 앞뒤로 두꺼워지고 세로로 긴 아치 구멍이 뚫린다
+  for(const s of [-1,1]){const p=new T.Shape();[[-1.05,-.5],[1.05,-.5],[.5,3.6],[-.5,3.6]].forEach(q=>p.lineTo?.(...q));const h=new T.Path();h.moveTo(-.34,.02);h.lineTo(.34,.02);h.lineTo(.34,1.35);h.absarc(0,1.35,.34,0,Math.PI,false);h.lineTo(-.34,.02);g.shape([[-1.05,-.5],[1.05,-.5],[.5,3.6],[-.5,3.6]],{u:s*7.1,depth:.5,dr:Math.PI/2,skin:C,holes:[h]})}
+  g.put(0,0,10.2,.22,.3,.22,0x2d2f31,pole)
  }
- for(let i=0;i<N;i++){
-  const t0=i/N*2-1,t1=(i+1)/N*2-1,u0=t0*span/2,u1=t1*span/2,y0=H*(1-t0*t0)+.35,y1=H*(1-t1*t1)+.35
-  const tm=(t0+t1)/2,thick=.62+.82*Math.abs(tm)**1.4,depth=.95+.85*Math.abs(tm)**1.3
-  g.bar([u0,0,y0],[u1,0,y1],thick,0xf2f1ec,depth)
- }
- // 김중업 설계 구 수위실(좌측: 자연석 기단 + 순백 반원통 드럼과 2단 띠창 + 직선 윙월 '부산대학교 종합상황실')
- g.put(-11.4,1.2,0,4.8,.95,4.8,0x8f887d,pole)
- g.put(-11.4,1.2,.95,5.2,.85,5.2,0xefeee8,pole)
- g.put(-11.4,1.2,1.8,5.05,1.45,5.05,0x769aa8,pole)
- g.put(-11.4,1.2,2.52,5.15,.08,5.15,0xd8dbd8,pole)
- g.put(-11.4,1.2,3.25,5.6,.35,5.6,0xf2f1ec,pole)
- // 구 수위실 직선 윙월과 돌출 현관 처마
- g.put(-11.4,-3.8,0,3.8,3.6,6.8,0xefeee8)
- g.put(-9.2,-1.6,2.85,1.8,.22,2.6,0xefeee8)
- g.put(-9.48,-1.6,.2,.14,2.4,1.4,0x2f383e)
- g.label(-9.45,-4.4,2.45,2.4,.85,'종합상황실',{mode:'channel',sub:'부산대학교',color:'#2a323a',subColor:'#49535c',mainPx:108,subPx:48,track:.16,depth:.035,metal:.55})
- // 우측 대나무 숲 느낌의 조경 수목
- for(let i=0;i<8;i++){const [bx,bz]=g.at(9.8+i*.95,-2.5+(i%3)*2.2);part(bx,level(bx,bz),bz,.16,7.5+rand()*2,.16,0x5a7f3a,0,pole);shrub(bx,bz,2.4,1.6)}
- g.register('부산대학교 무지개문',13,24)
+ // 대나무 숲과 회양목 울타리, 파란 갈래 이정표
+ for(let i=0;i<60;i++)g.bamboo(10+rand()*7,-13+rand()*24)
+ for(let i=0;i<20;i++)shrub(...g.at(9,-12+i*1.15),.95,1.35)
+ {const [u,v]=[9.4,11.5];g.put(u,v,0,.13,3.4,.13,0x4a6a86,pole);for(const [e,s,t] of [[3.05,-1,'인문대학'],[2.75,1,'제6공학관'],[2.45,1,'대학본부'],[2.1,-1,'중앙도서관']]){g.put(u+s*.8,v,e,1.5,.26,.05,0x3f8fc6);g.label(u+s*.8,v+.03,e+.13,1.4,.22,t,{mode:'channel',color:'#ffffff',mainPx:200,depth:.01,noShadow:true})}}
+ // 왼쪽 화단(노란 꽃)과 배너 가로등
+ for(let i=0;i<12;i++){const [a,b]=g.at(-10.2,-12+i*1.1);shrub(a,b,.5,1);part(a,level(a,b)+.42,b,.8,.12,.8,0xe0a02c,rand()*3)}
+ g.put(-8.6,-7,0,.13,6,.13,0x9aa3a8,pole);for(const s of [-.42,.42]){g.put(-8.6+s,-7,3.1,.7,1.9,.05,0x2f7fc0);g.label(-8.6+s,-6.96,4.05,.62,1.5,'PNU',{mode:'channel',vertical:true,color:'#ffffff',mainPx:150,depth:.01,noShadow:true})}
+ // 구 수위실(왼쪽 숲 속): 자연석 기단 위 흰 원통과 띠창
+ g.put(-16,2,0,5,.8,5,0x8f887d,pole);g.put(-16,2,.8,4.8,.9,4.8,0xefeee8,pole);g.put(-16,2,1.7,4.7,1.2,4.7,0x6c8f9c,pole);g.put(-16,2,2.9,5.5,.35,5.5,0xf2f1ec,pole);g.put(-19.6,2,0,4.6,3.1,3.6,0xefeee8)
+ g.register('부산대학교 무지개문',11,24)
 
- // 2) 부산대학교 현 정문(부산대역 방향 동측 진입로): 짙은 흑회색 전면 + 밝은 화강석 측면의 육중한 쌍 문주(곡면 상단 캡·구형 가로등·세로 녹색 금박 '釜山大學校')
- const m=gateFrame(431.9,260.3,1.365)
- m.pads(4.5,14.5,14,0xc8c5bd)
- for(const s of [-1,1]){
-  // 육중한 직사각 석재 문주(폭 4.6m, 높이 5.0m, 두께 1.55m)
-  const u=s*7.2
-  m.put(u,0,0,5.2,.4,1.9,0x94918a)
-  m.put(u,0,.4,4.8,4.35,1.55,0xcfcac0)
-  // 안쪽 좁은 전면: 짙은 흑회색 석재 블록
-  m.put(u-s*2.05,0,.4,.85,4.35,1.62,0x3a3f42)
-  // 두꺼운 곡면 화강석 상단 캡과 안쪽 구형 백색 가로등
-  m.put(u,0,4.75,5.3,.45,1.85,0xb8b4aa);m.put(u,0,5.15,4.9,.22,1.5,0xc4c0b6)
-  m.put(u-s*1.85,0,5.4,.14,.42,.14,0x494f54,pole);m.put(u-s*1.85,0,5.95,.62,.62,.62,0xf6f3e8,ball)
-  // 넓은 측면 오목 석재 패널 + 입체 금속 문자(실제 절제된 교명)
-  m.put(u+s*.3,.8,2.45,3.4,2.85,.08,0x3e4b56)
-  m.put(u+s*.3,.84,2.52,3.15,2.6,.06,s<0?0xd8dad6:0x2a3b4e)
-  m.label(u+s*.3,.90,2.52,2.8,1.8,s<0?'부산대학교':'THE FIRST PNU',{mode:'channel',font:s<0?'serif':'sans',sub:s<0?'PUSAN NATIONAL UNIV.':'진리 · 자유 · 봉사',color:s<0?'#1f3a5f':'#ebeef0',subColor:s<0?'#485460':'#b8cce0',mainPx:92,subPx:38,track:.16,depth:.04,metal:.45})
+ // 현 정문(2025.11 로드뷰로 측정): 위가 바깥으로 말린 콘크리트 판벽이 담쟁이 틈을 끼고 둘씩 서고, 길과 나란히 안쪽으로 이어진다
+ const m=gateFrame(436.5,261.2,1.365),K=masonry('conc',0xc3bdb1),R=masonry('rough',0xc9bfae)
+ m.apron({u:[-24,14],v:[-14,13.5],roads:[[-2.9,4.4,-14,3.4],[-24,14,7,13.5]],side:'#b9b3a8',tile:[.3,.3],band:'rgba(92,90,88,.55)',draw:p=>{p.line([.7,-14],[.7,-4],'#f1efe8',.14,[2,2.4]);p.fill(-24,14,6.2,6.9,'#d8b13a');p.zebra(-21,-12,7.4,12.4);p.fill(-11.5,-10.6,7,13,'#e2b02c')}})
+ const wall=(u,v,len,h,curl)=>{ // 단면(앞뒤 v, 높이)을 길 방향으로 두 장 세운다
+  m.slab(u,v-len/2+.4,0,1.95,.42,len+1.1,K)
+  for(const s of [-1,1]){const p=new T.Shape();p.moveTo(-.14,0);p.lineTo(.14,0);p.lineTo(.14,h-.75);if(curl){p.quadraticCurveTo(.16,h-.2,.85,h-.12);p.lineTo(.85,h+.1);p.quadraticCurveTo(-.14,h+.1,-.14,h-.7)}else{p.lineTo(.14,h);p.lineTo(-.14,h)}p.closePath()
+   const M=new T.Mesh(new T.ExtrudeGeometry(p,{depth:len,bevelEnabled:false,curveSegments:10}),K),[a,b]=m.at(u+s*.52,v-len);if(s<0){M.scale.x=-1;M.material=K.clone();M.material.side=T.DoubleSide}M.position.set(a,m.y0,b);M.rotation.y=m.r;M.castShadow=M.receiveShadow=true;model.add(M)}
+  for(let i=0;i<Math.round(len/.55);i++)for(let e=.45;e<h-.6;e+=.5)m.put(u,v-.35-i*.55,e,.8,.44,.5,pick([0x8b8375,0x6f7d4a,0x587a3c,0x9b9282,0x4b6f35]))
  }
- // 좌측 문주 안쪽 전면: 짙은 녹색 세로 현판 + 세로 한자 금박 음각 '釜山大學校'
- m.put(-5.12,.84,2.6,.68,3.1,.08,0x1d4a36)
- m.label(-5.12,.90,2.6,.56,2.85,'釜山大學校',{mode:'channel',vertical:true,font:'serif',color:'#e0c46c',mainPx:96,depth:.03,metal:.78})
- // 우측 보조 석재 안내판(석재 음각)
- m.put(12.2,2.2,0,3.4,2.6,.75,0xcac6bc);m.put(12.2,2.2,2.6,3.6,.22,.88,0x99958d)
- m.label(12.2,2.60,1.35,2.7,1.4,'부산대학교',{mode:'carved',font:'serif',sub:'PUSAN NATIONAL UNIVERSITY',color:'#23354a',subColor:'#425264',mainPx:104,subPx:36,track:.16})
- // 3) 정문 바로 왼쪽 옆 NC백화점 / 효원산학협동관(실물 사진 대조: 거대한 경사 V자 원형 필로티 기둥 + 캔틸레버 청록 유리·화이트 그리드 상층부)
- const nc=gateFrame(410,285,1.365)
- // 1층 저층부 유리 매장 코어 + 오픈 필로티 광장
- nc.put(0,0,0,28,4.6,18,0x4d6b75,glassBox)
- nc.put(0,0,.04,36,.15,24,0xc8c6be)
- // 상징적인 거대 경사 V자 원형 콘크리트 필로티 기둥 6쌍
- for(const u of [-14,-8.4,-2.8,2.8,8.4,14]){
-  for(const vz of [-9.5,9.5]){
-   nc.bar([u,vz,0],[u-2.1,vz,7.2],.72,0xc8cac6,.72)
-   nc.bar([u,vz,0],[u+2.1,vz,7.2],.72,0xc8cac6,.72)
-  }
- }
- // 상층부 캔틸레버 대형 매스(밝은 청록 유리 커튼월 + 흰색 알루미늄 수평/수직 그리드 프레임)
- nc.put(0,0,6.8,35,15.5,22,0x6496a4)
- for(const y of [6.8,10.6,14.4,18.2,22.0])nc.put(0,0,y,35.6,.55,22.6,0xe6e8e6)
- for(let u=-17.2;u<=17.2;u+=4.3)nc.put(u,0,6.8,.45,15.8,22.5,0xdbe0df)
- nc.put(0,0,22.3,35.4,.65,22.4,0xc4c8ca)
- // NC백화점 파사드 입체 채널 간판(알루미늄 프레임 바 위 3D 채널 문자 — 붉은 박스 배너 제거)
- nc.put(0,11.2,18.7,12.4,2.5,.28,0x27323b)
- nc.label(-3.1,11.38,19.95,3.4,1.9,'NC',{mode:'channel',color:'#cf2a36',mainPx:168,weight:800,track:.06,depth:.16,metal:.2,rough:.25})
- nc.label(2.1,11.38,19.95,6.4,1.65,'백화점',{mode:'channel',sub:'효원산학협동관 · 부산대점',color:'#f0f2f2',subColor:'#bfc9cf',mainPx:124,subPx:40,track:.18,depth:.12,metal:.3})
- nc.put(0,-11.2,18.7,10.6,2.3,.28,0x27323b)
- nc.label(0,-11.38,19.85,8.6,1.6,'NC 백화점',{mode:'channel',sub:'효원산학협동관',color:'#f0f2f2',subColor:'#bfc9cf',mainPx:126,subPx:42,track:.16,depth:.12,metal:.3,flip:true})
- nc.register('NC백화점 · 효원산학협동관',23,34)
- // 4) 정문 인근 복원 시계탑 + 정문 버스정류장 + 차단기
- m.put(11.6,-5.8,0,2.4,.5,2.4,0xb8b5ac);m.put(11.6,-5.8,.5,1.15,8.6,1.15,0xd8d5cc)
- m.put(11.6,-5.8,8.1,1.35,1.35,1.35,0x273545);m.put(11.6,-5.1,8.75,.95,.95,.08,0xf6f4ec,pole)
- m.booth(8.2,-4.0,{w:3.2,d:2.1,h:2.8,base:0xc6c3ba,accent:0x1b4f93})
- m.barrier(-4.4,-2,1,3.2);m.barrier(4.4,-2,-1,3.2)
- m.busStop(12.4,-1.2,'부산대 정문',0x1b4f93)
- m.register('부산대학교 정문',6.5,24)
+ wall(-4.6,1.4,2.2,5,true);wall(-11.6,1.8,5,4.2,false);wall(5.9,1.6,5.4,4.9,true)
+ m.put(-4.6,.9,5.1,.07,.8,.07,0x8b8f90,pole);m.put(-4.6,.9,5.85,.55,.55,.55,0xf3eccb,ball)
+ // 왼쪽 판벽의 하늘색 교표, 오른쪽 판벽의 흰 안내판
+ m.label(-10.84,-.9,2.3,1.9,2.2,'P',{mode:'channel',font:'serif',color:'#3f8fc6',mainPx:300,depth:.05,dr:Math.PI/2,noShadow:true})
+ // 오른쪽 네모 콘크리트 벽과 회색 명판
+ m.slab(9.6,1.8,0,4.6,3.9,.7,K);m.put(9.6,2.18,1.6,1.5,.9,.05,0x9aa0a2);m.label(9.6,2.2,2.05,1.4,.8,'부산대학교',{mode:'carved',sub:'PUSAN NATIONAL UNIVERSITY',color:'#2a3036',mainPx:110,subPx:36})
+ m.put(6.75,1.95,1.5,.95,1.7,.06,0xf1f1ee);m.label(6.75,1.99,2.35,.85,1.5,'THE FIRST',{mode:'plaque',sub:'부산대학교',bg:'#1d2a5e',color:'#ffffff',subColor:'#cfd8ff',mainPx:100,subPx:60})
+ // 안경 조형물과 붉은 표지
+ {const M=plain(0xf4f3ee,.4,.1);for(const s of [-1,1]){const t=new T.Mesh(new T.TorusGeometry(.62,.09,10,28),M),[a,b]=m.at(12.6+s*.68,3.4);t.position.set(a,m.y0+2.6,b);t.rotation.set(0,m.r,s*.1);t.castShadow=true;model.add(t)}m.put(12.6,3.4,0,.1,2,.1,0xb8b8b2,pole);m.put(12.6,3.4,2.55,.25,.1,.08,0xf4f3ee)}
+ for(const u of [11.4,14]){m.put(u,2.6,0,.18,3.4,.18,0xb23a32)}m.put(12.7,2.6,3.4,2.9,.2,.3,0xb23a32)
+ // 왼쪽 거친 석재 수위실
+ m.slab(-17.8,-1,0,9,3.7,5,R);m.put(-17.8,-1,3.7,9.5,.45,5.5,0xb5ab9a);m.put(-14.9,1.55,1.35,2.6,1.35,.12,0x23292d);m.put(-14.9,1.63,1.98,2.6,.07,.05,0x8b9296);m.put(-18.2,1.55,.3,1,2.3,.12,0x2b3134);m.put(-15.3,1.6,2.95,.75,.45,.08,0xf2f0ea,ball);for(let i=0;i<3;i++)m.put(-18.4,2.7-i*.35,i*.17,2,.18,.5+i*.02,0xb5ab9a)
+ m.busStop(-30,3.2,'부산대후문·정문',0x1b4f93)
+ m.register('부산대학교 정문',5.5,24)
+
+ // NC백화점·효원산학협동관: 정문 오른쪽(북쪽), 경사 V기둥 위로 떠 있는 흰 상자와 청록 유리. 캠퍼스 경계 밖이라 받침대를 달았다.
+ const nc=gateFrame(411,214,1.365),w=56,d=42
+ nc.put(0,0,-16,w+6,16.05,d+6,0xc4b195);nc.put(0,0,.05,w+6,.14,d+6,0xbdb9b0)
+ nc.put(2,-3,.15,w-14,7.6,d-14,0x3f7f80,glassBox)
+ for(const v of [-d/2+1.5,d/2-1.5])for(let u=-w/2+4;u<w/2;u+=9.6)for(const s of [-1,1])nc.bar([u,v,0],[u+s*2.9,v,8],1,0xcfcfca,1)
+ for(const u of [-w/2+1.5,w/2-1.5])for(let v=-d/2+8;v<d/2-4;v+=9)for(const s of [-1,1])nc.bar([u,v,0],[u,v+s*2.7,8],1,0xcfcfca,1)
+ nc.put(0,0,7.8,w,1.2,d,0xdcdcd6);nc.put(0,0,9,w-.5,5,d-.5,0x2f8f8a,glassBox);for(const y of [9,11.4,13.8])nc.put(0,0,y,w,.35,d,0xe3e4df)
+ nc.put(0,0,14.1,w,15.2,d,0xe9e8e2);for(let y=16.4;y<29;y+=2.5)nc.put(0,0,y,w+.06,.07,d+.06,0xc9c8c2)
+ for(const f of [-1,1])for(let i=0;i<5;i++)nc.put(-w/2+7+i*3.4,f*(d/2+.02),15.5,2.7,11.5,.12,0x3d9a93,glassBox)
+ nc.put(0,0,29.3,w+.6,.7,d+.6,0xd2d1cb);nc.put(6,-4,30,18,3,12,0xc7c6c0)
+ nc.label(10,d/2+.1,25,20,4.6,'NC백화점',{mode:'channel',color:'#c1272d',mainPx:210,weight:800,depth:.2})
+ nc.label(-w/2-.1,6,24,15,4.6,'언어교육원',{mode:'channel',sub:'효원산학협동관',color:'#2b3034',subColor:'#2b3034',mainPx:140,subPx:70,depth:.12,dr:-Math.PI/2})
+ nc.register('NC백화점 · 효원산학협동관',30,34)
 })
 
 // 403 10.16기념관: 짙은 청록 유리 상자, 붉은 문, 위쪽 파란 전광판

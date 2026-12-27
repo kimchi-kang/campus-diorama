@@ -12,40 +12,70 @@ land.trees=()=>[[403,133],[407,139],[401,139],[408,133],[366,186],[373,191],[369
 land.rise={36:[2.4,'grass'],22:[2,'grass'],31:[2.2,'grass'],32:[1.8,'grass'],37:[1.4,'stone'],24:[1.6,'grass'],99:[1.2,'boulder'],27:[1.2,'stone'],48:[.8,'boulder'],11:[1.6,'stone'],30:[1.2,'grass'],13:[1.4,'concrete']}
 {const lights=(f)=>land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f.cv+b)*f.c];for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])lightTower(...at(a*(f.tall?f.W+1:f.H*.6),b*(f.tall?f.H*.6:f.W+1)))});lights(stadium(120,118,{lanes:6}));stadium(28,undefined,{lanes:4,pad:3})}
 const redbrick=(k,h,o={})=>std(k,h,'brick',{cope:0x9a7468,face:'wide',...o})
-// 전남대학교 정문(실물 사진 대조): 비대칭 모더니즘 정문 — 좌측 S곡선 원형 절개 조형 화강석 탑 + 우측 짙은 브론즈 캔틸레버 지붕·세로 루버 열주·교명석벽 + 5·18 사적 제1호 원형 기념광장 + 메타세쿼이아 가로수 + 버스정류장
-land.gateZones.push([-64.5,369,22])
+// 북문(2025.8 로드뷰): 낮은 콘크리트 문기둥 셋, 접이식 철문, 연두·노랑 살 담장
 land.extra.push(()=>{
- const g=gateFrame(-64.5,369,-.349)
- g.pads(4.5,19.5,14,0xc8c5bd)
- const ST=0xd4cec0,ST2=0xc3bdb0,BR=0x3f3934
- // 1) 좌측 조형 석재 탑(높이 12.6m): 쌍 기둥 + 4.8m 짙은 브론즈 수평 캔틸레버 빔 + 상부 비대칭 S곡선·원형 컷아웃 조형관
- g.put(-11.4,0,0,1.5,12.6,1.75,ST)
- g.put(-7.2,0,0,1.45,12.2,1.75,ST)
- for(let y=1.1;y<12.2;y+=1.05){g.put(-11.4,0,y,1.54,.04,1.79,0xa5a095);g.put(-7.2,0,y,1.49,.04,1.79,0xa5a095)}
- // 중간 짙은 브론즈 수평 캔틸레버 캐노피 빔(차도 쪽으로 돌출)
- g.put(-8.4,0,4.75,8.2,.65,2.25,BR);g.put(-9.3,0,4.25,4.2,.5,1.65,0x5a524c)
- // 상부 조형관(두 개의 원형·반원형 짙은 브론즈 기하 음각을 감싸는 S자 비대칭 석재 프레임)
- g.put(-9.3,0,6.6,4.6,1.1,1.55,ST);g.put(-9.3,0,11.6,5.4,1.0,1.75,ST)
- g.put(-9.9,0,8.95,2.4,2.4,1.25,BR,pole);g.put(-8.7,0,10.2,1.9,1.9,1.25,BR,pole)
- g.put(-8.3,0,7.7,1.4,1.9,1.55,ST);g.put(-10.3,0,10.4,1.5,1.5,1.55,ST)
- // 2) 우측 수평 파빌리온·교명석벽(길이 14m): 좌측으로 길게 뻗은 짙은 브론즈 평지붕 + 세로 화강석 살 열주 + '전남대학교 CHONNAM NATIONAL UNIVERSITY' 석벽
- g.put(12.2,0,4.25,13.6,.72,3.4,BR);g.put(12.2,0,4.95,13.8,.16,3.5,0x554e48)
- g.put(7.6,0,0,1.25,4.25,2.2,ST)
- // 세로 화강석 살 열주와 어두운 유리 수위실
- g.put(11.2,-.2,0,4.6,4.2,2.1,0x49555b,glassBox)
- for(let i=0;i<7;i++)g.put(9.1+i*.72,.75,0,.32,4.25,.55,ST)
- // 우측 단단한 화강석 교명 벽체
- g.put(16.2,0,0,6.2,4.1,1.35,ST);g.put(16.2,0,4.1,6.35,.22,1.48,ST2)
- g.label(16.2,.72,2.25,5.4,1.55,'전남대학교',{mode:'channel',font:'serif',sub:'CHONNAM NATIONAL UNIVERSITY',color:'#2c2927',subColor:'#44403d',mainPx:114,subPx:36,track:.22,depth:.085,metal:.58})
- g.label(16.2,-.72,2.25,5.4,1.55,'전남대학교',{mode:'channel',font:'serif',sub:'CHONNAM NATIONAL UNIVERSITY',color:'#2c2927',subColor:'#44403d',mainPx:114,subPx:36,track:.22,depth:.085,metal:.58,flip:true})
- // 3) 차도 중앙 낮은 석재 중앙분리 블록
- for(const vz of [-3.5,-.5,2.5])g.put(0,vz,0,.62,.48,1.8,0xa5a299)
- // 4) 5·18 사적 제1호 원형 기념 광장 & 횃불비 + 정문 버스정류장(교명 가리지 않도록 우측 외곽 배치)
- g.put(-16.2,2.4,0,3.6,.35,3.6,0xa5a299,pole)
- g.put(-16.2,2.4,.35,1.55,2.4,.42,0xbcb9b0);g.put(-16.2,2.4,2.75,.4,.85,.4,0x7f6542,pole)
- g.label(-16.2,2.65,1.6,1.35,1.55,'5·18 사적 제1호',{mode:'plaque',font:'serif',sub:'전남대학교 정문',bg:'#3a352f',color:'#e8dec4',subColor:'#cfc3a6',border:'rgba(218,198,148,.42)',mainPx:82,subPx:46,divider:true,metal:.48})
- g.busStop(23.5,4.2,'전남대 정문',0x1f5a3a)
- g.register('전남대학교 정문',12.8,26)
+ const g=gateFrame(365.9,-641.5,2.531),C=masonry('conc',0xbfbdb8)
+ g.apron({u:[-8,12],v:[-8,9],roads:[[-3.5,3.5]],side:'#b5b1aa',draw:p=>{p.line([-.2,-8],[-.2,5],'#e2b02c',.16);p.line([3.3,-8],[3.3,8],'#e2b02c',.14);p.line([-3.3,-8],[-3.3,8],'#e2b02c',.14);p.fill(-3.2,-.4,5,5.5,'#efede6');p.text('우치로',1.6,6.6,.9)}})
+ for(const [u,w,h] of [[-4.5,1.9,2.4],[4.5,1.35,2.1],[6.6,1.2,2]]){g.slab(u,0,0,w,h,.95,C);g.put(u,0,h,w+.08,.1,1.03,0xcfcdc8)}
+ g.put(6.6,.5,1.05,.85,.6,.04,0xf5f4f0);g.label(6.6,.53,1.35,.8,.5,'차량통제',{mode:'channel',color:'#b3242c',mainPx:150,depth:.01,noShadow:true})
+ for(let i=0;i<6;i++)g.put(-3.45,-.4+i*.16,.1,.05,1.55,.05,0xc9ccce,pole);g.put(-3.45,0,1.6,.07,.07,1,0xc9ccce)
+ for(const s of [-1,1])for(let i=0;i<9;i++){const u=s>0?8+i*1.25:-6.2-i*1.25;g.put(u,-.4,0,.09,2.5,.09,0xa9adae);for(let e=0;e<6;e++)g.put(u+s*.6,-.4,.35+e*.35,1.15,.27,.05,[0x7fae72,0x7fae72,0xd9c25a,0xd98f4a,0xe6e0d2,0xe6e0d2][e])}
+ for(let i=0;i<8;i++){shrub(...g.at(8.4+i*1.3,.5),.8,1.3);shrub(...g.at(-6.4-i*1.3,.5),.8,1.3)}
+ for(let i=0;i<5;i++){g.put(3.2,-2-i*1.3,0,.1,.8,.1,0xd9482e,pole)}
+ g.register('전남대학교 북문',2.6,16)
+})
+// 후문(2025.9 로드뷰): 돌을 층층이 쌓은 네모 기둥, 꽃 분리대, 안쪽의 푸른 곡면 차량통제 지붕
+land.extra.push(()=>{
+ const g=gateFrame(569,44.8,-4.555),S=masonry('ashlar',0xd3cfc6)
+ g.apron({u:[-11,13],v:[-12,28],roads:[[-9.6,8.2]],side:'#c1bcb2',draw:p=>{for(const a of [-9.3,8])p.line([a,-12],[a,22],'#e2b02c',.15);p.line([-5.4,-12],[-5.4,20],'#f1efe8',.14,[3,4]);p.fill(-9.4,-1,20.3,20.8,'#efede6');for(let i=0;i<44;i++)for(let j=0;j<6;j++)p.fill(-9.6+i*.4,-9.24+i*.4,22+j*.5,22.42+j*.5,(i+j)%2?'#c4c1b9':'#aeaba3')}})
+ const stack=(u,h,w)=>{g.slab(u,0,0,w,h*.34,w,S);g.slab(u+.05,0,h*.34,w*.8,h*.34,w*.8,S);g.slab(u-.05,0,h*.68,w*.88,h*.32,w*.88,S)}
+ stack(-11,4.6,1.5);stack(8.9,5.3,1.7);stack(11.3,2.9,1.3);stack(-12.9,3,1.3)
+ // 꽃 분리대와 분리봉
+ for(let i=0;i<12;i++){const v=-11+i*2.2;g.put(-.3,v,0,1.3,.4,1.9,0xbab4a8);shrub(...g.at(-.3,v),.75,1,i%3?undefined:0xd8b04a)}
+ g.cones(-.6,16.5,.8,17.5,4);g.cones(-9.8,14,-9.8,20,4);g.cones(9.4,12,9.4,21,4)
+ // 차량통제 지붕: 얇은 곡면을 푸른 기둥이 받친다
+ {const A=[];for(let i=0;i<=10;i++){const t=i/5-1;A.push([-.4+t*7,-33,4.9-.7*t*t])}for(let i=1;i<A.length;i++)g.bar(A[i-1],A[i],.22,0x6f8fa6,4);for(const u of [-6.6,-.4,5.8])g.put(u,-33,0,.32,4.2,.32,0x5b7f9a,pole);g.booth(-.4,-33,{w:1.5,d:2.6,h:2.6})}
+ // 흰 그늘막 정류소
+ for(const s of [-1,1])g.put(-15.5+s*2,19,0,.12,2.7,.12,0x767d82,pole);g.put(-15.5,19,2.7,6.4,.16,2.6,0xeeeeea);g.put(-15.5,18.4,.42,3.6,.08,.45,0x9a7350);g.put(-15.5,18.4,0,3,.42,.12,0x6d7478)
+ g.register('전남대학교 후문',5.3,24)
+})
+// 전남대학교 정문(2025.9 로드뷰 두 지점으로 측정): 왼쪽 16m 석탑(곡선 절개·꼭대기 개구부·검은 수평 지붕), 오른쪽 돌기둥과 흰 수위실 위를 지나는 긴 검은 지붕
+land.gateZones.push([-68,360,15],[-48,368,17],[365.9,-641.5,13],[566,46,16])
+land.extra.push(()=>{
+ const g=gateFrame(-61.7,361,-.349),S=masonry('ashlar',0xd9d2c5),R=masonry('rough',0xd2cabb),D=plain(0x3b3431,.5,.35),W=plain(0xe4e2dc,.85,0)
+ g.apron({u:[-16,25],v:[-9,20],roads:[[-5.2,6.4]],side:'#b7b4ad',draw:p=>{for(const a of [.5,.75])p.line([a,-9],[a,20],'#e2b02c');for(const a of [-2.4,3.6])p.line([a,-9],[a,20],'#f1efe8',.14,[3,4])}})
+ // 탑: 앞 기둥(낮음)과 뒤 기둥(높음), 위쪽 판에 S자 곡선 절개
+ g.slab(-9,.9,0,1.5,12.3,1.5,S)
+ g.slab(-6.4,.1,0,1.5,16,1.7,S)
+ {const p=new T.Shape();p.moveTo(-1.95,14);p.lineTo(-1.95,16);p.lineTo(.75,16);p.lineTo(.75,8.7);p.lineTo(-.9,8.7);p.lineTo(-.9,9.9);p.absarc(-.55,10.7,.86,-Math.PI*.6,Math.PI/2,true);p.lineTo(-.4,11.3);p.absarc(-.4,12.9,1.55,-Math.PI/2,Math.PI/2,false);p.lineTo(-.7,14.45);p.lineTo(-.7,14);p.closePath();g.shape(p,{u:-6.4,v:1.15,depth:.6,skin:S})}
+ g.shape([[-1.95,8],[-.3,8],[-.3,14.2],[-1.95,14.2]],{u:-6.4,v:.75,depth:.35,skin:D})
+ g.shape([[-.95,7.6],[1.05,7.6],[1.05,9.1],[.55,9.1],[.55,12.3],[-.95,12.3]],{u:-8.6,v:1.25,depth:.75,skin:S})
+ g.put(-7.7,.5,5.1,1.6,.6,.7,0xd6cebf);g.put(-7.7,.5,0,.5,5.1,.5,0xcfc7b8)
+ // 도로 쪽으로 내민 검은 골진 지붕
+ for(let i=0;i<5;i++)g.bar([-13.2,-.6+i*.42,6.05],[-3.6,-.6+i*.42,7],.34,0x37302d,.3)
+ // 탑 밑 금속 안내판과 왼쪽 세로 루버벽
+ g.put(-7.7,1.25,.5,1.7,1.5,.08,0xb9bfc2);for(let i=0;i<5;i++)g.put(-7.7,1.31,.7+i*.26,1.4,.1,.03,0x7d878d)
+ g.slab(-14,.8,0,1.3,6.2,1.7,S)
+ for(let i=0;i<6;i++)g.put(-12.9+i*.42,.4,0,.26,5.9,.75,0x4a3f3a)
+ g.slab(-10.5,-.6,0,.6,5,1.2,S)
+ // 오른쪽: 거친 돌기둥(개구부와 원형 교표) - 흰 수위실 - 교명벽 - 끝 돌벽
+ g.shape([[-1.7,-.5],[1.7,-.5],[1.7,4.4],[-1.7,4.4]],{u:8.4,v:2.2,depth:1.7,skin:R,holes:[[[-1.05,.02],[-.25,.02],[-.25,2.9],[-1.05,2.9]]]})
+ g.put(9.3,3.08,2.2,.62,.5,.06,0xf1efe8);g.label(9.3,3.13,2.45,.5,.38,'全南大',{mode:'carved',color:'#22563a',mainPx:150})
+ g.put(8.4,2.2,4.4,.16,.75,.16,0x3b3431,pole)
+ g.slab(17.2,1.6,0,6.6,4.2,3,W);g.put(13.8,1.7,1.25,.9,1.7,2.6,0x22282b);g.put(13.5,1.7,1.05,1.6,.14,3,0xdedbd3)
+ for(let i=0;i<5;i++)g.put(15.4+i*.62,3.13,.3,.2,3.2,.08,0x2c3032)
+ g.label(19.9,3.12,2.4,2.5,.62,'전남대학교',{mode:'channel',font:'serif',color:'#2c2a28',mainPx:190,depth:.05})
+ g.slab(22,1.2,0,2,4.6,2.2,R)
+ for(let i=0;i<5;i++)g.bar([4.6,1+i*.42,6],[21.5,1+i*.42,5],.3,0x35302e,.36)
+ // 소나무 앞 잔디와 돌 화분, 주황 분리봉
+ for(let i=0;i<4;i++){const v=6+i*4.2;g.put(0,v,0,1.4,.65,.9,0xb9b2a5);shrub(...g.at(0,v),.95,1)}
+ g.cones(0,-3,0,4,6)
+ // 5·18 사적비: 바퀴 모양 원판
+ {const [a,b]=g.at(27,6);const y=level(a,b);part(a,y,b,2.6,.6,1.3,0x4b4844,g.r);const m=new T.Mesh(new T.TorusGeometry(1.25,.2,12,40),plain(0xc9ccca,.35,.6));m.position.set(a,y+1.95,b);m.rotation.y=g.r;m.castShadow=true;model.add(m);for(let i=0;i<3;i++){const q=new T.Mesh(new T.BoxGeometry(2.4,.16,.12),plain(0xc9ccca,.35,.6));q.position.set(a,y+1.95,b);q.rotation.set(0,g.r,i*Math.PI/3);model.add(q)}part(a,y+1.75,b,.5,.4,.3,0x3b3a38,g.r)}
+ // 왼쪽 공원의 노란 물방울 조형물
+ for(const [u,v,h,w] of [[-27,6,2.6,1.5],[-29.6,4.5,1.9,1.2],[-25,3.6,1.6,1]]){const p=new T.Shape();p.moveTo(0,h);p.bezierCurveTo(-w*.25,h*.6,-w*.5,h*.45,-w*.5,h*.28);p.absarc(0,h*.28,w*.5,Math.PI,0,false);p.bezierCurveTo(w*.5,h*.45,w*.12,h*.6,0,h);g.shape(p,{u,v,depth:.5,bevel:.12,skin:plain(0xe0a526,.35,.35)})}
+ g.busStop(-34,1.5,'전남대 정문',0x1f5a3a)
+ g.register('전남대학교 정문',16,26)
 })
 
 // 0 학생군사교육단: 황갈색 벽돌 3층

@@ -10,11 +10,24 @@ land.rise={1:[2,'grass'],2:[2.6,'stone'],3:[2.6,'stone'],11:[2.4,'stone'],19:[1.
 {const f=stadium(1,2,{});land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f.cv+b)*f.c];for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])lightTower(...at(a*(f.tall?f.W+1:f.H*.6),b*(f.tall?f.H*.6:f.W+1)))})}
 
 land.extra.push(()=>island(458.7,160.4,7.2)) // 사회과학대 앞 회차로
+// 서쪽 문(대현로 쪽, 2025.9 로드뷰): 가로 줄눈이 깊은 흰 화강석 문주 셋 위에 둥근 등, 사이는 접이식 스테인리스 문, 양옆 낮은 살 담장
+land.extra.push(()=>{
+ const g=gateFrame(-621.7,126.5,-1.2566),S=masonry('ashlar',0xdedcd6)
+ g.apron({u:[-14,9],v:[-5,11],roads:[[-11.4,3]],side:'#b5644f',tile:[.4,.2],draw:p=>{p.line([3,-5],[3,11],'#e2b02c',.2)}})
+ for(const [u,w,h] of [[-13.6,4.2,2.5],[-1.3,2.5,2.7],[4.6,3,2.9]]){
+  for(let e=0;e<6;e++)g.slab(u,0,e*h/6+.02,w-(e%2?.12:0),h/6-.05,1.1-(e%2?.1:0),S);g.slab(u,0,0,w-.25,h-.05,.9,S)
+  g.put(u,0,h,w+.12,.14,1.2,0xcfccc4);g.put(u,0,h+.14,.14,.4,.14,0x5a5e60,pole);g.put(u,0,h+.5,.5,.5,.5,0xf0dcae,ball)
+ }
+ for(const [a,b] of [[-11.4,-2.7],[.1,3]]){for(let u=a;u<=b;u+=.3){g.put(u,-.1,.12,.045,1.35,.045,0xc7cbcd,pole);g.bar([u,-.15,.2],[u+.3,.05,1.4],.035,0xb7bcbf)}g.put((a+b)/2,-.1,1.45,b-a,.05,.4,0xc7cbcd)}
+ g.put(-10.8,.2,0,.8,1.5,.5,0xb9bdbe)
+ for(let i=0;i<5;i++){const u=7+i*2.1;g.put(u,0,0,.32,1.5,.32,0xe9e8e3);g.put(u+1.05,0,0,1.8,.45,.25,0xe9e8e3);for(let q=0;q<6;q++)g.put(u+.3+q*.3,0,.45,.05,.9,.05,0xa9afb1,pole);g.put(u+1.05,0,1.33,1.8,.06,.08,0xa9afb1)}
+ g.register('경북대학교 서쪽 문',3.6,18)
+})
 // 경북대학교 정문(사용자 제공 실물 사진·2025 로드뷰 대조): 진짜 곡면 ExtrudeGeometry 샴페인-건메탈 연속 리본 문주(좌측 오픈 스카이 U루프 위 자립 3D 빨간 KNU + 흰 경북대학교) + 우측 곡면 C루프 빨간 링 로고 수위실 + 원형 투각 교표 교시탑 + 팔공산 바위 표지석 + 구 석조 문주 + 버스정류장
-land.gateZones.push([324.9,458,23])
+land.gateZones.push([324.9,458,23],[-621.7,126.5,13])
 land.extra.push(()=>{
  const g=gateFrame(324.9,458,.433)
- g.pads(4.5,17.5,14,0xb4735c)
+ g.apron({u:[-21,20],v:[-9,20],roads:[[-8,8.4]],side:'#a65443',tile:[.4,.2],draw:p=>{for(const a of [-.25,.1])p.line([a,-9],[a,20],'#e2b02c');for(const a of [-4.2,4.4])p.line([a,3],[a,20],'#f1efe8',.14,[3,4]);for(let i=0;i<9;i++)p.fill(-7.8+i*1.8,-6.9+i*1.8,2.2,2.7,i%2?'#26282a':'#e2b02c');p.text('30',4.2,8,2);p.zebra(-7.9,8.3,14.5,18.5,'#e2b02c')}})
  const D2=2.2
  // 1) 메인 연속 곡면 리본 문주(T.Shape + absarc + ExtrudeGeometry로 실제 사진과 동일한 매끄러운 90°/180° 곡선 띠 구현)
  const addRibbon=(shape,depth,color,metal=.45,rough=.34,zOff=0)=>{
@@ -50,14 +63,13 @@ land.extra.push(()=>{
   return s
  }
  // 메인 샴페인-티타늄 브러시드 메탈 쉘 + 전후면 중앙 음각 다크건메탈 띠
- addRibbon(buildRibbon(0),D2,0x9e978f,.46,.36,0)
- addRibbon(buildRibbon(.14),D2+.14,0x494644,.42,.42,0)
+ addRibbon(buildRibbon(0),D2,0xc7a79d,.25,.5,0)
+ addRibbon(buildRibbon(.07),D2-.5,0x5b5450,.42,.42,0);for(let u=-8;u<8;u+=1.9)for(const v of [-1.16,1.16])g.put(u,v,6.2,.03,.55,.03,0x7e6a64)
  // 좌측 오픈 U루프 하단을 받치는 가느다란 원형 은색 지지 기둥 + 좌측 끝 수직 가는 기둥 포인트(실물 사진)
- g.put(-8.35,0,0,.52,4.45,.52,0x8b8680,pole)
+ g.bar([-7.7,.3,0],[-8.7,.3,7.2],.34,0xe9e8e4);g.bar([-7.5,-.5,0],[-6.6,-.5,4.4],.34,0xe9e8e4)
  g.put(-8.35,0,0,.78,.28,.78,0x686562,pole)
- g.put(-8.8,0,6.75,.14,1.35,.14,0xbab5ae,pole)
  // 중앙 기둥 안쪽의 슬림 주차 정산/안내 파일론(과도한 빨간 지붕 박스 제거 — 실물 사진의 단정한 회백색 정산 기둥)
- g.put(-.95,.2,0,1.25,2.95,1.6,0xd8d7d2)
+ g.put(-.95,.2,0,1.7,.3,2.6,0x2f8a4f);g.put(-.95,.2,.3,1.25,2.6,1.7,0xd8d7d2);g.put(-.95,1.08,1.7,1.05,.95,.05,0xe8c33a);g.put(-.95,.2,3,1.3,.45,1.75,0x23366b)
  g.put(-.95,1.02,1.55,.95,.95,.06,0x272d34)
  g.put(-.95,.2,2.95,1.35,.16,1.72,0x4a4d50)
  // 좌측 오픈 스카이 U루프 안쪽 하부 리본 위에 자립한 3D 입체 채널 문자(뒤가 하늘로 뚫려 있음! 빨간 KNU 바로 옆 흰 경북대학교)

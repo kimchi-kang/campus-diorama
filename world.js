@@ -228,6 +228,7 @@ if(D.id==='knu'){
  part(106,level(106,46.8)+22,46.8,6,.7,6,0x55544c,0,pole)
 }
 function entranceClear(x,z,forLamp=false){
+ if(land.paved.some(on=>on(x,z)))return false
  if(land.gateZones.some(([gx,gz,gr])=>Math.hypot(x-gx,z-gz)<(forLamp?gr*.55:gr)))return false
  return !targets.some(b=>{
  const [u,v]=b.door,[a,c]=b.entry,t=clamp(((x-u)*(a-u)+(z-v)*(c-v))/((a-u)**2+(c-v)**2||1),0,1)
@@ -236,6 +237,7 @@ function entranceClear(x,z,forLamp=false){
 }
 mapTurf()
 const playfields=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
+landscape()
 plantTrees(D.trees.concat(land.trees?land.trees():[],avenue(),willows()).filter(([x,z])=>grassy(x,z)&&(land.islet.some(q=>Math.hypot(x-q[0],z-q[1])<q[2])||!playfields.some(a=>inside(a[1],x,z)))&&!onLane(x,z,-1,.6)&&entranceClear(x,z)))
 for(const [w,p] of D.roads){
  if(w<5)continue
@@ -251,7 +253,6 @@ for(const [w,p] of D.roads){
  }
 }
 const pavement=streets(),sky=skyTexture()
-landscape()
 const pmrem=new T.PMREMGenerator(R),daylight=pmrem.fromEquirectangular(sky).texture
 pmrem.dispose()
 const reflection=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})

@@ -5,52 +5,36 @@ const {E,holes,strip,bands,piers,pipes,stilts}=kit
 const WHITE=0xe6e6e1,GRAN=0xc2beb4,CREAM=0xe0d8c4,RED=0xc0343f,NAVY=0x6480a6
 land.hedge=.5;land.sign='#1f4f94';land.avenue=8.5
 {const f=stadium(30,25,{});land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f.cv+b)*f.c];for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])lightTower(...at(a*(f.tall?f.W+1:f.H*.6),b*(f.tall?f.H*.6:f.W+1)))})}
-// 정문 원형 교차로의 흰 아치탑과 종, 본부 앞 화단, 그리고 용소로 개방형 정문(2024~2025 실물 사진·로드뷰 대조: 오목 곡면 경사 흑회색 화강석벽·금박 '국립부경대학교'·동심원 띠 포장·대나무숲·LED 미디어 타워·버스정류장)
-land.gateZones.push([-318,23.8,24],[-315,38,18],[-338,38,16])
+// 정문 원형 교차로의 흰 아치탑과 종, 본부 앞 화단, 그리고 문주 없는 정문(2025.11 로드뷰로 측정): 오른쪽으로 높아지는 짙은 화강석 곡면벽과 금색 교명, 바둑판 석재 횡단보도, 대나무 숲
+land.gateZones.push([-326,26,22])
 land.extra.push(()=>{
  const x=-69.5,z=-2,y=island(x,z,11,{tree:false,n:22})
  for(const s of [-1,1])for(let i=0;i<12;i++){const a=i/12,b=(i+1)/12;beam([x,y+a*21,z+s*(4.4-a*.9)],[x,y+b*21,z+s*(4.4-b*.9)],1.7-a*.4,0xeceae4,1.25-a*.3)}
  for(let i=0;i<14;i++){const a=i/14*Math.PI,b=(i+1)/14*Math.PI;beam([x,y+21+Math.sin(a)*4.2,z+Math.cos(a)*3.5],[x,y+21+Math.sin(b)*4.2,z+Math.cos(b)*3.5],1.3,0xeceae4,1)}
  part(x,y+17.6,z,1.7,1.9,1.7,0x9a8350,0,pole);beam([x,y+20,z-3.4],[x,y+20,z+3.4],.35,0xd8d6cf)
  island(-168,-15,8.5,{tree:true,n:18})
- // 용소로 개방형 정문 광장(문주 없음): 우측 오목 곡면 흑회색 화강석 경사벽 + 금색 입체 교명 + 동심원 띠 포장 + 대나무 숲 + LED 미디어 타워
- const g=gateFrame(-318,23.8,-1.473)
- g.pads(5.5,19.5,14,0xc7c8c5)
- // 광장의 동심원 흑회색 석재 띠 패턴(2025 실물 사진)
- for(let b=0;b<3;b++)for(let i=0;i<10;i++){
-  const a=lerp(-.25,.55,i/9),rad=11.5-b*2.3
-  g.put(6.8+Math.sin(a)*rad,6.5-Math.cos(a)*rad,.12,1.6,.04,.65,0x494d50,cube,-a)
+ const g=gateFrame(-330,24.9,-1.473),S=masonry('ashlar',0x6f7173),B=plain(0xd4b25a,.28,.8)
+ g.apron({u:[-20,17],v:[-16,20],roads:[[-8.6,8.6]],side:'#a9a8a4',tile:[.8,.4],draw:p=>{
+  for(const a of [-4.3,4.3])p.line([a,-16],[a,3],'#f1efe8',.14,[3,4]);p.line([8.2,-16],[8.2,4],'#e2b02c');
+  for(let i=0;i<24;i++)for(let j=0;j<4;j++)p.fill(-8.6+i*.72,-7.88+i*.72,5+j*2.6,7.6+j*2.6,(Math.floor(i/2)+j)%2?'#d3d1cb':'#6c6e70')}})
+ // 곡면벽: 정문 쪽 모서리를 둥글게 돌아 안쪽 길을 따라 낮아진다
+ const P=[[17.6,12],[15.6,10.6],[13.9,8.6],[12.8,5.4],[11.7,2.2],[11.3,-1.4],[11.1,-5],[11,-8.6],[11,-12]],H=[4,3.9,3.7,3.4,3.1,2.8,2.5,2.2,1.9]
+ for(let i=1;i<P.length;i++){
+  const [a,b]=P[i-1],[c,d]=P[i],L=Math.hypot(c-a,d-b),t=Math.atan2(d-b,a-c)
+  g.shape([[-L/2-.03,-.5],[L/2+.03,-.5],[L/2+.03,H[i-1]],[-L/2-.03,H[i]]],{u:(a+c)/2,v:(b+d)/2,depth:.8,skin:S,dr:t})
+  if(i>3)for(const s of [-.25,.25]){const q=[(a+c)/2+(c-a)*s,(b+d)/2+(d-b)*s];g.put(q[0]-.42,q[1],1.05,.05,.3,.3,0xdff0ee)}
  }
- // 우측: 도로 쪽에서 바깥쪽으로 오목하게 휘어지며 높아지는 흑회색 화강석 경사벽(12분할 곡선)
- for(let i=0;i<12;i++){
-  const t=i/11,a=lerp(-.18,.52,t),rad=13.4,u=6.4+t*11.8,v=-1.8+Math.sin(t*1.2)*2.6
-  const h=1.35+t*2.15
-  g.put(u,v,0,1.25,h,.72,i%2?0x4c5054:0x45494d,cube,-a*.45)
-  g.put(u,v,h,1.3,.1,.8,0x64696d,cube,-a*.45)
-  if(i>=2&&i<=9)g.put(u,v+.4,.52,.36,.36,.06,0xd7e7e4,cube,-a*.45)
- }
- // 브러시드 샴페인 골드 3D 입체 채널 교명("국립부경대학교 PUKYONG NATIONAL UNIVERSITY")
- g.label(11.6,.48,1.88,6.6,1.4,'국립부경대학교',{mode:'channel',sub:'PUKYONG NATIONAL UNIVERSITY',color:'#dfc274',subColor:'#cfb368',mainPx:112,subPx:36,track:.22,depth:.085,metal:.78,rough:.26})
- g.label(11.6,-.52,1.88,6.6,1.4,'국립부경대학교',{mode:'channel',sub:'PUKYONG NATIONAL UNIVERSITY',color:'#dfc274',subColor:'#cfb368',mainPx:112,subPx:36,track:.22,depth:.085,metal:.78,rough:.26,flip:true})
- // 석벽 뒤 울창한 대나무 숲(대나무 줄기 + 잎 덩어리)
- for(let i=0;i<18;i++){
-  const [bx,bz]=g.at(6.8+i*.68,-3.4-rand()*2.4)
-  part(bx,level(bx,bz),bz,.13,6.8+rand()*3.2,.13,i%2?0x587f39:0x4a7030,0,pole)
-  if(i%2===0)shrub(bx,bz,2.8+rand()*1.2,1.8)
- }
- // 좌측 입구 광장: 2024 실물 사진의 트윈 수직 분할 LED 미디어 파사드 타워(높이 11.5m)
- g.put(-8.4,1.2,0,2.4,.4,1.6,0x494e52)
- for(const s of [-.55,.55]){
-  g.put(-8.4+s,1.2,.4,.85,11.0,.55,0x2d353c)
-  g.put(-8.4+s,1.5,.8,.7,10.2,.06,0x3c9fd4)
-  g.put(-8.4+s,.9,.8,.7,10.2,.06,0x3c9fd4)
- }
- // Y자 쌍등 가로등·차량 차단기·볼라드·정문 버스정류장
- for(const u of [-6.2,6.2]){g.put(u,5.2,0,.16,6.8,.16,0x5a6268,pole);g.bar([u,5.2,6.2],[u-1.3,5.2,7.3],.1,0x5a6268);g.bar([u,5.2,6.2],[u+1.3,5.2,7.3],.1,0x5a6268)}
- g.barrier(-5.0,-2.4,1,3.5);g.barrier(5.0,-2.4,-1,3.5)
- g.bollards(-16,-6.5,5.6,6);g.bollards(6.5,17,5.6,6)
- g.busStop(-13.8,5.6,'부경대 정문',0x1f4f94)
- g.register('국립부경대학교 정문',11.8,24)
+ {const [a,b]=P[2],[c,d]=P[4],t=Math.atan2(d-b,a-c)
+  const l=Math.hypot(a-c,b-d),q=[(a+c)/2-(b-d)/l*.46,(b+d)/2+(a-c)/l*.46]
+  g.label(q[0],q[1],2.15,7.4,1.75,'국립부경대학교',{mode:'channel',sub:'PUKYONG NATIONAL UNIVERSITY',color:'#dcbc62',subColor:'#dcbc62',mainPx:150,subPx:46,track:.05,depth:.08,metal:.75,dr:t,noShadow:true})}
+ // 벽 뒤 대나무 숲
+ for(let i=0;i<85;i++)g.bamboo(14.2+rand()*7,-13+rand()*21)
+ // 검은 차선 분리 난간, 검정·흰 볼라드, 하늘색 배너 가로등
+ for(let i=0;i<12;i++){g.put(0,-14+i*1.5,.1,.08,.85,.08,0x26292b,pole);if(i<11)for(const e of [.5,.86])g.put(0,-13.25+i*1.5,e,.05,.05,1.5,0x26292b)}
+ for(const s of [-1,1])for(let i=0;i<4;i++){const u=s*(9.4+i*1.5);g.put(u,16.6,0,.2,.95,.2,0x2b2e30,pole);g.put(u,16.6,.62,.21,.14,.21,0xf1efe8,pole)}
+ for(const [u,v] of [[9.6,-3],[-9.6,-9]]){g.put(u,v,0,.17,8,.17,0x8d959a,pole);for(const s of [-1,1]){g.bar([u,v,7.7],[u+s*1.8,v,8.2],.09,0x8d959a);g.put(u+s*1.9,v,8.15,.8,.1,.25,0xe8e9e6)}for(const s of [-.45,.45]){g.put(u+s,v,3.6,.74,2.1,.05,0x55a8da);g.label(u+s,v+.03,4.7,.66,1.8,'PKNU',{mode:'channel',vertical:true,color:'#ffffff',mainPx:140,depth:.01,noShadow:true})}}
+ g.busStop(-16.5,7,'부경대·경성대역',0x1f4f94)
+ g.register('국립부경대학교 정문',8.2,24)
 })
 
 // 가온관: 흰 석재판 저층부 위에 파란 유리 고층부가 얹혀 있다

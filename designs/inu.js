@@ -6,35 +6,60 @@ land.rise={19:[2.1,'concrete'],20:[1.7,'concrete'],2:[2.2,'stone'],18:[1.5,'gras
 land.dirt={0:1};land.court={10:[0x3f8059,0x3f8059],13:[0x3f8059,0x3f8059]}
 land.hedge=.36;land.sign='#24489c';land.edgeLine=true;land.nets=[18]
 land.trees=()=>Object.keys(land.rise).flatMap(i=>{const p=D.buildings[i][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),out=[];for(let n=0;n<140&&out.length<22;n++){const x=lerp(Math.min(...xs)-17,Math.max(...xs)+17,rand()),z=lerp(Math.min(...zs)-17,Math.max(...zs)+17,rand()),d=inside(p,x,z)?0:edgeDistance(p,x,z);if(d>5&&d<16)out.push([x,z])}return out})
-land.gateZones.push([391.9,-54.9,21])
+// 인천대학교 송도캠퍼스 정문(동문)과 남2문(2026.8 로드뷰로 측정). 정문은 아카데미로 쪽에 있고, 두 문 모두 파란 기둥과 바퀴 달린 파란 철문, 초록 노면이다.
+land.gateZones.push([213,-318,17],[402,-46.5,17],[-338.4,-42.6,14],[-63.7,-377.2,14])
 land.extra=[()=>portal(66,-236,-2.356),()=>{
- // 인천대학교 송도캠퍼스 정문(실물 사진 대조): 우측 무광 흑회색 수직 파일론(세로 '인천대학교' + INU) + 좌측 짙은 적갈색 코르텐강 경사 곡면 교명벽(INU 인천대학교) + 짙은 녹색 낮은 철제 여닫이 교문 + 중앙 분리대 경비실 + 버스정류장
- const g=gateFrame(391.9,-54.9,.932)
- g.pads(5.5,19.5,14,0xc8c7c0)
- // 1) 좌측 광장: 짙은 적갈색(산화동·코르텐강) 경사 분할 교명벽(파랑·노랑 INU + 흰 '인천대학교' + 금색 영문)
- for(let i=0;i<7;i++){
-  const u=-17.5+i*1.85,h=1.45+i*.19,v=1.6-Math.abs(i-3)*.12
-  g.put(u,v,0,1.8,.22,1.15,0x58463e)
-  g.put(u,v,.22,1.76,h,.68,i%2?0x5e3428:0x552e23)
+ const BLUE=0x1f66b4,mesh=masonry('rough',0xb9bcb9)
+ const blueGate=(g,name,sub)=>{
+  for(const s of [-1,1]){
+   g.put(s*3.35,0,0,.42,2.7,.42,BLUE);g.put(s*3.35,0,2.7,.5,.07,.5,0x184f8c)
+   // 안쪽으로 열린 철문: 틀, 살, 흰 원형 교표, 바퀴
+   const u=s*3.5,L=3.6;for(const e of [.18,1.42])g.put(u,-L/2-.25,e,.09,.12,L,BLUE);for(let i=0;i<=16;i++)g.put(u,-.25-i*L/16,.2,.05,1.3,.05,BLUE)
+   g.put(u,-L/2-.25,.45,.12,.78,.78,0xf5f6f4);g.label(u-s*.07,-L/2-.25,.84,.6,.5,'INU',{mode:'channel',color:'#1f5ca8',mainPx:230,weight:800,depth:.01,noShadow:true,dr:-s*Math.PI/2})
+   for(const e of [.6,3.4])g.put(u,-e,0,.12,.2,.2,0x2a2c2e)
+  }
+  g.put(-3.35,.3,2.05,1.15,.55,.06,0x184f8c);g.label(-3.35,.34,2.32,1.1,.5,name,{mode:'channel',sub,color:'#ffffff',subColor:'#dce9f8',mainPx:170,subPx:80,depth:.01,noShadow:true})
  }
- g.label(-15.5,2.0,1.38,2.3,1.02,'INU',{mode:'channel',color:'#3475c9',mainPx:152,weight:800,track:.08,depth:.09,metal:.22})
- g.label(-10.4,2.0,1.45,7.2,1.4,'인천대학교',{mode:'channel',sub:'INCHEON NATIONAL UNIVERSITY',color:'#f1f0ea',subColor:'#dec06b',mainPx:118,subPx:38,track:.2,depth:.085,metal:.55})
- g.label(-10.4,1.18,1.45,7.2,1.4,'인천대학교',{mode:'channel',sub:'INCHEON NATIONAL UNIVERSITY',color:'#f1f0ea',subColor:'#dec06b',mainPx:118,subPx:38,track:.2,depth:.085,metal:.55,flip:true})
- // 2) 우측 보도: 무광 짙은 흑회색/블랙 수직 모노리스 파일론(높이 6.4m, 세로 흰 '인천대학교' + 하단 INU 엠블럼)
- g.put(7.6,1.4,0,1.65,.38,1.25,0x3d4144)
- g.put(7.6,1.4,.38,1.25,6.0,.82,0x26292d)
- g.put(7.6,1.4,6.38,1.3,.12,.86,0x494e54)
- g.label(7.6,1.84,4.0,.92,3.4,'인천대학교',{mode:'channel',vertical:true,sub:'INU',color:'#f0f1ee',subColor:'#e2b84a',mainPx:108,subPx:66,depth:.06,metal:.55})
- g.label(7.6,.96,4.0,.92,3.4,'인천대학교',{mode:'channel',vertical:true,sub:'INU',color:'#f0f1ee',subColor:'#e2b84a',mainPx:108,subPx:66,depth:.06,metal:.55,flip:true})
- // 3) 도로를 가로지르는 낮은 짙은 녹색 금속 여닫이 교문(원형 교표 메달 부착) + 중앙 분리대 및 안쪽 검정 관제 부스
- g.put(0,-1.8,0,1.2,.24,6.5,0xa8a69e)
- for(const [u,w] of [[-5.6,2.8],[5.6,2.8],[-9.4,2.2]]){
-  g.put(u,0,0,w,1.45,.14,0x274d3b);g.put(u,0,1.45,w+.1,.08,.18,0x1c3a2b)
-  g.put(u,.1,.75,.5,.5,.06,0xd8be6a,pole)
+ // 돌망태 담장 위 검은 교명판
+ const cage=(g,u,v,w,h=1.9,dr=0)=>{g.slab(u,v,0,w,h,.8,mesh,dr);const c=Math.cos(dr),s=Math.sin(dr);for(let i=0;i<=Math.round(w/.6);i++){const t=-w/2+i*w/Math.round(w/.6);g.put(u+t*c,v-t*s,0,.035,h,.86,0x8e9496,cube,dr)}for(let e=0;e<=h;e+=.47)g.put(u,v,e,w,.035,.86,0x8e9496,cube,dr)}
+ const nameplate=(g,u,v,e)=>{g.put(u,v+.45,e,3.6,.62,.1,0x1b1d1f);g.label(u,v+.51,e+.31,3.4,.52,'INU 인천대학교',{mode:'channel',color:'#f4f4f0',mainPx:220,depth:.02,noShadow:true})}
+ const green=(p,t)=>{p.fill(-3.1,3.1,-14,2.5,'#3f9c86');for(const s of [-1,1])p.line([s*3.1,-14],[s*3.1,6],'#e2b02c',.18);p.line([0,-14],[0,1.5],'#e2b02c',.14);p.text('주차장',-1.55,-8,.95);p.text(t,1.55,-8,.95);p.text('우선도로',0,-2.4,1);p.zebra(-3,3,3.4,7)}
+
+ // 정문(동문)
+ const g=gateFrame(217,-322.2,2.478)
+ g.apron({u:[-21,17],v:[-15,16],roads:[[-3.1,3.1],[-21,17,8,16]],side:'#b4644c',tile:[.4,.2],draw:p=>{green(p,'보행자');p.fill(-21,17,7,7.6,'#d8a53a');p.line([-21,12],[17,12],'#f1efe8',.14,[3,4])}})
+ blueGate(g,'정문','Main Gate')
+ // 오른쪽 6m 화강석 교명 기둥: 두 장의 세로판
+ {const S=masonry('ashlar',0xa6abae);g.slab(9.6,-4.6,0,2,.35,1.2,S);g.slab(9.1,-4.6,.3,.85,5.9,.7,S);g.slab(10.05,-4.6,.3,.75,5.4,.7,S)
+ for(const f of [false,true]){const v=f?-5:-4.22;g.label(10.05,v,3.6,.62,4,'인천대학교',{mode:'channel',vertical:true,color:'#20262b',mainPx:120,depth:.03,flip:f});g.label(9.1,v,4.2,.7,3.2,'INCHEON',{mode:'channel',vertical:true,color:'#2c5f9e',mainPx:90,depth:.03,flip:f})}}
+ cage(g,-11.2,-1.6,4.4,1.75);nameplate(g,-12,-1.6,1.05)
+ // 초록 지붕 안내판 정자
+ {const u=-17.4,v=.4;for(const a of [-1.7,1.7])for(const b of [-.8,.8])g.put(u+a,v+b,0,.13,2.3,.13,0x6d6f6a,pole);const M=new T.Mesh(new T.ConeGeometry(3.1,1,4),plain(0x4c8a78,.6,.1)),[a,b]=g.at(u,v);M.scale.set(1.15,1,.72);M.position.set(a,level(a,b)+2.8,b);M.rotation.y=g.r+Math.PI/4;M.castShadow=true;model.add(M);g.put(u,v,.75,2.9,1.4,.1,0xdfe6e4);g.label(u,v+.07,1.45,2.7,1.25,'캠퍼스 안내도',{mode:'plaque',sub:'INCHEON NATIONAL UNIVERSITY',bg:'#d7e6dc',color:'#2c4c3f',subColor:'#4c6b5d',mainPx:90,subPx:34})}
+ g.put(0,-15.5,.1,2,.4,3.4,0xc7c4bb);shrub(...g.at(0,-15.5),.7,1.6)
+ g.put(-5.6,-5,0,.16,3.7,.16,0x4b4f52,pole);g.put(-5.6,-5,3.6,.6,.6,.6,0xf0ecdc,pole)
+ // 앞 큰길의 신호등과 두 정류장 가운데 캠퍼스 쪽 정류장
+ g.put(13.6,4.8,0,.3,7,.3,0x8b9195,pole);g.bar([13.6,4.8,6.4],[2,4.8,6.6],.16,0x8b9195);g.put(4,4.8,6.2,1.7,.44,.3,0x23282b)
+ g.busStop(-27,2.6,'인천대학교 정문',0x24489c)
+ g.register('인천대학교 정문',6.2,24)
+
+ // 남2문
+ const s=gateFrame(403,-46.4,.927)
+ s.apron({u:[-14,27],v:[-15,15],roads:[[-3.1,3.1],[-14,27,8.5,15]],side:'#b4644c',tile:[.4,.2],draw:p=>{green(p,'보행자');p.fill(-14,27,7.6,8.1,'#d8a53a')}})
+ blueGate(s,'남2문','South Gate2')
+ cage(s,20.5,-.6,6.4,2.1);nameplate(s,18.6,-.6,1.25);cage(s,-9.6,-.6,5,1.4)
+ for(const u of [-5.4,5.4,8.6,11.8]){s.put(u,2.4,0,1.5,.55,.8,0xc9c6bd);shrub(...s.at(u,2.4),.8,1)}
+ s.register('인천대학교 남2문',2.8,20)
+
+ // 서문과 북쪽 출입문(2026.8 로드뷰): 같은 파란 문 한 쌍, 양옆 벽돌 보도와 돌망태 교명 담장, 화분
+ for(const [x,z,r,name,L,R] of [[-338.4,-42.6,-2.042,'서문',null,14.5],[-63.7,-377.2,-2.339,'북쪽 출입문',-11.5,10.4]]){
+  const q=gateFrame(x,z,r)
+  q.apron({u:[-16,19],v:[-13,10],roads:[[-3.1,3.1]],side:'#b4644c',tile:[.4,.2],draw:p=>{p.fill(-3.1,3.1,-11,1.5,'#3f9c86');for(const s of [-1,1])p.line([s*3.1,-13],[s*3.1,3],'#e2b02c',.18);p.line([0,-13],[0,1.5],'#e2b02c',.14);p.zebra(-3,3,3.4,7);p.text('주차장',-1.55,-6,.9);p.text('보행자',1.55,-6,.9)}})
+  blueGate(q,'INU',name)
+  if(L)cage(q,L,-1,4.6,1.9);cage(q,R,-1,5.4,1.9);nameplate(q,R-1.2,-1,1.1);if(L)nameplate(q,L+.3,-1,1.1)
+  for(const u of [-5.6,5.6]){q.put(u,1.6,0,1.5,.6,.9,0x8a4d3c);shrub(...q.at(u,1.6),.95,1)}
+  for(let i=0;i<8;i++)q.put(0,-3-i*1.2,0,.1,.75,.1,0xe4502c,pole)
+  q.register('인천대학교 '+name,2.8,16)
  }
- g.booth(0,-6.4,{w:2.2,d:3.2,h:2.75,base:0x2b3036,roof:0x23272c,accent:0x24489c})
- g.busStop(13.8,5.4,'인천대 정문',0x24489c)
- g.register('인천대학교 정문',6.8,24)
 }]
 const TRAVERTINE=0xc9ab8e,STONE=0xb9b5ad,ALU=0xb4bcc1,RED=0x96432f
 // 벽에 덧붙인 얇은 유리 띠나 패널

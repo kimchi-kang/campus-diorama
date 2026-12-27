@@ -81,7 +81,7 @@ function sampleStreet(x,y,z){
 function view(w){
  if(!w){streetMix.value=0;streetCube.value=null}
  glide=goal=null;marker.visible=false
- pavement.visible=true;pavement.walkOnly.visible=w;if(pavement.curbs)pavement.curbs.castShadow=w;lawn.visible=!w;meadow.mesh.visible=w;scene.background=w?sky:null;scene.environment=daylight
+ pavement.visible=true;pavement.walkOnly.visible=w;for(const m of land.beyond)m.visible=w;if(pavement.curbs)pavement.curbs.castShadow=w;lawn.visible=!w;meadow.mesh.visible=w;scene.background=w?sky:null;scene.environment=daylight
  // 하늘빛은 환경맵이 맡고, 반구광은 그늘을 조금 밝히는 정도만 쓴다.
  ambient.intensity=w?.42:.62;sun.intensity=w?3.5:3.1
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=w?1.02:1.12

@@ -8,43 +8,39 @@ land.hedge=.6;land.sign='#a3123f';land.avenue=9;land.bloom=[0xa8506a,0xbd6a8e,0x
 land.dirt={74:1};land.court={1:[0xcf8a55,0xd39f6b],2:[0xcf8a55,0xd39f6b],4:[0xd08a3e,0xd59a55],5:[0x3f5f94,0x4a6f6a],6:[0x8d7a9c,0x94869c],7:[0xa08c86,0xa3948c]}
 D.areas.push(['pitch',[[-88,-50],[88,-50],[88,50],[-88,50]].map(([a,b])=>[466+a*.807-b*.59,208+a*.59+b*.807]),'running']);stadium(D.areas.length-1,58)
 land.rise={36:[1.6,'grass'],41:[1.5,'grass'],66:[1.5,'grass'],59:[.8,'grass'],55:[.8,'grass'],35:[1.4,'grass'],34:[.8,'grass'],89:[.6,'grass'],38:[.8,'grass'],62:[1.2,'boulder'],87:[.8,'boulder'],6:[1,'grass']}
-// 충북대학교 정문(2016 개축 실물 사진 대조): 따뜻한 황토·사암 천연석 블록 3문주(상단 사선 테이퍼, 중앙 13m 주탑 원형 교표 + 좌우 8m 보조탑) + 외측 사암 교명석벽(서원구 충대로 1) + 국기게양대 + 버스정류장
-land.gateZones.push([-323.8,-488,22])
+// 충북대학교 정문(2026.10 로드뷰 두 지점으로 측정): 위로 갈수록 넓어지는 14m 석재 주탑, 양옆 8.5m 보조탑, 좌우의 긴 교명벽
+land.gateZones.push([-326,-466,24],[-350,-471,12])
 land.extra.push(()=>{
- const g=gateFrame(-323.8,-488,3.192)
- // 4차로 진입 확폭 포장 + 중앙 녹지 분리대(실물 사진: 중앙 분리대 위 13m 주탑, 양옆 차로 외측 8m 보조탑)
- g.put(0,0,.07,14.8,.06,15,0x545658)
- g.put(0,0,.12,2.8,.22,12,0xa5a299);g.put(0,0,.32,2.4,.08,11.4,0x5f7d42)
- for(const vz of [-4.5,-2.5,2.5,4.5]){const [sx,sz]=g.at(0,vz);shrub(sx,sz,.55,.9)}
- g.pads(7.4,21.5,14,0xc8c5bd)
- const SAND1=0xc3ab7c,SAND2=0xb69c6d,SAND3=0xcfb88a
- // 1) 중앙 주탑(진리, 높이 12.8m): 위로 좁아지는 사암 블록 모노리스 + 상단 살짝 기울어진 사선 마감(빨간 캡 없음)
- g.taper(0,0,2.55,1.85,1.35,.95,12.8,SAND1,.32,12)
- for(let y=1.1;y<12.2;y+=1.05)g.put(0,0,y,lerp(2.58,1.88,y/12.8),.04,lerp(1.38,.98,y/12.8),0x98825a)
- // 중앙 주탑 상단 원형 CBNU 엠블럼(은색 테두리 + 자주색 방패) — 양면
- for(const flip of [false,true]){
-  const v=flip?-.54:.54
-  g.put(0,v,10.6,1.35,1.35,.08,0xd4d6d8,pole)
-  g.put(0,v+(flip?-.03:.03),10.6,.95,.95,.06,0x8e1b3a,pole)
-  g.label(0,v+(flip?-.05:.05),9.45,1.4,.42,'CBNU',{mode:'channel',color:'#2a2f36',mainPx:116,track:.16,depth:.04,metal:.6,flip})
+ const g=gateFrame(-325.9,-466.4,Math.PI),S=masonry('ashlar',0xd3c3a4)
+ g.apron({u:[-19,34],v:[-9,24],roads:[[-9.6,10.8]],side:'#c3c0b9',draw:p=>{p.hatch([[-.9,3.6],[1.7,3.6],[4.4,17],[-1.6,17]]);for(const a of [-5.4,6.2])p.line([a,-9],[a,16],'#f1efe8',.14,[3,4]);p.fill(-9.6,10.8,18.5,23,'#57585a');p.zebra(-9.5,10.7,18.5,23,'#efede6','#e2b02c')}})
+ // 주탑: 정면과 옆면이 모두 위로 벌어진다
+ g.put(.4,0,0,3.6,.28,7,0xbdb8ae);g.put(.4,0,.26,3.1,.1,6.4,0x7d9a4a)
+ g.shape([[-.95,-.5],[.95,-.5],[1.6,14],[-1.6,14]],{u:.4,depth:1.5,skin:S})
+ for(const f of [false,true]){
+  const v=f?-.8:.8
+  g.put(.4,v,10.9,1.3,1.3,.1,0xf3eee6,ball)
+  g.shape([[-.42,.42],[.42,.42],[.42,-.05],[0,-.5],[-.42,-.05]],{u:.4,v:f?-.89:.89,y:11.5,depth:.06,skin:plain(0x7d1f3c,.5,.1)})
+  g.label(.4,v,9.75,2.05,.85,'cbnu',{mode:'channel',color:'#b3173f',mainPx:260,weight:800,track:.02,depth:.08,flip:f})
  }
- // 2) 좌·우 대칭 보조 문주 2기(높이 7.8m, 황토 사암 테이퍼 + 깔끔한 민무늬 석면)
- for(const s of [-1,1]){
-  g.taper(s*8.2,0,1.9,1.35,1.1,.78,7.8,SAND2,s*.24,9)
-  for(let y=.9;y<7.3;y+=.95)g.put(s*8.2,0,y,lerp(1.93,1.38,y/7.8),.04,lerp(1.13,.81,y/7.8),0x927c55)
- }
- // 3) 우측 외곽 낮은 황토 사암 교명석벽("충북대학교 / CHUNGBUK NATIONAL UNIVERSITY / 서원구 충대로 1" + 대형 원형 교표 + 끝단 개구부)
- g.put(15.2,2.2,0,7.8,2.95,.9,SAND3);g.put(19.9,2.2,2.2,2.2,.75,.9,SAND3);g.put(20.6,2.2,0,.8,2.95,.9,SAND3)
- g.put(16.6,2.2,2.95,10.8,.14,.98,SAND1)
- // 대형 원형 교표 + 흰색/은색 입체 교명
- g.put(12.6,2.68,1.55,1.45,1.45,.08,0xd0d3d6,pole);g.put(12.6,2.71,1.55,1.02,1.02,.06,0x8e1b3a,pole)
- g.label(16.1,2.70,1.55,5.2,1.55,'충북대학교',{mode:'channel',sub:'CHUNGBUK NATIONAL UNIV. · 충대로 1',color:'#f0efe9',subColor:'#dfdcd2',mainPx:112,subPx:36,track:.22,depth:.08,metal:.52})
- g.label(16.1,1.70,1.55,5.2,1.55,'충북대학교',{mode:'channel',sub:'CHUNGBUK NATIONAL UNIVERSITY',color:'#f0efe9',subColor:'#dfdcd2',mainPx:112,subPx:36,track:.22,depth:.08,metal:.52,flip:true})
- // 좌측 보조 사암 담장 + 3기 국기게양대 + 정문 앞 버스정류장
- g.put(-15.2,2.2,0,7.2,2.55,.85,SAND3);g.put(-15.2,2.2,2.55,7.3,.14,.94,SAND1)
- g.flags(17.8,-4.2,[0xf5f5f2,0x8e1b3a,0x1f4f94],2.1)
- g.busStop(-15.5,6.2,'충북대 정문',0x8e1b3a)
- g.register('충북대학교 정문',13.2,28)
+ // 보조탑
+ for(const u of [-11.2,12.4])g.shape([[-.85,-.5],[.85,-.5],[1.02,8.5],[-1.02,8.5]],{u,depth:1.3,skin:S})
+ // 왼쪽 벽: 전광판이 얹히고 끝에 사각 개구부
+ g.shape([[-4.9,-.5],[4.9,-.5],[4.9,5.6],[2.9,5.6],[2.9,3.6],[-4.9,3.6]],{u:-20.5,v:-1,depth:1.2,skin:S,holes:[[[2.6,.02],[3.9,.02],[3.9,2.9],[2.6,2.9]]]})
+ g.put(-21.6,-.9,3.6,7.6,2,.7,0x20262c)
+ for(const f of [false,true])g.label(-21.6,f?-1.28:-.52,4.6,7.2,1.7,'충북대학교',{mode:'led',sub:'CHUNGBUK NATIONAL UNIVERSITY',bg:'#122c6b',color:'#ffffff',subColor:'#a9c8ff',mainPx:112,subPx:38,flip:f})
+ // 오른쪽 벽: 자주색 방패 교표와 교명, 뒤로 갈수록 뚫린 문틀 두 칸
+ const P=[[-8.6,-.5],[8.6,-.5],[8.6,3.8],[-8.6,3.8]]
+ g.shape(P,{u:24.4,v:5,depth:1.1,skin:S,holes:[[[1.1,1.5],[4.4,1.5],[4.4,2.9],[1.1,2.9]],[[5.1,.02],[7.5,.02],[7.5,2.9],[5.1,2.9]]]})
+ g.shape([[-.95,.7],[.95,.7],[.95,-.2],[0,-1.05],[-.95,-.2]],{u:18.3,v:5.6,y:2.3,depth:.12,skin:plain(0x8e1b3a,.5,.2)})
+ g.label(21.7,5.57,2.4,4.6,1.2,'충북대학교',{mode:'channel',sub:'CHUNGBUK NATIONAL UNIVERSITY',color:'#4a4340',subColor:'#5a524c',mainPx:128,subPx:36,track:.06})
+ g.put(27,5.58,.55,1.9,.75,.06,0x24407a)
+ g.label(24.6,5.62,4.45,11,1.15,'충북대학교',{mode:'plaque',bg:'#f4e6ec',color:'#8e1b3a',mainPx:150})
+ g.flags(19.5,-7,[0xf5f5f2,0x8e1b3a,0x2c6db0],3)
+ // 차선 분리봉과 노란 사선 분리대
+ g.cones(1.4,4.5,3.2,17,7);g.cones(-.6,4.5,-.9,17,7)
+ // 정문 옆 큰길 버스정류장
+ g.busStop(39,3.5,'충북대학교 정문',0x8e1b3a)
+ g.register('충북대학교 정문',14,30)
 })
 const gate=(k,j,s,name,color=GRAN,w=9,d=4.5)=>{k.porch(j,s,0,{w,d,h:3.5,color,text:name});k.door(j,s,0,{w:Math.min(5,w-2.4),h:2.9,canopy:0,known:true,path:6})}
 const back=(k,j,s=0)=>k.door(j,s,0,{w:3,canopy:1.8,main:false})

@@ -8,43 +8,35 @@ land.hedge=.6;land.sign='#1c4f8f';land.avenue=9;land.bloom=[0xc2608c,0xc24f45,0x
 land.court={6:[0xc48e69,0xcda483],10:[0x44618f,0x5b7a70]}
 land.rise={20:[4.2,'grass'],18:[4.5,'grass'],15:[3.4,'stone'],19:[3.4,'grass'],21:[2.6,'boulder'],38:[4,'grass'],48:[2.4,'concrete'],12:[2.2,'stone'],5:[1,'grass'],42:[1.6,'stone'],50:[2.6,'grass'],69:[.7,'grass']}
 D.areas[32][0]=D.areas[239][0]='grass';stadium(40,0,{})
-// 강원대학교 춘천캠퍼스 정문(실물 사진 대조): 거친 화강석 9문주 열주(좌3·우3 대형 문주 + 외측 보행 포털 + 중앙 분리대 소문주), V날개 경비 캐노피, 버스정류장
-land.gateZones.push([-555,100.5,22])
+// 강원대학교 춘천캠퍼스 정문(2025.4 로드뷰 두 지점으로 측정): 거친 화강석 네모 문주가 길 양쪽에 앞뒤로 늘어서고 가운데에 낮은 등기둥, 문주 사이로 현수막
+land.gateZones.push([-534.5,85,19])
 land.extra.push(()=>{
- const g=gateFrame(-555,100.5,-.987)
- g.pads(4.5,19.5,12,0xc0bbb0)
- const stonePillar=(u,h,w)=>{
-  g.put(u,0,0,w+.5,.45,w+.5,0xa4a199)
-  g.put(u,0,.45,w,h-.75,w,0xc7c3ba)
-  for(let y=.9;y<h-.3;y+=.46)g.put(u,0,y,w+.06,.04,w+.06,0x938f87)
-  // 매끄러운 수평 띠 4줄과 모서리 테두리·갓석
-  for(let k=1;k<=4;k++)if(h*k/5<h-.6)g.put(u,0,h*k/5,w+.12,.14,w+.12,0xd8d5cd)
-  g.put(u,0,h-.3,w+.42,.2,w+.42,0xd8d5cd);g.put(u,0,h-.1,w+.62,.22,w+.62,0xc4c1b8);g.put(u,0,h+.12,w*.65,.22,w*.65,0xb8b5ac)
- }
- // 좌·우 각 대형 문주 3개(촘촘한 열주) + 외측 보행 포털 문주 1개 및 화강석 상인방(총 8문주)
+ const g=gateFrame(-534.5,85.5,-.907),R=masonry('rough',0xd0ccc5)
+ g.apron({u:[-15,15],v:[-12,24],roads:[[-6.9,6.9]],side:'#c1bdb5',draw:p=>{for(const a of [-.3,.3])p.line([a,-12],[a,16.5],'#e2b02c',.16);for(const a of [-3.6,3.6])p.line([a,-12],[a,15],'#f1efe8',.14,[3,4]);p.text('천천히',3.4,8,1.5);p.zebra(-6.8,6.8,18,22)}})
+ const post=(u,v,w,h)=>{g.slab(u,v,0,w+.25,.35,w+.25,R);g.slab(u,v,.1,w,h,w,R);g.put(u,v,h+.1,w+.3,.14,w+.3,0xb9b9b8);g.put(u,v,h+.24,w+.62,.26,w+.62,0xc6c6c5);g.put(u,v,h+.5,w+.2,.14,w+.2,0xb9b9b8)}
+ const lamp=(u,v,y,s)=>{g.put(u+s*.2,v,y,.4,.12,.12,0x5a554c);g.put(u+s*.42,v,y+.05,.3,.28,.3,0xf0ead8,ball)}
  for(const s of [-1,1]){
-  for(const o of [6.0,9.0,12.0])stonePillar(s*o,7.4,1.9)
-  stonePillar(s*17.2,4.9,1.65)
-  g.put(s*14.6,0,3.85,5.3,.85,1.15,0xcfcac1);g.put(s*14.6,0,4.7,5.4,.14,1.25,0xdcd9d1)
-  // 안쪽 대형 문주 상단 매끄러운 석재 명판(음각 강원대학교)
-  g.put(s*6.0,1.0,5.8,1.5,.7,.06,0xdad7cf)
-  g.label(s*6.0,1.04,6.15,1.38,.54,'강원대학교',{mode:'carved',font:'serif',color:'#272b2f',mainPx:106,track:.16})
-  g.label(s*6.0,-1.04,6.15,1.38,.54,'강원대학교',{mode:'carved',font:'serif',color:'#272b2f',mainPx:106,track:.16,flip:true})
-  g.put(s*6.0,1.0,1.6,.75,1.05,.06,0x272c30)
-  // 보행 포털 상인방 입체 금속 채널 문자
-  g.put(s*14.6,.56,4.02,3.8,.52,.12,0x30363c)
-  g.label(s*14.6,.63,4.28,3.4,.42,s<0?'강원대학교':'KANGWON NAT’L UNIV.',{mode:'channel',font:s<0?'serif':'sans',color:'#ebe9e2',mainPx:s<0?116:66,track:.2,depth:.045,metal:.55})
+  post(s*8.6,3.6,1.7,5.5);post(s*8,0,1.55,5.1);post(s*8,-3.6,1.55,5.1);post(s*8.3,-6.6,1.4,4.5)
+  lamp(s*7.7,3.6,3.4,-s);lamp(s*7.2,-3.6,3.2,-s)
+  // 문주 사이 낮은 돌 구조물과 쇠창살 문
+  g.slab(s*8,-1.8,0,1.5,2.1,2.1,R);g.put(s*8,-1.8,2.1,1.9,.2,2.4,0xc0c0bf);g.put(s*7.22,-1.8,.15,.08,1.45,1.1,0x26282a)
+  for(let i=0;i<5;i++)g.put(s*7.16,-2.25+i*.22,.15,.04,1.45,.04,0x8a8378,pole)
+  // 바깥 보행문
+  for(const v of [.2,-3.4])post(s*12.4,v,.95,3.5)
+  g.slab(s*10.3,.2,3.1,3.4,.5,.6,R);g.slab(s*10.3,-3.4,3.1,3.4,.5,.6,R)
+  // 화단 석축
+  g.slab(s*18,3.2,0,9.6,.95,.5,R);for(let i=0;i<7;i++)shrub(...g.at(s*(14+i*1.3),2),1.1,1.3)
  }
- // 중앙 분리대 소형 문주(9번째 문주)
- stonePillar(0,3.8,1.25)
- // 안쪽 차량 관제 경비실과 현대식 V날개 캐노피
- g.booth(-7.4,-5.4,{w:3.2,d:2.2,h:2.8,base:0xbcb9b0,accent:0x1c4f8f})
- g.put(0,-7.5,0,.35,4.2,.35,0x646c72,pole);g.bar([0,-7.5,4.1],[-4.5,-7.5,4.9],.22,0xdadcd8,3.6);g.bar([0,-7.5,4.1],[4.5,-7.5,4.9],.22,0xdadcd8,3.6)
- g.barrier(-4.2,-6.5,1,3.2);g.barrier(4.2,-6.5,-1,3.2)
- // 쌍등 가로등과 정문 앞 버스정류장
- for(const s of [-1,1]){g.put(s*5.2,4.4,0,.14,5.8,.14,0x494f54,pole);for(const k of [-.65,.65])g.put(s*5.2+k,4.4,5.8,.48,.48,.48,0xf4f0e4,ball)}
- g.busStop(16.5,6.4,'강원대 정문',0x1c4f8f)
- g.register('강원대학교 정문',7.8,26)
+ // 가운데 낮은 돌기둥과 안내판
+ post(0,.4,1.25,2.5);g.put(0,.4,3.15,.36,.36,.36,0xf3eedf,ball)
+ g.put(-1.2,1.3,0,.75,1.6,.08,0xece9e2);g.label(-1.2,1.36,.95,.65,1.2,'서행',{mode:'plaque',sub:'강원대학교',bg:'#f2f0ea',color:'#b3242c',subColor:'#333',mainPx:120,subPx:50})
+ // 문주 사이 현수막
+ for(const f of [false,true])g.label(0,f?-.03+0:.03,4.65,14.4,1.1,'강원대학교 춘천캠퍼스',{mode:'plaque',sub:'KANGWON NATIONAL UNIVERSITY',bg:'#3b78c4',color:'#ffffff',subColor:'#e3efff',mainPx:150,subPx:46,flip:f})
+ g.label(-8.6,4.48,2.4,.6,1.7,'강원대학교',{mode:'carved',vertical:true,font:'serif',color:'#2c2e30',mainPx:90})
+ // 앞쪽 가로형 신호등
+ g.put(12.6,15.5,0,.28,6.6,.28,0x8b9195,pole);g.bar([12.6,15.5,6],[-3,15.5,6.1],.16,0x8b9195);for(const u of [4.5,-1.5]){g.put(u,15.5,5.75,1.6,.42,.3,0x23282b);for(let i=0;i<3;i++)g.put(u-.5+i*.5,15.68,5.84,.24,.24,.06,[0xb93a30,0x9a7c26,0x35b56a][i])}
+ g.busStop(17,11,'강원대학교',0x1c4f8f)
+ g.register('강원대학교 정문',6,26)
 })
 // 처마가 있는 현관: 기둥·지붕·유리문·이름을 한 번에 놓는다
 const gate=(k,j,s,name,color=GRAN,w=9,d=4.5)=>{k.porch(j,s,0,{w,d,h:3.5,color,text:name});k.door(j,s,0,{w:Math.min(5,w-2.4),h:2.9,canopy:0,known:true,path:6})}
