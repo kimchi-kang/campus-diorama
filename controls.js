@@ -531,7 +531,7 @@ const mini=$('mini').getContext('2d'),MS=2.2,atlasMap=(()=>{
  const g=surface(Math.ceil(S*MS));g.scale(MS,MS);g.translate(half,half);g.lineJoin=g.lineCap='round'
  g.fillStyle='#d9dfc8';g.fillRect(-half,-half,S,S)
  for(const [kind,p] of D.areas){line(g,p);g.fillStyle={water:'#9cc3cc',pitch:'#a9c79a',track:'#d9a48d',parking:'#cfcfc8',sand:'#e2cfa6'}[kind]||'#c6d3ae';g.fill()}
- for(const [w,p] of D.roads){line(g,p);g.lineWidth=Math.max(1.6,w);g.strokeStyle=w<4?'#efece2':'#fff';g.stroke()}
+ for(const [w,p,o] of D.roads){if(o?.kind==='underground'||p.length<2)continue;line(g,p);g.lineWidth=Math.max(1.6,w);g.strokeStyle=w<4?'#efece2':'#fff';g.stroke()}
  for(const [,,p,h] of D.buildings){line(g,p);g.closePath();for(const q of h)line2(g,q);g.fillStyle='#5a6360';g.fill('evenodd')}
  return g.canvas
 })()

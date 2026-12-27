@@ -50,8 +50,10 @@ for(const [kind,p,sport] of D.areas){
  }
 }
 // 3D 도로·보도·주차장 아래의 은은한 접지 음영만 남겨 경계 틈새를 막는다.
-for(const [w,p] of D.roads){
- line(g,p);g.strokeStyle=w<4?'#9e978855':'#686a6966';g.lineWidth=w<4?w+.5:w+3.1;g.stroke()
+for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||p.length<2)continue
+ const pad=w<4?.5:(o?.left??1.46)+(o?.right??1.46)+.2
+ line(g,p);g.strokeStyle=w<4?'#9e978855':'#686a6966';g.lineWidth=w+pad;g.stroke()
 }
 for(const [,,p] of D.buildings){line(g,p);g.closePath();g.lineWidth=3.6;g.strokeStyle='#9e9c92';g.stroke();g.fillStyle='#99968c';g.fill()}
 const groundTex=texture(g),cut=texture(mask)
@@ -239,8 +241,8 @@ mapTurf()
 const playfields=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
 landscape()
 plantTrees(D.trees.concat(land.trees?land.trees():[],avenue(),willows()).filter(([x,z])=>grassy(x,z)&&(land.islet.some(q=>Math.hypot(x-q[0],z-q[1])<q[2])||!playfields.some(a=>inside(a[1],x,z)))&&!onLane(x,z,-1,.6)&&entranceClear(x,z)))
-for(const [w,p] of D.roads){
- if(w<5)continue
+for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||w<5||p.length<2)continue
  let offset=12
  for(let i=1;i<p.length;i++){
  const [x,z]=p[i-1],[a,b]=p[i],l=Math.hypot(a-x,b-z)

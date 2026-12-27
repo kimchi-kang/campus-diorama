@@ -3,7 +3,7 @@ const schools=[
 ['knu','경북대학교','대구'],['kangwon','강원대학교','춘천'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕']]
 // 화면(app.html)에 엔진 코드와 학교 10곳의 자료를 모두 넣어 index.html 하나로 만든다.
 const safe=t=>t.replaceAll('</script','<\\/script'),block=(id,type,text)=>`<script id="${id}" type="${type}">${safe(text)}</script>\n`
-const engine=['detail','material','facade','scenery','landscape','blueprint'].map(f=>read(f+'.js','utf8')).join('\n')
+const engine=['detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(f+'.js','utf8')).join('\n')
 let sources=block('lib-three','text/plain',read('three.min.js','utf8'))+block('engine','text/plain','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read('world.js','utf8')+'\n'+read('controls.js','utf8'))
 const list=[]
 for(const [code,name,campus] of schools){

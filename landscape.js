@@ -3,7 +3,7 @@
 // land.rise = {건물번호: [높이 m, 'stone'|'concrete'|'grass']}: 로드뷰에서 길보다 높게 앉은 건물
 // land.paver: 1 회색 판석, 2 작은 점토블록, 8 붉은 벽돌. land.court = {구역번호:[코트 색, 바깥 색]}
 // land.plateau = [[구역번호, 높이, 옹벽 재질]]: 옹벽 위에 올라앉은 운동장. land.guard = 노란 차단석을 놓을 선
-const land={forecourts:[],rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[],gateZones:[],beyond:[],paved:[],paved:[]}
+const land={forecourts:[],rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[],gateZones:[],beyond:[],paved:[]}
 // 종목별 바닥 색 [코트, 바깥]
 function courtColor(kind,sport,i){
  if(land.court[i])return land.court[i]
@@ -65,7 +65,7 @@ function shapeGround(){
  for(const [id,[H,type]] of Object.entries(land.rise)){
  const p=D.buildings[id][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),R=30,box=[Math.min(...xs)-R,Math.min(...zs)-R,Math.max(...xs)+R,Math.max(...zs)+R]
  const segs=[]
- for(const [w,r] of D.roads)if(w>=4)for(let i=1;i<r.length;i++){const [a,b]=r[i-1],[c,d]=r[i];if(Math.min(a,c)<box[2]+14&&Math.max(a,c)>box[0]-14&&Math.min(b,d)<box[3]+14&&Math.max(b,d)>box[1]-14)segs.push([a,b,c,d,w/2])}
+ for(const [w,r,o] of D.roads)if(o?.kind!=='underground'&&w>=4)for(let i=1;i<r.length;i++){const [a,b]=r[i-1],[c,d]=r[i];if(Math.min(a,c)<box[2]+14&&Math.max(a,c)>box[0]-14&&Math.min(b,d)<box[3]+14&&Math.max(b,d)>box[1]-14)segs.push([a,b,c,d,w/2])}
  const flat=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
  const ramp=type==='stone'||type==='boulder'?3:type==='concrete'?6:9
  for(let j=Math.max(0,Math.floor((box[1]+S/2)/cell));j<=Math.min(GN,(box[3]+S/2)/cell);j++)for(let i=Math.max(0,Math.floor((box[0]+S/2)/cell));i<=Math.min(GN,(box[2]+S/2)/cell);i++){
@@ -220,7 +220,7 @@ function mapTurf(){
  c.fillStyle='#fff';c.fillRect(0,0,TN,TN);c.scale(s,s);c.translate(D.size/2,D.size/2);c.lineJoin=c.lineCap='round'
  c.strokeStyle=c.fillStyle='#000'
  const trace=p=>{c.beginPath();for(const [x,z] of p)c.lineTo(x,z)}
- for(const [w,p] of D.roads){trace(p);c.lineWidth=w<4?w+.5:w+3.4;c.stroke()}
+ for(const [w,p,o] of D.roads){if(o?.kind==='underground'||p.length<2)continue;trace(p);const lw=o?.left??1.46,rw=o?.right??1.46;c.lineWidth=w<4?w+.5:w+Math.max(lw,rw)*2+.5;c.stroke()}
  for(const [,,p] of D.buildings){trace(p);c.closePath();c.fill();c.lineWidth=1.3;c.stroke()}
  for(const [kind,p] of D.areas)if(['pitch','track','water','parking','sand'].includes(kind)){trace(p);c.closePath();c.fill();c.lineWidth=1;c.stroke()}
  for(const t of targets)if(t.front){const wide=t.hq||t.library,[a,b]=t.door,[u,v]=wide?t.entry:t.at(0,8);c.lineCap='butt';c.lineWidth=wide?Math.max(10,t.front.W*1.4)+2:t.front.W+1;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
@@ -350,8 +350,8 @@ function rubble(x,z,r,L,h){
 function retaining(){
  const kind=(x,z)=>{let best,d=34;for(const [id,[H,type]] of Object.entries(land.rise)){const q=edgeDistance(D.buildings[id][2],x,z);if(q<d){d=q;best=[H,type]}}return best}
  if(!Object.keys(land.rise).length)return
- for(const [w,p] of D.roads){
- if(w<4)continue
+ for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||w<4||p.length<2)continue
  let walked=0
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L
@@ -385,13 +385,14 @@ function avenue(){
  const gap=land.avenue??9;if(!gap)return []
  const out=[],cells=new Set(D.trees.map(([x,z])=>Math.round(x/6)+','+Math.round(z/6))),busy=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(cells.has((Math.round(x/6)+a)+','+(Math.round(z/6)+b)))return true}
  const gates=targets.map(t=>t.entry&&t.door&&[t.door,t.entry]).filter(Boolean)
- D.roads.forEach(([w,p],id)=>{
- if(w<5)return
+ D.roads.forEach(([w,p,o],id)=>{
+ if(o?.kind==='underground'||w<5||p.length<2)return
  let left=gap/2
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<.1)continue
  for(;left<L;left+=gap)for(const s of [-1,1]){
- const o=(w/2+2.3)*s,x=a+(c-a)*left/L-(d-b)/L*o,z=b+(d-b)*left/L+(c-a)/L*o
+ const sw=s<0?(o?.left??1.46):(o?.right??1.46)
+ const dist=(w/2+sw+.85)*s,x=a+(c-a)*left/L-(d-b)/L*dist,z=b+(d-b)*left/L+(c-a)/L*dist
  if(out.length>620||!grassy(x,z)||onLane(x,z,id,3.4)||busy(x,z)||rand()<.12)continue
  if(D.buildings.some(q=>{const g=q[2][0];return Math.abs(g[0]-x)<120&&Math.abs(g[1]-z)<120&&edgeDistance(q[2],x,z)<4.2}))continue
  if(gates.some(([[u,v],[e,f]])=>{const t=clamp(((x-u)*(e-u)+(z-v)*(f-v))/((e-u)**2+(f-v)**2||1),0,1);return Math.hypot(x-lerp(u,e,t),z-lerp(v,f,t))<7.5}))continue
@@ -404,8 +405,8 @@ function avenue(){
 }
 // 보행로가 가파른 곳에는 계단과 난간을 놓는다.
 function slopeSteps(){
- for(const [w,p] of D.roads){
- if(w>=4)continue
+ for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||w>=4||p.length<2)continue
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1)continue
  const r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L;let run=0
@@ -424,12 +425,13 @@ function slopeSteps(){
 }
 // 보도 가장자리의 낮은 관목띠. 무리 지어 이어지게 한다.
 function hedges(){
- for(const [w,p] of D.roads){
- if(w<4)continue
+ for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||w<4||p.length<2)continue
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),dx=(c-a)/L,dz=(d-b)/L
  for(let s=.4;s<L;s+=.72)for(const side of [-1,1]){
- const o=w/2+2.55,x=a+dx*s-dz*side*o,z=b+dz*s+dx*side*o
+ const sw=side<0?(o?.left??1.46):(o?.right??1.46)
+ const dist=w/2+sw+1.09,x=a+dx*s-dz*side*dist,z=b+dz*s+dx*side*dist
  const patch=.5+.5*Math.sin(x*.071+Math.sin(z*.053)*2.1+side)*Math.cos(z*.067+x*.019)
  if(patch<1-land.hedge*1.6||!grassy(x,z)||level(x-dz*side*4,z+dx*side*4)-level(x,z)>.5)continue
  shrub(x,z,.62+rand()*.16,.95+rand()*.2)
@@ -551,8 +553,8 @@ function soilMap(){
 }
 // 숲길: 가장자리 통나무, 밧줄 난간, 안내판, 쉼터 긴 의자, 낮은 돌
 function trails(){
- for(const [id,[w,p]] of D.roads.entries()){
- if(w>=4)continue
+ for(const [id,[w,p,o]] of D.roads.entries()){
+ if(o?.kind==='underground'||w>=4||p.length<2)continue
  let walked=0,sign=false,lastBench=-30
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1||!onTrail(p[i-1],p[i])){walked+=L;continue}
@@ -666,7 +668,6 @@ function gateFrame(x,z,r){
  const slab=(u,v,y,w,h,d,skin,dr=0)=>{const [a,b]=at(u,v),low=y<=.1?Math.min(0,level(a,b)-y0)-.5:y;return shape([[-w/2,low],[w/2,low],[w/2,y+h],[-w/2,y+h]],{u,v,depth:d,skin,dr})}
  // 정문 앞뒤의 차도·보도 바닥. 도로 데이터가 끊긴 큰길 쪽까지 실제 폭으로 이어 그린다. 캠퍼스 밖 부분은 걸을 때만 보인다.
  const apron=({u=[-20,20],v=[-10,16],roads=[[-7,7]],side='#b9b5ac',tile=[.6,.3],band,draw})=>{
-  land.paved.push((p,q)=>{const dx=p-x,dz=q-z,a=dx*c0-dz*s0,b=dx*s0+dz*c0;return roads.some(([m,n,e=v[0],f=v[1]])=>a>m-.7&&a<n+.7&&b>e-.5&&b<f+.5)})
   land.paved.push((p,q)=>{const dx=p-x,dz=q-z,a=dx*c0-dz*s0,b=dx*s0+dz*c0;return roads.some(([m,n,e=v[0],f=v[1]])=>a>m-.7&&a<n+.7&&b>e-.5&&b<f+.5)})
   const W=u[1]-u[0],L=v[1]-v[0],k=Math.min(46,2048/Math.max(W,L)),c=surface(8);c.canvas.width=Math.round(W*k);c.canvas.height=Math.round(L*k);c.scale(k,k);c.translate(-u[0],-v[0])
   c.fillStyle=side;c.fillRect(u[0],v[0],W,L)

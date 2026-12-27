@@ -300,13 +300,13 @@ function blueprint(name,n,p,ref,id,make){
  found.sort((a,b)=>a[0]-b[0])
  if(found.length){for(const [,j,s] of found.slice(0,6))k.door(j,s,0,{w:Math.min(3.2,edgeOf(p,j).L-1),known:true,...opt});return}
  let best=-1e9,at=0
- const spots=D.roads.flatMap(r=>r[1])
+ const spots=D.roads.filter(r=>r[2]?.kind!=='underground').flatMap(r=>r[1])
  p.forEach((_,j)=>{const e=edgeOf(p,j);if(e.L<5)return;const [u,v]=e.at(0,6);let d=60;for(const [x,z] of spots)d=Math.min(d,Math.hypot(x-u,z-v));const score=Math.min(e.L,45)-d;if(score>best){best=score;at=j}})
  k.door(at,0,0,{w:Math.min(3.2,edgeOf(p,at).L-1),...opt})
  },
  part:(x,z,y,w,h,d,color,r=0,geo=cube)=>part(x,y0+y,z,w,h,d,color,r,geo)
  }
- make(k)
+ real.id=id;make(k);real.finish(id)
  if(!main)k.auto()
  // 옥상: 계단실, 실외기, 환기구, 배관. 위성영상에 보이는 정도의 밀도로 놓은 추정 배치
  for(const [poly,h,holes,eave] of roofs){

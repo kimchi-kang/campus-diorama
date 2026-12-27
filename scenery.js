@@ -121,8 +121,8 @@ function parkingFrame(p){
 
 // 차도 위치 조회. 교차부에서 보도와 연석이 차도를 덮지 않도록 잘라낼 때 쓴다.
 const lanes=new Map()
-D.roads.forEach(([w,p],id)=>{
- if(w<4)return
+D.roads.forEach(([w,p,o],id)=>{
+ if(o?.kind==='underground'||w<4||p.length<2)return
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],pad=w/2+3
  for(let x=Math.floor((Math.min(a,c)-pad)/24);x<=Math.floor((Math.max(a,c)+pad)/24);x++)for(let z=Math.floor((Math.min(b,d)-pad)/24);z<=Math.floor((Math.max(b,d)+pad)/24);z++){
@@ -139,7 +139,7 @@ function onLane(x,z,self,extra=0){
 
 // 차도 위인지
 function onRoad(x,z,extra=0){
- return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,id])=>{const w=D.roads[id]?.[0];if(!(w>=4))return false;const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<w/2+extra})
+ return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,id])=>{const r=D.roads[id];if(!r||r[2]?.kind==='underground'||!(r[0]>=4))return false;const w=r[0];const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<w/2+extra})
 }
 // 지형 위에 다각형을 잘게 나눠 덮는다.
 function drape(p,lift,step,material,uvOf){

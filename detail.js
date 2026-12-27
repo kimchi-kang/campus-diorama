@@ -32,7 +32,8 @@ function locateEntry(p,name){
  if(best<5||hq) return
  const tx=X+Math.sin(r)*sign*9,tz=Z+Math.cos(r)*sign*9
  let dist=40
- for(const [w,path] of D.roads){
+ for(const [w,path,o] of D.roads){
+ if(o?.kind==='underground'||path.length<2)continue
  for(let k=1;k<path.length;k++){
  const [u,v]=closestPoint(tx,tz,...path[k-1],...path[k])
  dist=Math.min(dist,Math.hypot(tx-u,tz-v))
@@ -185,14 +186,14 @@ function addEntrance({name,door,at,y,r,sign,len,style}){
 function streets(){
  const group=new T.Group(),walkGround=new T.Group()
  const textures=[]
- const offsets=[-2,-1,-1,0,-2,-4,-4,-1,-1]
- for(let kind=0;kind<9;kind++){
+ const offsets=[-2,-1,-1,0,-2,-4,-4,-1,-1,-1]
+ for(let kind=0;kind<10;kind++){
  const ctx=surface(512)
- ctx.fillStyle=['#555758','#beb7ab','#bd927d','#667a44','#9b9a92','#f2f1eb','#e2ae26','#a28a64','#a9644e'][kind];ctx.fillRect(0,0,512,512)
- if(kind===0){
-  // 아스팔트 골재와 미세 주행 흔적
-  for(let i=0;i<18000;i++){ctx.fillStyle=pick(['#3e404238','#6c6f7230','#4a4c4e44','#7b7d7f22']);const q=1+rand()*2.2;ctx.fillRect(rand()*512,rand()*512,q,q)}
-  ctx.fillStyle='#3d3f4118';ctx.fillRect(96,0,84,512);ctx.fillRect(332,0,84,512)
+ ctx.fillStyle=['#555758','#beb7ab','#bd927d','#667a44','#9b9a92','#f2f1eb','#e2ae26','#a28a64','#a9644e','#b95a4c'][kind];ctx.fillRect(0,0,512,512)
+ if(kind===0||kind===9){
+  // 아스팔트 골재와 미세 주행 흔적(kind 9: 적색 자전거도로·완충대 포장)
+  for(let i=0;i<18000;i++){ctx.fillStyle=kind===9?pick(['#9d483c38','#cf6c5d30','#8a3e3438','#d87d6e22']):pick(['#3e404238','#6c6f7230','#4a4c4e44','#7b7d7f22']);const q=1+rand()*2.2;ctx.fillRect(rand()*512,rand()*512,q,q)}
+  if(kind===0){ctx.fillStyle='#3d3f4118';ctx.fillRect(96,0,84,512);ctx.fillRect(332,0,84,512)}
  }
  if(kind===1||kind===2){
  const sx=kind===1?64:26,sy=kind===1?32:13
@@ -226,7 +227,7 @@ function streets(){
  if(kind===0||kind===1||kind===2||kind===8){matOpt.bumpMap=tex;matOpt.bumpScale=.024}
  textures.push(matte(new T.MeshStandardMaterial(matOpt)))
  }
- const strips=Array.from({length:9},()=>({xyz:[],uv:[]}))
+ const strips=Array.from({length:10},()=>({xyz:[],uv:[]}))
  // skip(x,z)가 참이거나 캠퍼스 경계 바깥인 구간은 만들지 않는다. 넓은 면은 2m 폭으로 나눠 지형을 따라가게 한다.
  function strip(a,b,w1,w2,h1,h2,kind,dist=0,skip=null){
  const [x,z]=a,[u,v]=b,L=Math.hypot(x-u,z-v)
@@ -256,7 +257,8 @@ function streets(){
  // 다른 차도(폭 4m 이상)와 겹치는지만 판정 — 보행로·산책로끼리 서로 지우거나 보도·중앙선에 구멍을 내지 않는다.
  const onOtherRoad=(x,z,self,extra=0)=>(lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,j])=>{
   if(j===self)return false
-  const rw=D.roads[j]?.[0];if(!(rw>=4))return false
+  const r=D.roads[j];if(!r||r[2]?.kind==='underground'||!(r[0]>=4))return false
+  const rw=r[0]
   const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<rw/2+extra
  })
  const hitBldg=(x,z)=>D.buildings.some(q=>inside(q[2],x,z))
@@ -357,47 +359,75 @@ function streets(){
    for(const [u,v] of [[x,z],q[1],q[0]]){xyz.push(u,level(u,v)+h,v);uv.push(u/4,v/4)}
   }
  }
- D.roads.forEach(([w,rawP],id)=>{
+ D.roads.forEach(([w,rawP,opt],id)=>{
+  if(opt?.kind==='underground'||!rawP||rawP.length<2)return
   const foot=w<4,half=w*.5
   let p=rawP.slice()
-  if(foot&&p.length>=2){
+  if(foot&&!opt?.noBridge&&p.length>=2){
    const b0=bridgeEnd(p[0],id,4.6);if(b0)p.unshift(b0)
    const b1=bridgeEnd(p[p.length-1],id,4.6);if(b1)p.push(b1)
   }
   const sp=smoothPath(p,w)
   const far=sp.reduce((s,q,i)=>s+(i?Math.hypot(q[0]-sp[i-1][0],q[1]-sp[i-1][1]):0),0)>70
   if(foot){
-   // 보행로·산책로: 숲길/보도블록이 구간별로 바뀌면 세그먼트별로 연속 그리되, 다른 산책로와는 겹쳐도 지우지 않음(차도·광장만 제외)
+   // 보행로·산책로: 선택 항목 paver가 있으면 그 포장을 우선 적용
    const skipFoot=(x,z)=>onRoad(x,z,-.05)||inPlaza(x,z)
-   let run=[sp[0]],runKind=onTrail(sp[0],sp[1]||sp[0])?7:(land.paver||1)
+   const kindOf=(a,b)=>opt?.paver??(onTrail(a,b)?7:(land.paver||1))
+   let run=[sp[0]],runKind=kindOf(sp[0],sp[1]||sp[0])
    for(let i=1;i<sp.length;i++){
-    const k=onTrail(sp[i-1],sp[i])?7:(land.paver||1)
+    const k=kindOf(sp[i-1],sp[i])
     if(k!==runKind&&run.length>=2){ribbon(run,-half,half,.068,.068,runKind,skipFoot);run=[sp[i-1],sp[i]];runKind=k}
     else run.push(sp[i])
    }
    if(run.length>=2)ribbon(run,-half,half,.068,.068,runKind,skipFoot)
-   for(const [ex,ez] of [sp[0],sp[sp.length-1]])if(!skipFoot(ex,ez))capDisc(ex,ez,half,.067,onTrail([ex,ez],[ex,ez])?7:(land.paver||1))
+   for(const [ex,ez] of [sp[0],sp[sp.length-1]])if(!skipFoot(ex,ez))capDisc(ex,ez,half,.067,kindOf([ex,ez],[ex,ez]))
   }else{
    const busySide=(x,z)=>onOtherRoad(x,z,id,.14)||inPlaza(x,z)
    const busyLine=(x,z)=>onOtherRoad(x,z,id,.42)||inPlaza(x,z)
+   const paverKind=opt?.paver??(land.paver||(D.id==='jnu'||D.id==='inu'?2:1))
+   const bikeW=opt?.bike||0
    ribbon(sp,-half,half,.085,.085,0,null)
    for(const sign of [-1,1]){
-    const edge=half*sign,t=sign*(half+1.46),lo=Math.min(edge,t),hi=Math.max(edge,t)
-    // 교차로에서 보도가 끊긴 자리에 잔디가 비치지 않도록 아스팔트 보강
-    ribbon(sp,lo,hi,.08,.08,0,(x,z)=>!onOtherRoad(x,z,id,1.7))
-    ribbon(sp,lo,hi,.21,.21,land.paver||(D.id==='jnu'||D.id==='inu'?2:1),busySide)
-    ribbon(sp,edge,edge,-.1,.23,4,busySide)
-    ribbon(sp,edge,edge+.18*sign,.23,.23,4,busySide)
-    ribbon(sp,t,t,-.1,.21,4,busySide)
+    // sign=-1: 진행 방향 왼쪽(left), sign=+1: 진행 방향 오른쪽(right)
+    const sw=sign<0?(opt?.left??1.46):(opt?.right??1.46)
+    const edge=half*sign
+    if(sw>.05){
+     const t=sign*(half+sw),lo=Math.min(edge,t),hi=Math.max(edge,t)
+     ribbon(sp,lo,hi,.08,.08,0,(x,z)=>!onOtherRoad(x,z,id,1.7))
+     if(bikeW>0&&sw>bikeW+.35){
+      const mid=edge+sign*bikeW
+      ribbon(sp,Math.min(edge,mid),Math.max(edge,mid),.212,.212,9,busySide)
+      ribbon(sp,mid-.05,mid+.05,.218,.218,5,busySide)
+      ribbon(sp,Math.min(mid,t),Math.max(mid,t),.21,.21,paverKind,busySide)
+     }else{
+      ribbon(sp,lo,hi,.21,.21,paverKind,busySide)
+     }
+     ribbon(sp,edge,edge,-.1,.23,4,busySide)
+     ribbon(sp,edge,edge+.18*sign,.23,.23,4,busySide)
+     ribbon(sp,t,t,-.1,.21,4,busySide)
+    }else{
+     // 보도 없는 구간: 화강석 경계석만 깔끔하게 세움
+     ribbon(sp,edge,edge,-.1,.23,4,busySide)
+     ribbon(sp,edge,edge+.18*sign,.23,.23,4,busySide)
+    }
    }
-   // 중앙선(넓은 도로는 황색 복선)과 길가장자리선 — 보행로 때문에 끊기지 않고 매끄럽게 이어짐
-   if(w>=7){
+   // 중앙선·길가장자리선: opt.line / opt.edge가 있으면 우선 적용
+   const lineMode=opt?.line??(w>=7?'double':w>=5&&far?'single':'none')
+   if(lineMode==='double'){
     ribbon(sp,-.2,-.07,.108,.108,6,busyLine)
     ribbon(sp,.07,.2,.108,.108,6,busyLine)
-    for(const sign of [-1,1])ribbon(sp,sign*(half-.28)-.06,sign*(half-.28)+.06,.106,.106,land.edgeLine?6:5,busyLine)
-   }else if(w>=5&&far){
+   }else if(lineMode==='single'){
     ribbon(sp,-.08,.08,.108,.108,6,busyLine)
-    if(land.edgeLine)for(const sign of [-1,1])ribbon(sp,sign*(half-.3)-.06,sign*(half-.3)+.06,.106,.106,6,busyLine)
+   }
+   const edgeMode=opt?.edge??(w>=7?(land.edgeLine?'yellow':'white'):(w>=5&&far&&land.edgeLine?'yellow':'none'))
+   if(edgeMode==='double-yellow'){
+    for(const sign of [-1,1]){
+     ribbon(sp,sign*(half-.24)-.055,sign*(half-.24)+.055,.106,.106,6,busyLine)
+     ribbon(sp,sign*(half-.44)-.055,sign*(half-.44)+.055,.106,.106,6,busyLine)
+    }
+   }else if(edgeMode==='yellow'||edgeMode==='white'){
+    const ek=edgeMode==='yellow'?6:5
+    for(const sign of [-1,1])ribbon(sp,sign*(half-.28)-.06,sign*(half-.28)+.06,.106,.106,ek,busyLine)
    }
    // 도로 시점·종점 T자 교차로 이음매 원형 캡
    capDisc(sp[0][0],sp[0][1],half,.083,0)
@@ -405,10 +435,10 @@ function streets(){
   }
  })
  const crossings=[]
- for(const [w,p] of D.roads){
- if(w>=4)continue
- for(let i=1;i<p.length;i++)for(const [rw,q] of D.roads){
- if(rw<5)continue
+ for(const [w,p,o] of D.roads){
+ if(o?.kind==='underground'||w>=4||p.length<2)continue
+ for(let i=1;i<p.length;i++)for(const [rw,q,ro] of D.roads){
+ if(ro?.kind==='underground'||rw<5||q.length<2)continue
  for(let j=1;j<q.length;j++){
  const [a,b]=p[i-1],[c,d]=p[i],[e,f]=q[j-1],[g,h]=q[j],den=(c-a)*(h-f)-(d-b)*(g-e)
  if(Math.abs(den)<1e-6)continue
