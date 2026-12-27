@@ -185,7 +185,23 @@ designs[33]=k=>{
  const h=39,W=E(k,3);k.mass(k.p,0,h,{all:'strata/ribbon/3.8',3:[[4.8,'aqua/cw/4.8'],[h,'strata/cwband/3.8']],5:'strata/cwband/3.8',2:'strata/slit/3.8',1:'strata/ribbon/3.8',0:'strata/sparse/3.8'},{cope:0xb5afac});for(let y=4.8;y<h;y+=7.6)k.box(3,0,.35,y,W*2,1.3,.9,0xaca5a2)
  for(const s of [-W+1,W-1])k.box(3,s,.5,0,2,h+.5,1.2,0xa8a19e);k.mass(k.rect(5,-12,12,-4,-13),h,h+4,'strata/blank');k.box(3,6,2.2,4.2,16,.5,4.6,0x8f8986);k.door(3,6,.1,{w:7,h:3.2,canopy:0,known:true,path:7});k.sign(3,6,4.6,4.45,'창의관',1);k.door(5,0,0,{w:4,canopy:2.4,main:false})
 }
-designs[34]=k=>{k.mass(k.p,0,18.5,{all:'white/wide/3.8',4:'white/ribbon/3.8',0:'white/ribbon/3.8'},{cope:WHITE});k.mass(k.rect(4,-10,14,-3,-16),18.5,22.5,'smoke/cw/4');k.porch(6,0,0,{w:9,d:4,h:3.6,color:WHITE,text:'청운관'});k.door(6,0,0,{w:4.4,canopy:0,path:5});k.door(0,0,0,{w:4,canopy:2.4,main:false})}
+designs[34]=k=>{
+ // 청운관은 황토색 벽돌과 상층 깊은 세로 차양이 특징
+ k.mass(k.p,0,4.1,'smoke/cw/4.1',{cope:null})
+ k.mass(k.p,4.1,11.76,'amber/slit/3.83',{cope:null})
+ k.mass(k.p,11.76,16.18,'smoke/cw/4.42',{cope:0xb0835c})
+ k.p.forEach((_,j)=>{
+ const L=E(k,j),n=Math.max(2,Math.round(2*L/1.61))
+ k.fins(j,-L+.1,L-.1,n+1,11.7,4.41,.34,.85,.25,0xbf885d)
+ k.box(j,0,.23,15.79,L*2+.36,.74,1.03,0xb37e51)
+ k.box(j,0,.21,11.57,L*2+.26,.43,.81,0x936544)
+ if(L>6)k.columns(j,Array.from({length:Math.ceil(L/3)},(_,i)=>-L+(i+.5)*2*L/Math.ceil(L/3)),-.13,0,4.17,.64,0xac714a,false)
+ })
+ k.box(6,0,2.05,3.56,9.8,.65,4.32,0xc7c6bc)
+ k.sign(6,0,4.24,3.9,'청운관',.61,'#363937')
+ k.door(6,0,0,{w:4.4,canopy:0,path:5})
+ k.door(0,0,0,{w:4,canopy:2.4,main:false})
+}
 // 체육관: 낮고 넓은 갈색 접힌 지붕, 노란 보, 안으로 들어간 유리 현관과 넓은 계단
 designs[35]=k=>{
  const W=E(k,2),q=k.notch(2,-W+3,W-3,5);k.mass(q,0,8.4,{all:'conc/slit/8.4',2:'conc/blank',4:'smoke/cw/4.2',3:'conc/blank',5:'conc/blank',6:'conc/blank'},{cope:null});k.mass(k.p,8.4,11.4,{all:'dark/blank',2:'dark/cwband/3'},{cope:null,eave:1.6,eaveColor:0x6b5f58,thick:.7,soffit:0xcfc9bb})

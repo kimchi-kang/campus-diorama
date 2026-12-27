@@ -25,7 +25,7 @@ write('buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta
 body{max-width:1120px;margin:4vw auto;font:15px system-ui;color:#14223d;padding:16px;background:#f8faf9}a{color:#24489c}h1{font-size:30px}p{line-height:1.7}input,select{padding:12px;max-width:90%;font:inherit;border:1px solid #ccc;border-radius:7px;margin:4px 6px 8px 0}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dbe5e2}th{position:sticky;top:0;background:#24489c;color:white}i{display:inline-block;width:22px;height:16px;border-radius:3px;vertical-align:middle}section{overflow:auto;max-height:68vh}small{font-size:13px;color:#3f6a61}</style>
 <a href="index.html">← 캠퍼스 디오라마</a><h1>건물별 대조 기록</h1>
 <p>건물 이름을 선택하면 입구 주변의 3D 모형이 열립니다. 지붕 색은 위성영상 안쪽에서 추출한 표본입니다. 사진과 로드뷰는 촬영 당시의 모습이며, 일부 주변 건물과 수목도 포함됩니다.</p>
-<p><small>로드뷰 육안 참고, 네이버 거리뷰 참고, 공식 사진 참고는 사진을 직접 보고 재질과 입면을 정한 건물입니다. 로드뷰 가림과 지붕 색 표본은 외벽을 확인하지 못해 가까운 확인 건물의 재질로 추정했습니다. 층수는 지도에 등록된 값만 표시합니다. 추가 자료는 사진에서 확인 가능한 면에 한해 기록했습니다. 공식 사진의 촬영일은 불명입니다.</small></p>
+<p><small>로드뷰 육안 참고, 네이버 거리뷰 참고, 공식 사진 참고, 외관 사진 참고는 사진을 직접 보고 재질과 입면을 정한 건물입니다. 로드뷰 가림과 지붕 색 표본은 외벽을 확인하지 못해 가까운 확인 건물의 재질로 추정했습니다. 층수는 지도에 등록된 값만 표시합니다. 추가 자료는 사진에서 확인 가능한 면에 한해 기록했습니다. 공식 사진의 촬영일은 불명입니다.</small></p>
 <select id="uni" aria-label="대학교"><option value="">전체 대학</option></select><select id="statusFilter" aria-label="참고 자료"><option value="">전체 자료</option></select>
 <input type="search" id="term" placeholder="건물 이름 검색"><b id="amount"></b>
 <section><table><thead><tr><th>대학</th><th>건물 · 걷기</th><th>지도 층수</th><th>지붕</th><th>대조 상태</th><th>자료</th></tr></thead><tbody id="items"></tbody></table></section>

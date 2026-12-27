@@ -83,7 +83,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 <div id="bar"><div class="panel"><button id="menuOpen" aria-haspopup="true" aria-expanded="false"><span id="sName"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-label="건물 찾기" placeholder="건물 찾기" autocomplete="off" spellcheck="false"></label></div><div id="menu" class="panel drop" hidden></div><div id="results" class="panel drop" role="listbox" hidden></div></div>
 <select id="places" hidden><option value="-1"></option></select>
 <div id="labels"></div><div id="tip" hidden></div>
-<div id="looks" class="panel"><button id="sat" aria-pressed="false">위성사진</button><button id="names" aria-pressed="true">이름표</button><button id="spin" aria-pressed="false">자동 회전</button><button id="helpOpen">조작법</button></div>
+<div id="looks" class="panel"><button id="names" aria-pressed="true">이름표</button><button id="spin" aria-pressed="false">자동 회전</button><button id="helpOpen">조작법</button></div>
 <div id="card" class="panel" hidden><div id="meta"></div><button id="closeCard" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="main" id="goWalk">이 건물 앞에 내려가기</button></div>
 <div id="guide" class="panel"><canvas id="mini" width="400" height="400" aria-label="주변 지도. 누르면 그곳으로 이동합니다"></canvas><div id="where"></div><a id="roadview" target="_blank" rel="noopener">카카오 로드뷰 ↗</a></div>
 <div id="stick"><div id="knob"></div></div>
@@ -93,7 +93,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 <button id="rise" class="panel"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg>하늘로</button></div>
 <svg id="ghost" viewBox="0 0 24 30" hidden><circle cx="12" cy="5" r="4"/><path d="M7 11h10l1.500 9H16l-.8 9H8.800L8 20H5.500z"/></svg>
 <div id="hint" class="panel" hidden></div><div id="notice" class="panel" role="status" hidden></div>
-<p id="credits"><span id="credit"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span id="more"> · 고도 Mapzen Terrain · 외관과 조경은 추정을 포함합니다</span> · <a id="real" target="_blank" rel="noopener">실제 지도</a></p>
+<p id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span id="more"> · 고도 Mapzen Terrain · 외관과 조경은 추정을 포함합니다</span> · <a id="real" target="_blank" rel="noopener">실제 지도</a></p>
 <div id="help" role="dialog" aria-modal="true" aria-label="조작법" hidden><section><h2>조작법</h2><p>확대를 끝까지 하면 땅에 내려가고, 걷다가 축소하면 다시 하늘로 올라갑니다.</p><table><thead><tr><th></th><th>하늘에서</th><th>걸을 때</th></tr></thead><tbody>
 <tr><th>마우스</th><td data-l="하늘">끌기: 회전, 기울이기<br>오른쪽 버튼으로 끌기: 이동<br>휠: 확대, 축소<br>빈 땅 두 번 클릭: 그 자리에 내려가기</td><td data-l="걷기">끌기: 둘러보기<br>바닥 클릭: 그곳까지 걸어가기<br>휠 밀기: 앞으로 / 당기기: 하늘로</td></tr>
 <tr><th>트랙패드</th><td data-l="하늘">두 손가락으로 밀기: 회전, 기울이기<br>벌리기, 오므리기: 확대, 축소<br>Option + 밀기: 이동</td><td data-l="걷기">두 손가락으로 밀기: 둘러보기<br>벌리기: 앞으로 / 오므리기: 하늘로</td></tr>

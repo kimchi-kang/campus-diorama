@@ -34,8 +34,29 @@ designs[1]=k=>{
  k.columns(0,[-.86,-.7,-.54,-.38,-.22].map(f=>f*W),-.5,0,4.7,.8,WHITE);k.columns(0,[.08,.32,.56,.78].map(f=>f*W),4.6,0,8.3,.8,WHITE)
  k.open(k.rect(0,-W,W,.2,-2.4));k.door(0,W*.3,-2.6,{w:5,canopy:0,path:6})
 }
-// SeoulTech인재원: 흰 상자형 단층, 옆에 갈색 벽
-designs[2]=k=>{k.mass(k.p,0,4.8,{all:'paint/wide/4.8',1:'paint/shop/4.8'},{cope:WHITE});k.mass(k.rect(1,E(k,1)-3,E(k,1)+.2,.4,-5),0,6.4,'tan/blank');k.door(1,0,0,{color:WHITE})}
+// SeoulTech인재원: 청색 틀과 회색 판재, 왼쪽은 유리 계단실
+designs[2]=k=>{
+ // 47번 인재원. 개원 사진의 청색 사각틀과 실외기, 옆 유리 코어
+ const j=1,W=E(k,j),blue=0x236098
+ k.mass(k.p,0,11.86,{all:'wtile/pair/3.9',1:'wtile/blank',0:'tan/pair/3.9'},{cope:WHITE})
+ strip(k,j,-W,-W+3.15,.12,12.76,'smoke/cw/3.12',.42)
+ k.box(j,-W+3.2,.5,0,.38,12.77,.71,WHITE)
+ k.frame(j,-7.72,5.14,3.52,9.25,.49,.68,.71,blue)
+ k.frame(j,5.1,W-.12,3.52,8.63,.31,.47,.35,0x626d78)
+ k.sign(j,-.39,.35,11.09,'SEOULTECH 인재원',.72,'#253b54',k.p,7.68)
+ k.sign(j,4.91,1.11,12.51,'47',.86,'#ffffff')
+ for(const x of [-5.66,-1.65,2.36,6.83,9.55])for(const y of [5.16,8.67]){
+ const w=x>5?1.72:2.28
+ k.box(j,x,.11,y,w,1.58,.26,0x48555b)
+ k.box(j,x,.25,y+.065,w-.12,1.46,.06,0x70898d,glassBox)
+ k.box(j,x,.3,y,.055,1.58,.061,0xcbd1d1)
+ k.box(j,x-.76,.52,y-.81,.99,.74,.83,0xdedbd0)
+ k.box(j,x-.76,.96,y-.74,.65,.59,.07,0x5d6668)
+ k.fins(j,x-1.08,x-.44,9,y-.74,.59,.022,.054,.99,0xc1c3bd)
+ }
+ strip(k,j,-4,4,0,3.32,'smoke/cw/3.32',.21)
+ k.door(j,0,.24,{w:4.4,h:2.95,canopy:0,path:6})
+}
 // 국제관: 흰 타일 5층, 1층은 어두운 유리 필로티, 도로 쪽은 흰 난간 발코니
 designs[3]=k=>{
  const W=E(k,0);k.mass(k.pull(0,2.4),0,4.4,'smoke/cw/4.4',{cope:null})

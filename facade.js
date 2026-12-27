@@ -14,6 +14,7 @@ const claddings={
  cobalt:['#6d9fc2',6,'#3d6685','#1c7fc4'],clear:['#d8dddc',6,'#d3d9d8','#a4c0bd'],teal:['#93aeac',6,'#566f70','#6aa39d'],azure:['#94a9b8',6,'#5b7081','#6b97b8'],sky:['#a9bcc9',6,'#5d7f96','#2f86bd'],wtile:['#e0e2df',2,'#87949b','#3d82ad'],ltile:['#c9cfd3',2,'#7c8a92','#4a83a6'],tan:['#b69a7c',1,'#6f6a63','#4f7f86'],pink:['#ad847b',2,'#d9d5cf','#5f7f8a'],copper:['#74564d',5,'#4a4440','#55656c'],
  slate:['#6f767d',2.3,'#3f464a','#56656c'],vblue:['#48709c',2,'#20364e','#4a7fa8'],vorange:['#dc5a2c',2,'#6e3a24','#59727c'],ochre:['#cda56a',3,'#5a5552','#5f7680'],apricot:['#d2b18c',1,'#5a5f60','#5f7680'],salmon:['#c39882',1,'#e4e1da','#61767c'],cocoa:['#6e5349',1,'#d3cec5','#56676d'],umber:['#8d6f64',1,'#d8d4cc','#5d7076'],mint:['#b9d3c6',3,'#5b6468','#56686f'],green:['#6f8f7c',2,'#4a5a52','#5b7a72'],ivy:['#4d6b33',4,'#3c5228','#3c5228'],
  amber:['#b9835f',1,'#5a5552','#566870'],rosy:['#a28578',1,'#e2ded6','#4f8790'],blush:['#dccac2',3,'#6d757a','#5b7580'],
+ plaza:['#657988',7,'#425768','#58738f'],
  smoke:['#5d666b',6,'#3a4246','#5a6c74'],
  blue:['#4d7390',2,'#a7b6be','#5f8ca8'],glass:['#8fa5ad',6,'#4b5c66','#6c98a8'],rock:['#8e8274',4,'#4c4640','#56666a'],dark:['#54595b',5,'#33393b','#54707a']
 }
@@ -157,6 +158,13 @@ const FACADE_BODY=`
  vec3 interior=room*(uKind>5.5?.17:.46)*(1.-fres);
  inner=mix(inner,(coat+interior)*(1.-frame)*cover*(1.-fade),strength);
  v*=1.-strength*.31*(1.-frame);
+ }
+ if(uKind>6.5){
+ // 유리판마다 조금씩 다른 하늘 반사와 하층부의 어두운 띠
+ float wash=smoothstep(-.22,.24,up+.035*(id-.5));
+ vec3 tint=mix(vec3(.025,.047,.072),vec3(.21,.31,.44),wash);
+ inner=mix(inner,tint*(.77+.14*id)*(1.-frame)*cover*(1.-fade),.46);
+ v*=.68+.26*wash+.11*(wid-.5);
  }
  gl=1.-frame;
  wobble=(along*(id-.5)+vec3(0.,h21(vec2(id,2.))-.5,0.))*.035*gl*(1.-fade);

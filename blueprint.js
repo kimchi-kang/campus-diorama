@@ -69,7 +69,7 @@ function blueprint(name,n,p,ref,id,make){
  }
  // 윗면은 그림자를 받기만 한다. 벽이 이미 그림자를 만들고, 겹치면 지붕에 줄무늬가 생긴다
  cap(H.map(h=>h-(opt.parapet||0)),opt.roof??0xa6a69c).castShadow=false;if(lo>0)cap(H.map(()=>lo),opt.soffit??0x8d908e)
- if(!Array.isArray(hi)&&!opt.round&&peak>5)roofs.push([poly,peak,holes,!!opt.eave]);volumes_.push([poly,lo,peak])
+ if(opt.autoRoof!==false&&!Array.isArray(hi)&&!opt.round&&peak>5)roofs.push([poly,peak,holes,!!opt.eave]);volumes_.push([poly,lo,peak])
  top=Math.max(top,peak);return poly
  },
  // 벽 j 기준 상자
@@ -84,6 +84,18 @@ function blueprint(name,n,p,ref,id,make){
  const e=edgeOf(poly,j),L=Math.hypot(b-a,h1-h0),[u,v]=e.at((a+b)/2,o),m=new T.Mesh(new T.BoxGeometry(L,t,t),new T.MeshStandardMaterial({color,roughness:.6}))
  m.rotation.order='YXZ';m.rotation.set(0,e.r,Math.atan2(h1-h0,b-a));m.position.set(u,y0+(h0+h1)/2,v);register(m)
  },
+ // 벽을 따라 일정한 단면을 밀어 만든 금속 지붕과 곡면 차양. 단면은 [돌출,높이] 순서.
+ profile(j,a,b,points,color){
+ const e=edgeOf(p,j),shape=new T.Shape(points.map(([o,y])=>new T.Vector2(o,y)))
+ const g=new T.ExtrudeGeometry(shape,{depth:b-a,bevelEnabled:false}),v=g.attributes.position
+ for(let i=0;i<v.count;i++){
+ const [x,z]=e.at(a+v.getZ(i),v.getX(i))
+ v.setXYZ(i,x,y0+v.getY(i),z)
+ }
+ g.computeVertexNormals()
+ register(new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.56,metalness:.24})))
+ top=Math.max(top,...points.map(q=>q[1]))
+ },
  // 모임지붕. shrink는 꼭대기에 남는 크기 비율(0이면 한 점으로 모인다), over는 처마 길이
  hip(poly,y,h,color,shrink=0,over=.8){
  volumes_.push([poly,y,y+h])
@@ -91,7 +103,9 @@ function blueprint(name,n,p,ref,id,make){
  const low=poly.map(([x,z])=>{const d=Math.hypot(x-cx,z-cz),f=1+over/d;return [cx+(x-cx)*f,y0+y,cz+(z-cz)*f]}),high=poly.map(([x,z])=>[cx+(x-cx)*shrink,y0+y+h,cz+(z-cz)*shrink])
  for(let i=0;i<n;i++){const q=(i+1)%n;v.push(...low[i],...low[q],...high[q]);if(shrink)v.push(...low[i],...high[q],...high[i],cx,y0+y+h,cz,...high[i],...high[q])}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
- register(new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.85})));top=Math.max(top,y+h)
+ const finish=c=>new T.MeshStandardMaterial({color:c,side:T.DoubleSide,roughness:.85})
+ register(new T.Mesh(g,finish(color)))
+ top=Math.max(top,y+h)
  },
  // 한옥 팔작지붕: 휘어진 기왓골, 들린 추녀, 합각벽, 용마루. poly의 가장 긴 변을 용마루 방향으로 잡는다
  hanok(poly,y,h,{over=1.7,gable=.5,lift=.75,color='#4d5254',hip=false}={}){
@@ -117,12 +131,17 @@ function blueprint(name,n,p,ref,id,make){
  top=Math.max(top,y+h+.5)
  },
  // 긴 네모 평면의 박공지붕(변 j가 처마). 처마 over
- gable(poly,j,y,h,color,over=.7){
+ gable(poly,j,y,h,color,over=.7,endColor=color){
  volumes_.push([poly,y,y+h])
  const e=edgeOf(poly,j),D2=Math.max(...poly.map(q=>{const c=e.at(0,0);return Math.abs((q[0]-c[0])*Math.sin(e.r)+(q[1]-c[1])*Math.cos(e.r))})),W=e.L/2+over
  const P=(s,o,b)=>{const [u,w]=e.at(s,o);return [u,y0+b,w]},drop=h*over/(D2/2),A=P(-W,over,y-drop),B=P(W,over,y-drop),C=P(W,-D2/2,y+h),D1=P(-W,-D2/2,y+h),E=P(-W,-D2-over,y-drop),F=P(W,-D2-over,y-drop)
  const g=new T.BufferGeometry(),a=e.L/2;g.setAttribute('position',new T.Float32BufferAttribute([A,B,C,A,C,D1,E,D1,C,E,C,F,P(-a,0,y),P(-a,-D2/2,y+h),P(-a,-D2,y),P(a,0,y),P(a,-D2,y),P(a,-D2/2,y+h)].flat(),3));g.computeVertexNormals()
- register(new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.85})));top=Math.max(top,y+h)
+ const finish=c=>new T.MeshStandardMaterial({color:c,side:T.DoubleSide,roughness:.85})
+ if(color!==endColor){
+  g.addGroup(0,12,0);g.addGroup(12,6,1)
+  register(new T.Mesh(g,[finish(color),finish(endColor)]))
+ }else register(new T.Mesh(g,finish(color)))
+ top=Math.max(top,y+h)
  },
  // 네모 테두리
  frame(j,s0,s1,y,h,t,d,o,color,poly=p){
@@ -209,7 +228,7 @@ function blueprint(name,n,p,ref,id,make){
  }
  if(opt.main!==false&&!main)k.enter(j,s,o,opt,poly)
  },
- enter(j,s,o=0,opt={},poly=p){const e=edgeOf(poly,j);main={at:(a,b)=>e.at(s+a,o+b),r:e.r,sign:e.sign,known:opt.known||false};front={steps:0,W:opt.path||5,depth:0};if(opt.path===0)front=null},
+ enter(j,s,o=0,opt={},poly=p){const e=edgeOf(poly,j);main={at:(a,b)=>e.at(s+a,o+b),approach:opt.approach,r:e.r,sign:e.sign,known:opt.known||false};front={steps:0,W:opt.path||5,depth:0};if(opt.path===0)front=null},
  // 아치가 n개 뚫린 벽. 현관 앞 아케이드와 아치 캐노피에 쓴다. flat은 아치 높이 비율(1이면 반원)
  arcade(j,s0,s1,n,h,d,o,color,opt={},poly=p){
  const y=opt.y||0,pier=opt.pier||.7,flat=opt.flat??.5,W=(s1-s0-pier)/n,g=new T.Shape([[s0,0],[s1,0],[s1,h],[s0,h]].map(q=>new T.Vector2(...q))),low=y?0:deep
@@ -310,6 +329,7 @@ function blueprint(name,n,p,ref,id,make){
  if(k.posts)(blueprint.posts??=[]).push(...k.posts)
  if(!main){let best=0,e;p.forEach((_,j)=>{const q=edgeOf(p,j);if(q.L>best){best=q.L;e=q}});main={at:e.at,r:e.r,sign:e.sign,known:false}}
  const door=main.at(0,0),span=top>18?[36,31,26,21,16,11,8]:[25,20,15,10,6,3]
+ if(main.approach)span.unshift(main.approach)
  const entry=span.map(d=>main.at(0,d)).find(([u,v])=>inside(D.edge,u,v)&&!D.buildings.some(q=>inside(q[2],u,v)))||main.at(0,3)
  targets.push({baseY:y0,x:mid[0],z:mid[1],top:y0+top,title,n,floors:n||Math.max(1,Math.round(top/3.9)),maxFloor:0,hq:isHQ(name),library:libraryPattern[D.id].test(name),style:2,at:main.at,front,known:main.known,r:main.r,sign:main.sign,entry,door,scale:Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs)),custom:true})
  places.add(new Option(title,id))

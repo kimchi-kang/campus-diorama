@@ -362,9 +362,31 @@ const nature=(k,front,name,no,dark,stone='white')=>{
 designs[72]=k=>{nature(k,3,'자연과학대학 1호관','203',[-.9,-.32,.62],'ltile');back(k,1,12)}
 designs[73]=k=>{nature(k,3,'자연과학대학 2호관','204',[-.93,.38,.68,.93],'ltile');back(k,1,-10);back(k,0)}
 designs[74]=k=>{nature(k,0,'자연과학대학 3호관','205',[-.86,.86],'peach');back(k,2)}
-designs[75]=k=>{nature(k,3,'자연과학대학 4호관','206',[-.6,.6],'terra');back(k,1)}
+designs[75]=k=>{nature(k,3,'자연과학대학 4호관','206',[-.6,.6],'brick');back(k,1);
+ k.box(0,4,.16,1.61,.76,.61,.16,0x9c2a2a)
+ k.fins(0,-3.8,-1.14,15,.55,2.36,.035,.08,.28,0x494d4e)
+}
 designs[76]=k=>{nature(k,5,'자연과학대학 5호관','207',[.7],'terra');back(k,2)}
-designs[77]=k=>{k.mass(k.p,0,9.4,{all:'brick/wide/4.4',0:'brick/ribbon/4.4',1:'smoke/cw/4.4'},{cope:0xe0ddd4});for(const j of [0,2,5])bands(k,j,-E(k,j),E(k,j),4.4,9,4.4,.3,0xe0ddd4,.5);k.box(1,0,1.8,4,E(k,1)*2-3,.4,3.6,0xe0ddd4);k.columns(1,[-13,-4.4,4.4,13],3.2,0,4,.4,0xe0ddd4);k.door(1,0,0,{w:6,h:3,canopy:0,path:7});back(k,0,8);k.sign(1,0,3.65,4,'제1기숙식당',.6,'#53423c')}
+designs[77]=k=>{
+// 북쪽 길에서 보이는 반원 단면 금속 외피. 가운데는 창 높이만큼 비움
+ const w=E(k,5),l=E(k,0),metal=0x444950
+ k.mass(k.p,0,8.46,{all:'paint/ribbon/4.2',5:'smoke/cw/4.2',0:[[4.2,'paint/ribbon/4.2'],[8.46,'smoke/cw/4.2']]},{cope:WHITE})
+ const arc=(a,b)=>Array.from({length:15},(_,i)=>{const t=a+(b-a)*i/14;return [3.29*Math.cos(t)-.72,6.38+3.29*Math.sin(t)]})
+ const top=arc(.29,Math.PI/2),bot=arc(-Math.PI/2,-.29)
+ for(const points of [top,bot])k.profile(5,-w,w+1.9,[...points,[-1,points.at(-1)[1]],[-1,points[0][1]]],metal)
+ for(let s=-w;s<w+1.6;s+=.88)for(const points of [top,bot])k.profile(5,s,s+.04,[...points,...points.slice().reverse().map(([x,y])=>[x+.038,y])],0x62666c)
+ for(const x of [-w,-w*.26,w-1.7])k.box(5,x+.38,1.09,5.41,.77,1.96,2.88,metal)
+ k.fins(5,-w,w,18,5.36,2,.086,.13,.28,0x8b8e8e)
+ k.box(0,0,1.04,4,2*l,.48,2.56,WHITE)
+ k.box(0,0,1,8.32,2*l+.4,.32,2.78,0x495e59)
+ for(let x=-l+1.7;x<l-1;x+=1.3){
+ for(const a of [-1,1])k.brace(0,x-.65,5+a*.46,x+.65,5-a*.46,2.23,.13,WHITE)
+ }
+ k.box(0,0,2.24,5.45,2*l,.13,.18,WHITE)
+ k.columns(0,[-16,-8,0,8,16],2,4.4,4,.19,WHITE,false)
+ k.box(1,0,1.8,3.8,10,.4,3.6,WHITE)
+ k.door(1,0,0,{w:5.6,h:3,canopy:0,path:7});back(k,0,8);k.sign(1,0,3.65,4,'제1기숙식당',.6,'#53423c')
+}
 // 제2도서관(집현관): 흰 석재, 동쪽은 층마다 물러나는 둥근 덩어리와 옥상 원형 회랑
 designs[78]=k=>{
  k.mass(k.p,0,13,{all:'white/pair/4',0:'white/wide/4',4:'white/wide/4'},{cope:WHITE});const c=k.edge(9).at(0,-14);k.drum(c,15,15,0,17.4,{all:'white/wide/4.2'},{sides:56,cope:WHITE});k.drum(c,11,11,17.4,21.4,{all:'smoke/cwband/4'},{sides:48,cope:null});const R=14.4;for(let i=0;i<22;i++){const a=i/22*Math.PI*2;part(c[0]+Math.cos(a)*R,k.y0+17.4,c[1]+Math.sin(a)*R,.7,4.2,.7,WHITE,-a)}
@@ -500,9 +522,26 @@ const base=k.pull(0,4.36)
  k.door(0,0,-4.31,{w:4,canopy:0,known:true,path:6});back(k,3)
 }
 // 이름 없는 건물: 크기와 위성사진 지붕색에 맞춘 재료
-const plain=[[94,'granite/ribbon/4',8.4,1],[95,'paint/dorm/3.5',10.8,1],[97,'paint/wide/3.8',8,5],[99,'paint/pair/3.8',8,1],[100,'paint/sparse/4.2',4.6,1],[105,'brick/sparse/4',4.4,3],[106,'paint/pair/4',4.6,1],[108,'darkmetal/pair/3.8',3.92,1],[109,'metal/sparse/4',4.6,0],[111,'granite/pair/3.8',8,1],[113,'terra/sparse/4',4.6,0],[117,'terra/pair/3.8',8,7]]
+const plain=[[94,'granite/ribbon/4',8.4,1],[95,'paint/dorm/3.5',10.8,1],[97,'paint/wide/3.8',8,5],[100,'paint/sparse/4.2',4.6,1],[105,'brick/sparse/4',4.4,3],[106,'paint/pair/4',4.6,1],[108,'darkmetal/pair/3.8',3.92,1],[109,'metal/sparse/4',4.6,0],[111,'granite/pair/3.8',8,1],[113,'terra/sparse/4',4.6,0],[117,'terra/pair/3.8',8,7]]
 for(const [i,text,h,j] of plain)designs[i]=k=>{k.mass(k.p,0,h,{all:text},{cope:h>5?0xd3d0c6:null,...(h<5?{eave:.5,eaveColor:0x9a9d9b}:{})});if(h>5)bands(k,j,-E(k,j),E(k,j),3.9,h-1,3.9,.25,0xd3d0c6,.35);k.door(j,0,0,{w:3.4,canopy:2,path:4})}
 designs[96]=k=>{k.mass(k.p,0,4,{all:'conc/sparse/4'},{cope:0xc2c0b7});k.door(2,0,0,{w:3,canopy:1.4,path:3})}
+designs[99]=k=>{
+ const H=8.54
+ k.mass(k.p,0,H,{all:'brick/blank'},{cope:WHITE})
+ for(let j=0;j<4;j++){
+ const w=E(k,j)
+ for(const y of [2.56,6.61]){
+ strip(k,j,-w+.33,w-.33,y,y+.99,'smoke/cw/1',.11)
+ for(const b of [y-.16,y+.96])k.box(j,0,.15,b,w*2,.17,.36,WHITE)
+ k.fins(j,-w+.3,w-.3,Math.round(2*w/1.4),y,1,.09,.18,.22,WHITE)}
+ k.fins(j,-w+.19,w-.19,j%2?3:6,0,H,.47,.49,.31,WHITE)
+ k.box(j,0,.36,H-.68,2*w+1,.72,1.15,0xd5d5cb)
+ }
+ k.door(1,3.5,.08,{w:3,h:2.45,canopy:1.28,path:5})
+ for(const s of [-15,-13.7]){
+ k.box(2,s,.62,.13,1.13,1.52,.8,WHITE)
+ k.louvers(2,s-.5,s+.5,.31,1.19,.1,.97,0x7f8589)}
+}
 designs[98]=k=>{k.mass(k.p,0,3.8,{all:'terra/pair/3.8'},{cope:null});k.gable(k.p,1,3.8,1.4,0x7d8486);k.door(1,0,0,{w:2.4,canopy:1,path:3})}
 designs[101]=k=>{k.columns(1,[0],-.5,0,2.8,.24,0x7a5a42);k.columns(5,[0],-.5,0,2.8,.24,0x7a5a42);k.columns(3,[0],-.5,0,2.8,.24,0x7a5a42);k.columns(8,[0],-.5,0,2.8,.24,0x7a5a42);k.open(k.p);k.hip(k.p,2.8,1.7,0x5a6063,0,.8)}
 designs[114]=k=>{k.mass(k.p,0,4.6,{all:'clear/cw/2.3'},{cope:null});k.hip(k.p,4.6,2.4,0xbcd0d2,.1,.2);k.door(1,0,0,{w:2.4,canopy:0,path:3})}

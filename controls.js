@@ -2,51 +2,15 @@
 const $=id=>document.getElementById(id)
 const FOV=26,TAN=Math.tan(FOV*Math.PI/360)
 const bird=new T.PerspectiveCamera(FOV,1,1,S*14),eye=new T.PerspectiveCamera(66,1,.12,S*3)
-let camera=bird,angle=.28,pitch=.86,zoom=1,cx=0,cz=0,cy=level(0,0),walking=false,turn=false,mode=0,selection=-1,dirty=true
+let camera=bird,angle=.28,pitch=.86,zoom=1,cx=0,cz=0,cy=level(0,0),walking=false,turn=false,selection=-1,dirty=true
 let glide=null,goal=null,span=S
 // transit: 하늘과 땅 사이를 오르내리는 짧은 이동, zooming: 부드러운 확대, coast: 손을 뗀 뒤의 관성, drift: 휠로 걸을 남은 거리
 let transit=null,zooming=null,coast=null,drift=0,push=0,pushAt=0,quietUntil=0
 const ZMIN=.8,ZMAX=26,swoop=new T.PerspectiveCamera(FOV,1,.12,S*20)
 const center=D.center,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches
-$('real').href='https://www.google.com/maps/@'+center[1]+','+center[0]+',17z/data=!3m1!1e3'
+$('real').href='https://www.google.com/maps/@'+center[1]+','+center[0]+',17z'
 let noticeTimer
 function message(s,stay){clearTimeout(noticeTimer);$('notice').hidden=!s;$('notice').textContent=s;if(s&&!stay)noticeTimer=setTimeout(()=>$('notice').hidden=true,5200)}
-
-// 위성영상
-const satMat=new T.MeshBasicMaterial({alphaMap:cut,alphaTest:.5})
-let satellite,pending=false
-async function imagery(){
- if(pending)return
- if(satellite){switchMode(mode?0:1);return}
- pending=true;message('위성영상을 불러오는 중입니다',true)
- const [lon,lat]=center,zoomLevel=S<1250?17:16,n=2**zoomLevel,x=(lon/360+.5)*n,z=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*n/2
- const size=S/(40075016.69*Math.cos(lat*Math.PI/180))*n
- const l=x-size/2,t=z-size/2,g=surface(3072),scale=3072/size
- const jobs=[]
- for(let i=Math.floor(l);i<l+size;i++)for(let j=Math.floor(t);j<t+size;j++){
- jobs.push(async()=>{
- const tile=new Image();tile.crossOrigin='anonymous'
- tile.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoomLevel+'/'+j+'/'+i
- await tile.decode();g.drawImage(tile,(i-l)*scale,(j-t)*scale,scale+.6,scale+.6)
- })
- }
- try{
- await Promise.all(Array.from({length:5},async()=>{while(jobs.length)await jobs.shift()()}))
- satellite=texture(g);satMat.map=satellite;satMat.needsUpdate=true;message('');if(!walking)switchMode(1)
- }catch(error){message('위성영상을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.');console.warn(error)}
- finally{pending=false}
-}
-const baseMat=lawn.material,roofBase=roofMats.map(m=>m.color.clone())
-function switchMode(m){
- roofMats.forEach((material,i)=>{
- material.vertexColors=m!==1;material.map=m===1?satellite:null
- material.color.copy(roofBase[i]);if(m===1)material.color.set(0xfafafa)
- material.needsUpdate=true
- })
- mode=m;R.shadowMap.needsUpdate=true;baseMat.map=m===1?satellite:groundTex;baseMat.needsUpdate=true
- $('credit').textContent=m?'Imagery © Esri, Maxar, Earthstar Geographics, GIS User Community · ':''
- $('sat').setAttribute('aria-pressed',m!==0);dirty=true
-}
 
 function resize(){
  R.setSize(innerWidth,innerHeight)
@@ -141,7 +105,7 @@ function walk(){
  if(walking){choose(selection);return}
  const from=snap()
  if(selection<0){const near=nearest(cx,cz,zoom>1.6?90:0);choose(near<0?Math.max(0,primary):near)}
- if(mode!==0)switchMode(0)
+ 
  const b=targets[selection]
  ;[cx,cz]=b.entry
  if(!free(cx,cz)){
@@ -174,7 +138,7 @@ function clearSpot(x,z){for(const q of [0,3,6,10,16,24])for(let j=0;j<12;j++){co
 // 고른 자리에 내려앉는다.
 function dropAt(x,z){
  const spot=clearSpot(x,z);if(!spot){message('캠퍼스 안쪽의 빈 땅을 골라 주세요');return}
- const from=snap();if(mode!==0)switchMode(0)
+ const from=snap();
  unpick();[cx,cz]=spot;cy=level(cx,cz);pitch=.05;touchDown(from)
 }
 // 걷던 자리 위로 떠오른다.
@@ -338,9 +302,12 @@ function notch(e){const d=(e.deltaY||e.deltaX)*(e.deltaMode===1?33:e.deltaMode==
 function straight(x,y){return Math.abs(x)>Math.abs(y)*2.2?[x,0]:Math.abs(y)>Math.abs(x)*2.2?[0,y]:[x,y]}
 function isPad(e){
  if(device!=='auto')return device==='pad'
- const now=performance.now()
- if(now>padUntil)padKind=e.deltaMode===0&&(e.deltaX!==0||(e.wheelDeltaY===undefined?Math.abs(e.deltaY)<50:Number.isInteger(e.deltaY)&&e.wheelDeltaY===-3*e.deltaY))
- else if(e.deltaMode===0&&e.deltaX!==0&&!e.shiftKey)padKind=true
+ // 시뮬처럼 픽셀 단위 밀기는 회전이 기본이고, 마우스 휠이 분명할 때만 확대로 본다.
+ // 화면 배율이 100%가 아니거나 사파리면 트랙패드 값도 소수라서, 소수라는 이유로 휠로 보면 안 된다.
+ const now=performance.now(),line=e.deltaMode!==0,dy=e.deltaY,wd=e.wheelDeltaY,tick=dy/4.000244140625
+ const wheel=line||e.deltaX===0&&!(Number.isInteger(dy)&&wd===-3*dy)&&(wd!==0&&wd%120===0||!Number.isInteger(dy)&&Math.abs(tick-Math.round(tick))<1e-6)
+ if(now>padUntil)padKind=!wheel
+ else if(!line&&e.deltaX!==0&&!e.shiftKey)padKind=true
  padUntil=now+220;return padKind
 }
 // 돌리기. 전자기학 3D 실험실과 같은 수치다: 화면 높이만큼 끌면 한 바퀴, 화면 가운데가 축이다.
@@ -410,7 +377,7 @@ $('plan').onclick=()=>overview({pitch:1.57079,angle:0})
 $('near').onclick=()=>{if(walking){up(8);return}const b=targets[selection>=0?selection:Math.max(0,primary)],far=zoom<2;fly({zoom:8,pitch:.55,...(far?{cx:b.x,cz:b.z}:{}),cy:level(far?b.x:cx,far?b.z:cz)})}
 $('rise').onclick=()=>up()
 $('spin').onclick=()=>{if(walking)up(3);rotate(!turn)}
-$('sat').onclick=()=>{if(walking)up(3);imagery()}
+
 $('north').onclick=()=>{if(!walking){fly({angle:0});return}angle=0;dirty=true}
 
 // 높이 막대. 1은 지도, 0은 걷기이고 그 사이는 확대 정도다.

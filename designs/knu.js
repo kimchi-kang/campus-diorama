@@ -1,6 +1,7 @@
 // 경북대학교 대구캠퍼스. 카카오 로드뷰(대부분 2025년 9~10월, 차가 못 들어간 길은 2011·2013년)를 보고 적었다.
 // 로드뷰에 안 나온 면은 보이는 면과 같은 재료로 추정했다.
 {
+land.forecourts.push([26,0,12,16,60],[87,0,15,14,33],[88,3,12,15,20])
 const {E,strip,bands,piers,pipes}=kit
 const WHITE=0xe6e6e1,CREAM=0xe0d8c4,STONE=0xcdbfa4,STEEL=0x69747b,NAVY=0x33475a,BROWN=0x6e5648
 land.hedge=.4;land.sign='#a4202c';land.paver=8
@@ -144,11 +145,96 @@ designs[25]=k=>{
 }
 // 글로벌플라자: 흰 격자 유리 17층, 남쪽으로 내민 유리 저층부
 designs[26]=k=>{
- const W=E(k,1),V=E(k,0);k.mass(k.pull(1,7,k.pull(0,5)),0,4.8,{all:'smoke/cw/4.8'},{cope:null});k.mass(k.p,4.8,17,{all:'azure/cw/4'},{cope:0xc6d0d5,soffit:0xe6e6e2,roof:0x7f8f74});k.mass(k.rect(1,-W-.4,W+.4,.4,-V*2+.6),4.4,5.4,'paint/blank',{cope:null,soffit:0xe6e6e2})
- const t=k.rect(3,-W+6,W-14,-6,-38);k.mass(t,17,72,{all:'clear/cw/3.7',0:'azure/cwband/3.7',2:'azure/cwband/3.7'},{cope:0xd6dcde});for(const j of [0,1,2,3])for(const f of [-1,1])k.box(j,f*(E(k,j,t)-.4),.3,17,.8,55,.8,WHITE,cube,t);k.mass(k.rect(1,-8,8,-10,-20,t),72,76,'metal/blank')
- for(const [a,b,o,h] of [[-4,W-9,4.2,13.5],[W-15,W-1,3,8.6]]){const g=k.rect(3,a,b,o,-1);k.mass(g,0,h,{all:'smoke/cw/4.2'},{cope:null});for(const s of [a+.6,b-.6])k.box(3,s,o,0,1.3,h,.5,WHITE);k.box(3,(a+b)/2,o,h-1.3,b-a,1.3,.5,WHITE);k.box(3,(a+b)/2,o/2,h,b-a+.2,.25,o+1,0xd6dcde)}
- k.columns(1,[-.95,-.6,-.25,.1,.45,.8].map(f=>f*W),-1,0,4.8,.9,WHITE);k.columns(0,[-.9,-.6,-.3,0,.3,.6,.9].map(f=>f*V),-1,0,4.8,.9,WHITE);k.open(k.rect(1,-W,W,.3,-6.6),k.rect(0,-V,V,.3,-4.6));k.box(1,6,-6.7,3.6,26,1,.3,0xb1242c)
- k.door(1,0,-7,{w:9,h:3.3,canopy:0,known:true,path:12});k.door(0,0,-5,{w:6,canopy:0,main:false});k.sign(1,-20,.5,14,'KNU GLOBAL PLAZA',2.2,'#ffffff')
+ // 서쪽 길을 기준으로 s는 북→남, x는 서→동. 지붕 사진과 네 방위 원경을 대조한 추정 치수(m).
+ const L=E(k,0),at=(s,x)=>k.edge(0).at(s-L,-x)
+ const footprint=(s,t,x,z)=>k.rect(0,s-L,t-L,-x,-z)
+ const silver=0xadbac1,rail=0x687881,black=0x23303a
+ // 1층을 안쪽에 두고 서쪽과 남쪽으로 이어지는 열주를 개방
+ const lobby=[at(1,5),at(79,5),at(79,12),at(81,12),at(81,54),at(1,54)]
+ k.mass(lobby,0,4.85,'smoke/cw/4.85',{cope:null})
+ k.open(footprint(0,82,-.1,4.89),footprint(81.1,88,-.1,58))
+ const podium=[at(0,0),at(79,0),at(79,11),at(88,11),at(88,54),at(57,54),at(57,58),at(2.8,58),at(2.8,44),at(0,44)]
+ k.mass(podium,4.82,16.9,'azure/cw/4.03',{cope:silver,roof:0x959994,soffit:0xc4c6bf,autoRoof:false})
+ for(const j of [0,2,3,5,7]){
+ const l=E(k,j,podium)
+ for(const y of [4.86,8.87,12.9,16.81])k.box(j,0,.065,y,2*l,.105,.18,rail,cube,podium)
+ k.fins(j,-l+.12,l-.12,Math.ceil(l*2/1.62),4.86,11.99,.046,.11,.082,0x718592,podium)
+ }
+ const col=Array.from({length:11},(_,i)=>1.2+7.6*i-L)
+ k.columns(0,col,-.94,0,4.88,.78,0xd4d4cf)
+ k.columns(1,[-16.6,-8.8,-1,6.8,14.6,22.4],-1.15,0,4.88,.78,0xd4d4cf)
+ // 북쪽 날개와 남쪽 날개의 서쪽 벽이 한 선상에 있지 않다.
+ function wing(s,t,x,z,h){
+ const q=footprint(s,t,x,z)
+ k.mass(q,16.9,h,'plaza/cw/3.65',{cope:rail,roof:0x999c9b,autoRoof:false})
+ for(let j=0;j<4;j++){
+ const l=E(k,j,q)
+ k.fins(j,-l+.07,l-.07,Math.round(2*l/1.48)+1,16.9,h-16.9,.045,.095,.034,0x556978,q)
+ for(let y=20.5;y<h-.3;y+=3.65)k.box(j,0,.047,y,l*2,.074,.097,0x4d6274,cube,q)
+ }
+ }
+ wing(1,21.4,1,39.4,68.1)
+ wing(30.6,47.1,14.1,46.5,66.4)
+ k.mass(footprint(21.4,30.6,19,38.4),16.9,65.9,'darkmetal/blank',{cope:black,autoRoof:false})
+ for(let y=20.45;y<64;y+=3.65){
+ k.box(0,26-L,-18.34,y,9.2,.51,1.37,0x10171e)
+ k.box(0,26-L,-17.62,y+.09,1.08,.11,.09,0xc2c8c6)
+ }
+ // 수평 연결층과 높이가 다른 두 옥탑
+ k.mass(footprint(15.1,43.4,14.2,37.6),66.41,74.5,'plaza/cw/3.6',{cope:rail,soffit:black,roof:0xa6a49a,autoRoof:false})
+ k.mass(footprint(1.7,15.1,16.2,27.3),68.1,73.8,'plaza/cw/3.3',{cope:rail,autoRoof:false})
+ k.sign(0,9.1-L,-16.05,72.09,'경북대학교',1.65,'#e6e7e2',k.p,8.7)
+ for(const x of [4,8.2,12.4,30.1,34.2])for(const s of [5,11]){
+ k.box(0,s-L,-x,68.19,4,1.54,3.45,0xb6b9b7)
+ for(const d of [-1,1])k.box(0,s+d-L,-x,69.74,1.43,.13,1.43,0x454e55,pole)
+ }
+ // 동쪽 중층 연결부, 남측 녹화 지붕과 긴 채광창
+ k.mass([at(46,16),at(55,19),at(55,52),at(46,47)],16.91,21.1,'smoke/cw/4.18',{cope:rail,autoRoof:false})
+ k.mass(footprint(59,86.4,13.4,52.9),16.91,17.36,'metal/blank',{roof:0x586e49,cope:0xbec4bd,autoRoof:false})
+ for(const s of [64,71,79])for(const x of [25,35,45]){
+ k.box(0,s-L,-x,17.37,1.29,.38,5.2,silver)
+ k.box(0,s-L,-x,17.76,1.16,.09,4.97,0x92a4a9,glassBox)
+ }
+ k.mass(footprint(63,83,10,16),16.91,19.4,'silver/blank',{cope:silver,autoRoof:false})
+ // 서쪽 보행 진입부 두 곳과 남쪽 부출입구
+ for(const center of [35.4,58.2]){
+ const s=center-L
+ k.box(0,s,-4.62,3.63,12.8,.81,.51,0x9a2d39)
+ k.box(0,s,-.2,3.56,12.78,.39,.18,0x6b767e)
+ for(let a=-5;a<=5;a+=2.5)k.box(0,s+a,-1.83,3.445,.6,.055,.18,0xfff2cf)
+ k.box(0,s,-4.22,.168,5.99,.025,1.43,0x404548)
+ k.box(0,s,-2.57,3.52,12.8,.12,4.69,silver)
+ for(let a=-6;a<=6;a+=1.5)k.box(0,s+a,-2.57,3.38,.088,.16,4.74,rail)
+ k.door(0,s,-4.94,{w:6.35,h:3.24,trim:rail,canopy:0,path:12,main:center===35.4,approach:15,y:.15})
+ }
+ k.door(1,4,-6.88,{w:6.3,h:3.38,canopy:0,main:false})
+ k.sign(0,65-L,.2,14.41,'KNU GLOBAL PLAZA',1.13,'#fafafa',k.p,17.4)
+ k.sign(1,8,.2,14.5,'GLOBAL PLAZA',1.06,'#f5f5f3',k.p,12.4)
+
+;
+ // 서쪽 회랑의 단차와 외곽 배수로
+ k.deck(footprint(1,78,-4.4,5),.15,0xb9baba)
+ for(let s=1;s<78;s+=1.35)k.box(0,s-L,.3,.151,.013,.005,9.4,0x8d9296)
+ for(let x=-4;x<5;x+=.68)k.box(0,39.5-L,x,.151,77,.005,.012,0x8d9296)
+ k.box(0,39.5-L,4.22,.15,77,.018,.18,0x596368)
+ for(const x of [4.15,4.23,4.3])k.box(0,39.5-L,x,.169,77,.012,.021,0x979fa2)
+ for(const s of [35.4,58.2])k.box(0,s-L,.48,.16,.32,.019,8.32,0xcfab52)
+;
+ // 중앙 음영부의 안쪽 벽과 양옆 세로 프레임, 층별 점검창
+ k.box(0,26-L,-18.92,17,9.09,49.26,.14,0x111b23)
+ for(const s of [21.58,30.42])k.box(0,s-L,-16.48,17,.32,49.4,4.88,0x17222b)
+ for(let y=20.46;y<65;y+=3.65)k.box(0,26-L,-18.74,y+.86,1.12,.76,.17,0x8c9c9e,glassBox)
+ const south=footprint(30.6,47.1,14.1,46.5),north=footprint(1,21.4,1,39.4)
+ for(const [q,j] of [[south,1],[north,3],[south,0]]){
+ for(const [a,f] of [[.21,6],[.68,9],[.72,11],[.36,12],[.32,7],[.85,5],[.12,10]]){
+ const x=E(k,j,q)*(a*2-1)
+ k.box(j,x,.133,17.3+f*3.65,1.28,.39,.1,0x24323d,cube,q)
+ k.box(j,x,.23,17.68+f*3.65,1.34,.06,.34,silver,cube,q)
+ }}
+ const cap=footprint(15.1,43.4,14.2,37.6)
+ k.sign(1,-7,.16,72.85,'경북대학교',1.36,'#e4e8ed',cap,7.3)
+ k.box(1,-11.1,.16,72.23,.91,1.12,.1,0xb62639,cube,cap)
+ k.box(0,3.8-L,-16.03,71.4,1.22,1.37,.16,0xb7273b)
 }
 // 금란정: 붉은 기둥에 기와지붕을 얹은 정자
 designs[27]=k=>{const [a,b]=[E(k,0),E(k,1)];k.mass(k.p,0,.6,'granite/blank',{cope:0xb5b0a2});for(const j of [0,1,2,3])k.columns(j,[-E(k,j)+.6,0],-.5,.6,2.9,.28,0x7d3a2c);k.hip(k.p,3.3,.5,0x3f6a55,.94,1.2);k.hip(k.p,3.8,2.4,0x4a4f50,.28,1.4);k.open(k.p);k.enter(1,0,0,{path:2})}
@@ -261,14 +347,30 @@ designs[48]=k=>{
  k.door(j,-4.21,0,{w:3.32,h:2.75,canopy:0,path:4})
 }
 // 사회과학대학: 밝은 콘크리트 5층, 옥상 가까이 파란 유리
-designs[49]=k=>{k.mass(k.p,0,20.5,{all:'cream/wide/4',5:'plum/sparse/4',9:'plum/sparse/4',3:'plum/sparse/4',7:'plum/sparse/4'},{cope:0x6a524c});for(const j of [2,6,0,4,8])piers(k,j,6.4,1.5,.6,20.8,0x5f4a45);strip(k,6,8,22,0,22,'teal/cw/4',.7);k.box(6,15,5.8,3.6,14.4,.9,.2,0xb8274a);k.porch(6,15,.6,{w:14,d:5,h:3.6,color:0xcbc6ba,n:4,text:'사회과학대학'});k.door(6,15,.7,{w:7,h:3,canopy:0,path:9});k.door(2,0,0,{main:false,w:4.4,canopy:2.6})}
+designs[49]=k=>{k.mass(k.p,0,20.5,{all:'cream/wide/4',5:'plum/sparse/4',9:'plum/sparse/4',3:'plum/sparse/4',7:'plum/sparse/4'},{cope:0x6a524c});for(const j of [2,6,0,4,8])piers(k,j,6.4,1.5,.6,20.8,0x5f4a45);strip(k,6,8,22,0,22,'teal/cw/4',.7);k.box(6,15,5.8,3.6,14.4,.9,.2,0x9b4743);k.porch(6,15,.6,{w:14,d:5,h:3.6,color:0xae8872,n:4});k.door(6,15,.7,{w:7,h:3,canopy:0,path:9});k.door(2,0,0,{main:false,w:4.4,canopy:2.6});
+ k.box(6,15,5.96,3.55,14.34,1.29,.33,0x974442)
+ k.sign(6,15,6.15,4.39,'사 회 과 학 대 학',.61,'#f8ede0',k.p,6.65)
+ k.sign(6,15,6.15,3.91,'College of Social Sciences',.32,'#fbf0df',k.p,5.54)
+ for(let z=1;z<5.55;z+=.5)k.box(6,15,z,3.52,13.94,.08,.04,0x917557)
+;
+ for(let y=3.6;y<20;y+=4)k.box(2,0,.28,y,E(k,2)*2,.48,.62,0xc8ae94)
+}
 // 생물학관: 짙은 벽돌 4층, 가운데 6층 탑, 아치 달린 벽돌 현관과 부채꼴 돌계단
 designs[50]=k=>{
  const N=E(k,3);k.mass(k.p,0,15.2,{all:'brick/wide/3.7',0:'brick/blank',2:'brick/blank'},{cope:0x8f7b70});k.mass(k.rect(3,2,10,2,-6),0,21.5,{all:'brick/blank',0:'brick/pair/3.7'},{cope:0x8f7b70});pipes(k,3,[-22,-8,18,30],15,0xd9dbd8)
  k.arcade(3,0,12,1,4.3,5,4.6,0x7f4d40,{pier:1.3,flat:.4,head:.9});k.box(3,6,4.6,4.3,13,.35,5.6,0xc9bfb2);k.door(3,6,2,{w:5,h:2.9,canopy:0,known:true,path:0});for(let i=0;i<6;i++)k.box(3,6,7.4+i*.42,-.8,17-i*.2+i*1.2,.8+.15*(5-i),.5,i%2?0xb3aea3:0xbdb8ad);k.stairs(3,-2,14,7.2,6,0xb8b3a7,.4);k.sign(3,-N+4,.2,14,'217',1.3,'#eadfd4');k.door(1,0,0,{main:false})
 }
 designs[51]=k=>{k.mass(k.p,0,19.6,{all:'brick/pair/3.8',6:'brick/bays/3.8'},{cope:0xd1b8aa});for(const j of [0,3,5]){const L=E(k,j);strip(k,j,-L*.3,L*.1,3.9,19.6,'azure/cw/3.8',.4)}k.porch(3,0,0,{w:11,d:5,h:3.5,color:WHITE,n:4,text:'생활과학대학'});k.door(3,0,0,{w:5,canopy:0,path:7});k.door(1,0,0,{main:false,canopy:0,y:.45});k.box(1,0,1.27,3.54,5,.82,2.64,WHITE);k.deck(k.rect(1,-2.5,2.5,1.2,-.1),.45);k.stairs(1,-2.5,2.5,1.2,3)}
-designs[52]=k=>{k.mass(k.p,0,23.4,{all:[[3.9,'wtile/wide/3.9'],[23.4,'brick/ribbon/3.9']],6:'brick/blank',0:'brick/sparse/3.9'},{cope:0xcfc4b8});for(const j of [1,7,3])for(let f=1;f<6;f++)k.box(j,0,.08,f*3.9+.05,E(k,j)*2,.7,.22,0x96503f);k.crown(k.rect(7,-12,4,-3,-12),23.4,3,.3,0x4f6a62,6);k.porch(1,0,0,{w:10,d:4.5,h:3.4,color:0xdadbd6,text:'수의과대학'});k.door(1,0,0,{w:4.6,canopy:0,path:6});k.door(7,0,0,{main:false});k.sign(7,-E(k,7)+3,.3,22,'433',1.3,'#efe6dc')}
+designs[52]=k=>{k.mass(k.p,0,23.4,{all:[[3.9,'wtile/wide/3.9'],[23.4,'brick/ribbon/3.9']],6:'brick/blank',0:'brick/sparse/3.9'},{cope:0xcfc4b8});for(const j of [1,7,3])for(let f=1;f<6;f++)k.box(j,0,.08,f*3.9+.05,E(k,j)*2,.7,.22,0x96503f);k.crown(k.rect(7,-12,4,-3,-12),23.4,3,.3,0x4f6a62,6);k.porch(1,0,0,{w:10,d:4.5,h:3.4,color:0xdadbd6,text:'수의과대학'});k.door(1,0,0,{w:4.6,canopy:0,path:6});k.door(7,0,0,{main:false});k.sign(7,-E(k,7)+3,.3,22,'433',1.3,'#efe6dc');
+ const w=E(k,3),step=w*2/7
+ for(let i=0;i<7;i++){
+ const s=-w+step*(i+.5)
+ k.box(3,s,.26,2.67,step-.57,2.27,.26,0xe7e2dc)
+ k.fins(3,s-step*.39,s+step*.39,14,.77,1.9,.035,.06,.29,0x9b9790)
+ for(let y=2.77;y<22;y+=3.9)k.box(3,s,.28,y,step-.29,.13,.65,0xd4c1a6)
+ }
+ for(const [i,t] of [...'수의과대학'].entries())k.sign(1,-E(k,1)+2,.21,17-i*1.35,t,1.1,'#f5e7d5')
+}
 // 부속동물병원: 주황 벽돌 2층, 비스듬히 솟은 벽과 흰 격자 현관
 designs[53]=k=>{
  const L=E(k,17);k.mass(k.p,0,8.4,{all:'orange/wide/4'},{cope:0xd7c3b2});k.mass(k.rect(17,-L+.2,L*.35,2.2,-5),0,[8.6,12,12,8.6],'orange/blank',{roof:0xb0a49a});k.box(17,-1,3.6,0,8.4,4.8,3,0xd9d5ca);k.box(17,-1,5.12,.2,5.6,3.4,.1,0x2e3436,glassBox);bands(k,17,-5.2,3.2,1.2,4.8,1.2,5.25,0xc7c2b6,.05);k.door(17,-1,5.1,{w:4.6,h:2.9,canopy:0,known:true,path:7,steps:true})
@@ -450,8 +552,43 @@ designs[83]=k=>{
 designs[84]=k=>{k.mass(k.p,0,8,{all:'copper/bays/4',1:'smoke/cw/4'},{cope:0xb5a898});k.arcade(2,-E(k,2),E(k,2),5,4,.5,.4,0x8f6a58,{pier:1,flat:.6});k.door(1,0,0,{w:4,canopy:2.4,path:5})}
 designs[85]=k=>{k.mass(k.p,0,11.8,{all:'peach/pair/3.8'},{cope:CREAM});k.door(7,0,0,{w:3.6,canopy:2.4,path:5});k.door(3,0,0,{main:false})}
 designs[86]=k=>{k.mass(k.p,0,3.8,'granite/wide/3.8');k.door(4,0,0,{w:2.6,canopy:1.4})}
-designs[87]=k=>{k.mass(k.p,0,11.8,{all:'brick/pair/3.8'},{cope:0xcfc4b8});k.door(0,0,0,{w:3.6,canopy:2.4,path:5})}
-designs[88]=k=>{k.mass(k.p,0,8,{all:'cream/wide/3.9',3:[[4,'smoke/shop/4'],[8,'cream/wide/4']]},{cope:0xd5cdb9});const L=E(k,3);for(let i=0;i<9;i++)k.box(3,-L+4+i*(L*2-8)/8,.4,3.1,6,.8,.8,[0x3f7a5a,0xb4573f,0x3c6a9a,0xd0a13c][i%4]);k.door(3,0,0,{w:3,canopy:0})}
+designs[87]=k=>{
+// 110번 표지가 있는 저층부. 7연 아치 바깥쪽은 주차장과 접한다.
+ const w=E(k,0),brick=0x884f45
+ k.mass(k.p,0,7.83,{all:'brick/blank',2:'brick/sparse/3.9'},{cope:0xc1bdac})
+ const a=-w+5.7,b=w-4.7
+ strip(k,0,a,b,.04,3.76,'smoke/cw/3.75',.13)
+ k.arcade(0,a,b,7,4.48,.39,.31,brick,{flat:.4,pier:.48,head:.63})
+ for(let i=0;i<7;i++){
+ const s=a+.24+(i+.5)*(b-a-.48)/7
+ k.box(0,s,.26,0,.09,3.87,.14,0x342d2b)
+ k.box(0,s,.27,2.41,2.17,.091,.14,0x342d2b)
+ }
+ k.sign(0,-w+1.43,.23,6.96,'110',1.28,'#f3f0e7')
+ for(let a=-9;a<11;a+=1.6)k.box(3,a,.052,4.6,.35,.19,.14,0x352c29)
+ const s=w-1.87
+ strip(k,0,s-2.48,s+2.76,0,3.97,'smoke/cw/3.9',1.64)
+ k.box(0,s,2.27,3.66,7.81,1.02,4.68,0xbdbcb2)
+ k.box(0,s,4.68,3.93,3.27,.33,.08,0x394349)
+ k.door(0,s,1.71,{w:3.92,h:3.12,canopy:0,path:8,approach:18,steps:3})
+}
+designs[88]=k=>{
+// 북문 옆 차고. 1층의 큰 두 개구부는 주차동 안쪽까지 비운다.
+ const w=E(k,3),roof=0xc4cac7,d=12.2
+ const arc=Array.from({length:25},(_,i)=>[-d*i/24,5.14+2.1*Math.sin(i*Math.PI/24)])
+ k.profile(3,-w,w,[...arc,[-d,4.86],[0,4.86]],roof)
+ for(let s=-w;s<w-.15;s+=1.32)k.profile(3,s,s+.075,[...arc,...arc.slice().reverse().map(([x,y])=>[x,y+.065])],0x8f9a99)
+ k.mass(k.rect(3,-w,w,-10.7,-12),0,4.91,'metal/blank',{cope:null})
+ for(const [a,b] of [[-w,-24],[-17,2],[20,w]])k.mass(k.rect(3,a,b,0,-10.8),0,4.99,'paint/blank',{cope:null})
+ for(const [a,b] of [[-24,-17],[2,20]]){
+ k.open(k.rect(3,a,b,.1,-10.6))
+ k.box(3,(a+b)/2,-5.3,.03,b-a,.07,10.7,0x767875)
+ for(const x of [a+.18,b-.18])k.box(3,x,0,0,.36,4.99,.58,0x7a8486)
+ }
+ k.box(3,0,.28,4.62,2*w,.77,.73,0xdddacc)
+ k.box(3,-7,.57,2.76,4,.17,1.3,0x989d9f)
+ k.door(3,-7,0,{w:2.9,h:2.49,canopy:0,path:4})
+}
 designs[89]=k=>{k.mass(k.p,0,4,'wtile/pair/4');k.door(1,0,0,{w:2.4,canopy:1.4})}
 designs[90]=k=>{k.mass(k.p,0,3.6,'cream/pair/3.6');k.box(1,0,1,3,E(k,1)*2,.2,2.4,0x3f7a5a);k.door(1,0,0,{w:2.4,canopy:0})}
 for(const i of [91,92])designs[i]=k=>{k.mass(k.p,0,3,'wtile/pair/3',{cope:0x6d757a});k.door(0,0,0,{w:1.6,canopy:1})}

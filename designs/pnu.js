@@ -161,7 +161,30 @@ designs[25]=k=>{
 }
 // 514 경영관(상학관): 도로 쪽은 밝은 회색 타일과 파란 가로창, 안쪽 동은 붉은 벽돌과 흰 판
 designs[26]=k=>{k.mass(k.p,0,19,{all:'skyw/ribbon/3.7',4:'skyw/sparse/3.7'},{cope:WHITE});k.mass(k.rect(5,-6,7,.2,-9),0,14,'skyw/wide/3.7');strip(k,9,-4,1,1,20,'cobalt/cw/3.7',.4);k.door(9,-1.5,.4,{w:4,canopy:2.6});k.door(13,0,0,{main:false})}
-designs[27]=k=>{k.mass(k.p,0,18.6,{all:'brick/wide/3.7',0:[[18.6,'brick/ribbon/3.7']],13:'wtile/blank'},{cope:WHITE});for(const j of [6,8]){const W=E(k,j);for(let i=0;i<=5;i++)k.box(j,(i/5-.5)*W*1.94,.25,0,.8,18.6,.6,WHITE)}k.mass(k.rect(0,-4,4,.8,-5),0,20.6,'wtile/strip/3.7');k.door(0,0,.8,{canopy:2.4})}
+designs[27]=k=>{
+// 경영관 B동. 남서쪽 도로에 면한 흰 끝벽, 붉은 가로띠, 개방 계단과 안마당 연결부
+ const h=18.6,w=E(k,5)
+ k.mass(k.p,0,h,{all:'wtile/wide/3.7',5:'paint/blank',3:'paint/blank',0:'wtile/ribbon/3.7',13:'wtile/blank'},{cope:WHITE})
+ for(const j of [1,2,3,4,5,6,7,8])k.box(j,0,.095,4.11,E(k,j)*2+.09,.63,.21,0xa94a4a)
+ for(const j of [6,8]){
+ const W=E(k,j)
+ k.fins(j,-W+.21,W-.21,6,0,h,.48,.48,.22,WHITE)
+ }
+ for(let y=1.16;y<18;y+=3.7){
+ k.box(5,-1.27,.19,y,1.86,1.86,.14,0x809397,glassBox)
+ k.frame(5,-2.29,-.25,y-.1,2.02,.1,.21,.29,WHITE)
+ k.box(5,-1.26,.34,y,.06,1.88,.08,WHITE)
+ k.box(5,-1.26,.34,y+1.26,1.96,.08,.09,WHITE)
+ }
+ for(let y=3.7;y<17;y+=3.7){
+ k.box(5,-w+1.45,1.08,y,3.04,.21,2.35,WHITE)
+ k.box(5,-w+.48,2.11,y+.17,1.12,1.32,.27,WHITE)
+ k.box(5,-w+2.8,2.12,y,.23,3.7,.27,WHITE)
+ }
+ k.mass(k.rect(0,-4,4,.8,-5),0,20.6,'wtile/strip/3.7')
+ k.door(0,0,.8,{canopy:2.4})
+ k.door(5,-w+1.48,0,{w:2.48,canopy:0,main:false})
+}
 // 420 새벽벌도서관: 흰 콘크리트, 기둥 위로 내민 팔각 유리 열람실, 조형물 붙은 벽탑, 넓은 계단
 designs[28]=k=>{
  k.mass(k.p,0,16.4,{all:'conc/wide/4',13:'conc/bays/4',0:'conc/bays/4'},{cope:0xd9d6cc,roof:0xc4c2b8});const W=E(k,10)

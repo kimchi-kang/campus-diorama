@@ -43,7 +43,15 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  for(const r of [15,8,5,24,32,44,60])for(let j=0;j<28&&!ok;j++)ok=free(t.door[0]+r*Math.cos(j*.2244),t.door[1]+r*Math.sin(j*.2244))
  if(!ok)blocked++}
  view=real
- return {invalid,invalidGeo,first,current,missing,floating,buried,blocked}
+ // 도로 경사로 인해 문 좌우 땅높이가 달라지는 지점을 별도 추출한다.
+ const slopes=[]
+ targets.forEach((t,i)=>{
+ if(!t.at||!t.front)return
+ const a=level(...t.at(-1.6,1)),b=level(...t.at(1.6,1)),delta=Math.abs(a-b)
+ if(delta>.26)slopes.push({i,name:t.title,delta:+delta.toFixed(2),center:t.at(0,1.2).map(x=>+x.toFixed(2))})
+ })
+ slopes.sort((a,b)=>b.delta-a.delta)
+ return {invalid,invalidGeo,first,current,missing,floating,buried,blocked,slopes}
  })
  console.log(id,JSON.stringify(result))
  if(result.invalid||result.invalidGeo||!result.first||result.current!==num||result.missing||result.floating||result.buried||result.blocked)failures.push(id)

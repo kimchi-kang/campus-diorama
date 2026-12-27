@@ -3,7 +3,7 @@
 // land.rise = {건물번호: [높이 m, 'stone'|'concrete'|'grass']}: 로드뷰에서 길보다 높게 앉은 건물
 // land.paver: 1 회색 판석, 2 작은 점토블록, 8 붉은 벽돌. land.court = {구역번호:[코트 색, 바깥 색]}
 // land.plateau = [[구역번호, 높이, 옹벽 재질]]: 옹벽 위에 올라앉은 운동장. land.guard = 노란 차단석을 놓을 선
-const land={rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[]}
+const land={forecourts:[],rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[]}
 // 종목별 바닥 색 [코트, 바깥]
 function courtColor(kind,sport,i){
  if(land.court[i])return land.court[i]
@@ -76,6 +76,36 @@ function shapeGround(){
  for(const [,q] of flat)road=Math.min(road,inside(q,x,z)?0:edgeDistance(q,x,z)+3)
  const h=H*smooth((road-3.4)/ramp)*(1-smooth((near-11)/(R-11))),k=j*n+i
  heights[k]=Math.max(heights[k],elevation(x,z)+h)
+ }
+ }
+ // 출입구 앞 국소 정지. 벽 안쪽과 계단 하부를 한 높이로 맞추고 바깥쪽은 기존 경사에 잇는다.
+ for(const [id,edge,depth,margin,foundation] of land.forecourts){
+ const poly=D.buildings[id][2],[x,z]=poly[edge],[u,v]=poly[(edge+1)%poly.length]
+ const dx=u-x,dz=v-z,len=Math.hypot(dx,dz),mx=(x+u)/2,mz=(z+v)/2
+ const target=groundAt(mx,mz)
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+ const a=i*cell-S/2-mx,b=j*cell-S/2-mz
+ const dist=Math.hypot(Math.max(0,Math.abs(a*dx+b*dz)/len-len/2),Math.max(0,Math.abs(b*dx-a*dz)/len-depth))
+ if(dist>=margin&&(!foundation||dist>foundation+margin))continue
+ const gap=foundation?Math.min(dist,inside(poly,a+mx,b+mz)?0:edgeDistance(poly,a+mx,b+mz)):dist
+ if(gap<margin)heights[j*n+i]=lerp(target,heights[j*n+i],smooth(gap/margin))
+ }
+ }
+ // DEM 보간에서 경사가 큰 주출입구만 고른다. 계단은 유지하고 문 앞 지면을 수평에 가깝게 잇는다.
+ // entryPads = [모델 번호, 문 중심에서 바깥쪽 1.2m 지점 x,z]. 인접한 문은 먼저 원래 높이를 읽는다.
+ const pads=(D.entryPads||[]).map(([id,x,z,group])=>[x,z,groundAt(x,z),group])
+ const inner=1.65+cell*1.1,outer=inner+8.5
+ // 좁은 골목에서 마주 보는 입구는 가까운 현관과 높이를 나눠 보정 영역이 서로 덮이는 현상을 줄인다.
+ for(const [x,z,base,group] of pads){
+ const neighbors=pads.filter(([u,v,_,g])=>group?group===g:!g&&Math.hypot(x-u,z-v)<13.5)
+ const h=neighbors.length>1?neighbors.reduce((s,q)=>s+q[2],0)/neighbors.length:base
+ const cx=(x+S/2)/cell,cz=(z+S/2)/cell,r=outer/cell
+ for(let j=Math.max(0,Math.ceil(cz-r));j<=Math.min(GN,cz+r);j++)
+ for(let i=Math.max(0,Math.ceil(cx-r));i<=Math.min(GN,cx+r);i++){
+ const dist=Math.hypot(i-cx,j-cz)*cell
+ if(dist>=outer)continue
+ const q=j*n+i
+ heights[q]=lerp(h,heights[q],smooth((dist-inner)/(outer-inner)))
  }
  }
  digPonds()

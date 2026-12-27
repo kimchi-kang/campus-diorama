@@ -779,3 +779,117 @@ X 98 101 103 111 112 115 118 121 125 128 129 145 163 164 166 167 170 171 172 173
 77 N brick 1 wide
 86 N white 6 fins
 91 N brick 4 pair
+# P는 사진 검색에서 외관을 식별한 경우
+[jnu]
+98 N terra 0 curtain
+91 N granite 4 wide
+[jbnu]
+104 N azure 5 curtain
+102 P wtile 0 portal
+152 P wtile 0 pair
+[knu]
+26 P azure 0 curtain
+[cnu]
+56 P brick 3 pair
+[knu]
+49 P cream 0 portal
+[jnu]
+32 N white 0 column
+89 N brick 0 column
+103 N terra 0 wide
+112 N white 0 ribbon
+[jbnu]
+33 N silver 0 curtain
+77 N brick 0 portal
+79 N white 0 wide
+94 N brick 0 pair
+124 N umber 0 curtain
+126 N brick 0 wide
+[kangwon]
+75 N brick 0 pair
+[jnu]
+51 N white 3 wide
+64 N brick 0 curtain
+[jbnu]
+108 P silver 0 curtain
+153 P silver 0 curtain
+63 P terra 0 dorm
+[pknu]
+34 P amber 4 fins
+[seoultech]
+2 P wtile 3 portal
+
+[jbnu]
+117 R silver 0 curtain
+
+[cbnu]
+93 R brick 3 portal
+
+[cnu]
+66 R brick 0 portal
+
+[cbnu]
+24 R brick 2 band
+
+[cbnu]
+63 R white 3 band
+
+[cnu]
+23 R brick 0 band
+
+[cnu]
+64 R cream 0 slit
+
+[jbnu]
+64 R orange 13 curtain
+
+[jbnu]
+99 R white 2 band
+
+[jbnu]
+87 R brick 2 portal
+
+[jnu]
+63 R cream 0 band
+
+[knu]
+52 R brick 0 bays
+
+[kangwon]
+77 R gray 2 band
+
+[jnu]
+52 R brick 3 curtain
+
+[jnu]
+75 R brick 0 portal
+
+[knu]
+87 R brick 0 bays
+
+[knu]
+88 R white 1 hall
+
+[cnu]
+86 R white 3 band
+
+[cnu]
+87 R brick 2 band
+
+[kangwon]
+99 R brick 2 band
+
+[jnu]
+145 R clear 1 cw
+
+[jnu]
+128 R clear 1 cw
+
+[pnu]
+27 R white 0 band
+
+[jnu]
+187 R white 0 panel
+
+[cbnu]
+145 R brick 1 portal

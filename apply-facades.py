@@ -72,7 +72,10 @@ for path in sorted(Path('data').glob('*.json')):
         if (k, i) in known:
             ref, mat, floors, form = known[k, i]
             spec.update(mat=mat, h=floors, form=form)
-            if ref in ('N', 'O'):
+            if ref == 'P':
+                assert any(a['source']=='외관 사진 검색' for a in extra), (k, i)
+                spec['state'] = '외관 사진 참고'
+            elif ref in ('N', 'O'):
                 assert any(a['source'].startswith('네이버' if ref=='N' else '강원대' if k=='kangwon' else '부산대') for a in extra), (k, i)
                 spec['state'] = '공식 사진 참고' if ref=='O' else '네이버 거리뷰 참고'
             elif spec['state'] in ('로드뷰 자동 표본', '로드뷰 판독 보류', '로드뷰 가림', '지붕 색 표본'):

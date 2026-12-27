@@ -3,10 +3,11 @@
 {
 const {E,holes,strip,bands,piers,pipes,stilts}=kit
 const WHITE=0xe8e7e2,GRAN=0xcbc8c0,CONC=0xbdbab1,CREAM=0xe2dcc9,DARK=0x4a5054,LINT=0xdedbd2
+land.forecourts.push([93,8,10,12,42])
 land.hedge=.6;land.sign='#a3123f';land.avenue=9;land.bloom=[0xa8506a,0xbd6a8e,0x9d4a5c,0xc295b0]
 land.dirt={74:1};land.court={1:[0xcf8a55,0xd39f6b],2:[0xcf8a55,0xd39f6b],4:[0xd08a3e,0xd59a55],5:[0x3f5f94,0x4a6f6a],6:[0x8d7a9c,0x94869c],7:[0xa08c86,0xa3948c]}
 D.areas.push(['pitch',[[-88,-50],[88,-50],[88,50],[-88,50]].map(([a,b])=>[466+a*.807-b*.59,208+a*.59+b*.807]),'running']);stadium(D.areas.length-1,58)
-land.rise={36:[1.6,'grass'],41:[1.5,'grass'],66:[1.5,'grass'],59:[.8,'grass'],55:[.8,'grass'],93:[2.2,'concrete'],35:[1.4,'grass'],34:[.8,'grass'],89:[.6,'grass'],38:[.8,'grass'],62:[1.2,'boulder'],87:[.8,'boulder'],6:[1,'grass']}
+land.rise={36:[1.6,'grass'],41:[1.5,'grass'],66:[1.5,'grass'],59:[.8,'grass'],55:[.8,'grass'],35:[1.4,'grass'],34:[.8,'grass'],89:[.6,'grass'],38:[.8,'grass'],62:[1.2,'boulder'],87:[.8,'boulder'],6:[1,'grass']}
 const gate=(k,j,s,name,color=GRAN,w=9,d=4.5)=>{k.porch(j,s,0,{w,d,h:3.5,color,text:name});k.door(j,s,0,{w:Math.min(5,w-2.4),h:2.9,canopy:0,known:true,path:6})}
 const back=(k,j,s=0)=>k.door(j,s,0,{w:3,canopy:1.8,main:false})
 const zigzag=(k,j,s,h,color=WHITE,w=6.4,step=3.7,d=3)=>{
@@ -137,7 +138,12 @@ designs[23]=k=>{
  k.mass(k.rect(6,-10.4,10.4,9,0),0,3.6,{all:'umber/low/3.6'},{cope:0x8a5f50,roof:0xa9a59c});for(const j of [2,5,7,8]){const W=E(k,j);bands(k,j,-W+1,W-1,3.5,15,3.8,.12,LINT,.14)}
  gate(k,8,0,'농업생명환경대학',0xc9a796,11,5);k.door(5,-14,0,{w:3.6,canopy:2.2});k.door(2,-20,0,{w:3.6,canopy:2.2,main:false});back(k,7,8);k.sign(9,0,.12,13.6,'S21-5',1.4)
 }
-designs[24]=k=>{brk(k,7.6,'brick',[1,3],{step:3.7,face:'pair'});k.door(0,-4,0,{w:3.2,canopy:2,known:true,path:5});k.sign(0,4,.12,4,'농장관리실',.6)}
+designs[24]=k=>{brk(k,7.6,'brick',[1,3],{step:3.7,face:'pair'});k.door(0,-4,0,{w:3.2,canopy:2,known:true,path:5});k.sign(0,4,.12,4,'농장관리실',.6);
+ const w=E(k,2)
+ k.box(2,0,.52,6.38,2*w+.55,1.25,1.26,0x9e3938)
+ k.box(2,0,.59,3.22,2*w,.34,1.21,0xac4942)
+ k.box(2,w-.32,.26,0,.14,7.54,.17,0x9b9a92)
+}
 designs[26]=k=>{k.mass(k.p,0,3.2,{all:'darkmetal/sparse/3.2'},{cope:0x5c6266});k.mass(k.rect(1,-12,4,0,-7),3.2,6.2,{all:'darkmetal/sparse/3'},{cope:0x5c6266});zigzag(k,1,8,6.2,0x6c7377,4.4,3.1,1.6);for(const s of [-8,0])k.door(1,s,0,{w:1.8,canopy:.8,known:true,path:3})}
 // 27 등용관: 2026년 10월 로드뷰에서는 헐려서 주차장이다. 바닥과 주차선만 놓는다
 designs[27]=k=>{k.mass(k.p,0,.08,'conc/blank',{cope:null,roof:0x6f7173});for(const j of [1,7])for(let i=0;i<6;i++)k.box(j,-E(k,j)+2+i*2.6*(E(k,j)/9),-2.6,.08,.12,.02,4.6,0xe9e8e2);platforms.push((x,z)=>inside(k.p,x,z)?k.y0+.08:undefined);k.enter(7,0,0,{known:true,path:0})}
@@ -194,8 +200,27 @@ designs[41]=k=>{k.mass(k.p,0,15.4,{all:'terra/pair/3.8',1:'terra/blank',2:'terra
 // 39 산학협력관(N4)·63 인재양성원(N6)·97 형설관·93 평생교육원: 캠퍼스 북쪽 옛 흰 건물
 const old=(k,h,js,step=3.7)=>{for(const j of js){const W=E(k,j);piers(k,j,6.6,.45,.28,h,WHITE);bands(k,j,-W,W,step,h-1,step,.3,WHITE,.35)}}
 designs[39]=k=>{k.mass(k.p,0,16,{all:'paint/ribbon/3.8',0:'salmon/sparse/3.8',5:'salmon/pair/3.8'},{cope:WHITE});old(k,16,[1],3.8);for(const s of [-10,10])k.box(5,s,.3,0,.9,15.8,.7,WHITE);k.box(0,0,2,3.3,8.6,.8,4,WHITE);k.columns(0,[-3.6,3.6],3.4,0,3.3,.8,WHITE,false);k.door(0,0,0,{w:4,canopy:0,known:true,path:6});k.sign(0,0,4.05,3.7,'산학협력관',.7);back(k,1,-8);k.door(7,0,0,{w:3,canopy:1.6,main:false})}
-designs[63]=k=>{k.mass(k.p,0,12,{all:'paint/ribbon/3.8',0:'paint/sparse/3.8',4:'paint/sparse/3.8'},{cope:WHITE});old(k,12,[1,7],3.8);k.door(1,4,0,{w:4,canopy:2.4,known:true,path:6});k.sign(0,0,.12,10.4,'N6',1.4,'#1c4f8f');k.box(7,-10,.12,1.4,3,1,.1,0xa3123f);back(k,7,4)}
-designs[93]=k=>{k.mass(k.p,0,12,{all:'paint/ribbon/3.8',0:'salmon/pair/3.8',9:'paint/ribbon/3.8'},{cope:WHITE});old(k,12,[9,7,1],3.8);gate(k,9,0,'평생교육원',WHITE,9,4);back(k,1,6);k.door(0,-8,0,{w:3,canopy:1.8,main:false})}
+designs[63]=k=>{k.mass(k.p,0,12,{all:'paint/ribbon/3.8',0:'paint/sparse/3.8',4:'paint/sparse/3.8'},{cope:WHITE});old(k,12,[1,7],3.8);k.door(1,4,0,{w:4,canopy:2.4,known:true,path:6});k.sign(0,0,.12,10.4,'N6',1.4,'#1c4f8f');k.box(7,-10,.12,1.4,3,1,.1,0xa3123f);back(k,7,4);
+ for(const j of [1,7]){const w=E(k,j)
+ for(const y of [1,4.8,8.6])k.box(j,0,.21,y,w*2,.18,.47,0xe3e2dc)
+ k.fins(j,-w+.22,w-.22,Math.round(w/3.4)+1,0,12,.53,.67,.3,WHITE)}
+}
+designs[93]=k=>{
+const red=0x793d30,frame=0x453f38
+ k.mass(k.p,0,10.5,{all:'brick/ribbon/3.5',8:'brick/blank',9:'brick/pair/3.5'},{cope:WHITE,roof:0x69716c})
+ strip(k,8,-5.1,5.1,0,10.26,'smoke/cw/3.4',.15)
+ k.fins(8,-5,5,9,.15,10.1,.1,.17,.29,frame)
+ for(let y=3.5;y<10.3;y+=1.12)k.box(8,0,.27,y,10.2,.085,.19,frame)
+ k.mass(k.rect(8,-6.8,-2.6,2.7,-2),0,14.1,'cocoa/blank',{cope:red})
+ k.sign(8,-4.7,2.79,12.5,'N5',1.42,'#ddd5b8')
+ k.box(8,1.1,1.92,3.1,7.25,1.04,3.66,0xd2bea0)
+ k.sign(8,1.1,3.81,3.64,'Office of International Affairs  II',.38,'#684d2f')
+ k.door(8,1.1,.21,{w:5.4,h:2.9,canopy:0,path:6,approach:10,trim:0x82705c,hardware:0xb59968})
+ strip(k,7,1,9,0,3.25,'smoke/shop/3.25',.2)
+ k.box(7,5,.78,3.18,8.1,.35,1.48,0x147682)
+ k.sign(7,5,.23,3.99,'CBNU Global Lounge',.48)
+ k.door(7,5,.24,{w:3.6,canopy:0,main:false});back(k,1,6)
+}
 // 97 형설관(N7): 흰 틀이 부챗살처럼 둥글게 말린 3층, 창 아래 갈색 벽돌
 designs[97]=k=>{
  k.mass(k.p,0,13,{all:'paint/ribbon/4',0:'umber/ribbon/4',2:'umber/ribbon/4',8:'paint/pair/4',12:'paint/pair/4'},{cope:WHITE});for(const j of [0,2]){const W=E(k,j),n=Math.round(W*2/6);for(let i=0;i<=n;i++)k.box(j,-W+.3+(W*2-.6)*i/n,.5,0,.6,13,1.1,WHITE);bands(k,j,-W,W,4,9,4,.9,WHITE,.5);k.box(j,0,.6,12.4,W*2,1.2,1.4,WHITE)
@@ -449,6 +474,15 @@ designs[95]=k=>{
 }
 designs[96]=k=>{k.mass(k.p,0,8.6,{all:'cocoa/blank',6:'cocoa/pair/4.2',9:'cocoa/sparse/4.2'},{cope:0x7f695f});gate(k,6,2,'합동강의실',0xab9488,9,4.4);back(k,0);k.door(5,0,0,{w:3,canopy:1.8,main:false});k.sign(5,3,.12,7.4,'E8-2',1.2)}
 // ── 이름 없는 건물 ── 농장 온실과 비닐하우스는 위성사진 배열을 따른다
+designs[145]=k=>{
+ const w=E(k,2)
+ k.mass(k.p,0,3.45,{all:'brick/blank'},{cope:CONC,autoRoof:false})
+ k.box(2,0,1.88,3.04,w*2+.35,.51,4,WHITE)
+ k.columns(2,[-w+.21,-w*.35,w*.35,w-.21],3.59,0,3.08,.14,0xb1b5b3,false)
+ k.box(2,-3.78,.25,0,1.29,2.45,.52,0xe2dfd6)
+ k.box(2,3.72,.45,.37,1.08,1.59,.84,0xcb9824)
+ k.door(2,0,.03,{w:1.37,h:2.31,canopy:0,path:5})
+}
 designs[98]=k=>glasshouse(k,1,2.8,1.8,1)
 designs[99]=k=>{k.mass(k.p,0,4.6,{all:'brick/pair/4.6'},{cope:null});k.gable(k.p,1,4.6,2.2,0x8f9a9d);k.door(1,0,0,{w:3,h:2.8,canopy:1.4,path:3})}
 designs[102]=k=>{brk(k,11.8,'orange',[0,2],{step:3.8,end:'sparse'});gate(k,1,0,'농업전문창업보육센터',0xc79a86,9,4);back(k,3,6)}
@@ -469,7 +503,7 @@ designs[154]=k=>{
  k.columns(0,[-5,6],-.36,0,8.15,.31,0x525b64,false)
  k.open(k.p);k.enter(1,0,0,{path:0})
 }
-for(const [i,text] of [[100,'brick/sparse/3.4'],[101,'paint/sparse/3.4'],[105,'metal/sparse/3.4'],[106,'metal/sparse/3.4'],[107,'paint/sparse/3.4'],[108,'brick/pair/4'],[125,'metal/sparse/3.4'],[126,'metal/sparse/3.4'],[127,'paint/sparse/3.2'],[128,'redpanel/blank'],[130,'umber/sparse/3.4'],[131,'paint/sparse/3.2'],[143,'metal/sparse/3.4'],[144,'metal/sparse/3.4'],[145,'brick/sparse/3.6'],[149,'paint/sparse/3.4'],[150,'brick/sparse/3.6'],[151,'metal/sparse/4.4'],[152,'paint/sparse/3.2'],[153,'paint/sparse/3.2']])designs[i]=k=>{let j=0;k.p.forEach((_,q)=>{if(E(k,q)>E(k,j))j=q});k.mass(k.p,0,3.6,{all:text},{cope:null,eave:.45,eaveColor:0x9a9d9b});k.door(j,0,0,{w:Math.min(2.2,E(k,j)*1.2),canopy:0,path:2})}
+for(const [i,text] of [[100,'brick/sparse/3.4'],[101,'paint/sparse/3.4'],[105,'metal/sparse/3.4'],[106,'metal/sparse/3.4'],[107,'paint/sparse/3.4'],[108,'brick/pair/4'],[125,'metal/sparse/3.4'],[126,'metal/sparse/3.4'],[127,'paint/sparse/3.2'],[128,'redpanel/blank'],[130,'umber/sparse/3.4'],[131,'paint/sparse/3.2'],[143,'metal/sparse/3.4'],[144,'metal/sparse/3.4'],[149,'paint/sparse/3.4'],[150,'brick/sparse/3.6'],[151,'metal/sparse/4.4'],[152,'paint/sparse/3.2'],[153,'paint/sparse/3.2']])designs[i]=k=>{let j=0;k.p.forEach((_,q)=>{if(E(k,q)>E(k,j))j=q});k.mass(k.p,0,3.6,{all:text},{cope:null,eave:.45,eaveColor:0x9a9d9b});k.door(j,0,0,{w:Math.min(2.2,E(k,j)*1.2),canopy:0,path:2})}
 
 designs[147]=k=>{
  k.mass(k.p,0,7.87,{all:'redpanel/bays/3.9',0:'redpanel/wide/3.9'},{cope:0x9f4f38})
