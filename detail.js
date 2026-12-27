@@ -253,44 +253,156 @@ function streets(){
  const a=x-t.door[0],b=z-t.door[1],d=(a*Math.sin(t.r)+b*Math.cos(t.r))*t.sign
  return d>-1&&d<l+.4&&Math.abs(a*Math.cos(t.r)-b*Math.sin(t.r))<w+.4
  })
- D.roads.forEach(([w,p],id)=>{
- let dist=0
- const far=p.reduce((s,q,i)=>s+(i?Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0),0)>70
- const foot=w<4,half=w*.5,busy=(x,z)=>onLane(x,z,id,.05)||inPlaza(x,z)
- for(let i=1;i<p.length;i++){
- const a=p[i-1],b=p[i],l=Math.hypot(a[0]-b[0],a[1]-b[1])
- if(l<.1)continue
- strip(a,b,-half,half,foot?.065:.085,foot?.065:.085,foot?(onTrail(a,b)?7:land.paver||1):0,dist,foot?busy:null)
- if(!foot)for(const sign of [-1,1]){
- const edge=half*sign,t=sign*(half+1.46)
- const lo=Math.min(edge,t),hi=Math.max(edge,t)
- // 교차로에서 보도가 끊긴 자리에 잔디가 비치지 않도록 아스팔트를 깐다.
- strip(a,b,lo,hi,.08,.08,0,dist,(x,z)=>!onLane(x,z,id,1.6))
- strip(a,b,lo,hi,.21,.21,land.paver||(D.id==='jnu'||D.id==='inu'?2:1),dist,busy)
- strip(a,b,edge,edge,-.1,.23,4,dist,busy)
- strip(a,b,edge,edge+.18*sign,.23,.23,4,dist,busy)
- strip(a,b,t,t,-.1,.21,4,dist,busy)
+ // 다른 차도(폭 4m 이상)와 겹치는지만 판정 — 보행로·산책로끼리 서로 지우거나 보도·중앙선에 구멍을 내지 않는다.
+ const onOtherRoad=(x,z,self,extra=0)=>(lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,j])=>{
+  if(j===self)return false
+  const rw=D.roads[j]?.[0];if(!(rw>=4))return false
+  const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<rw/2+extra
+ })
+ const hitBldg=(x,z)=>D.buildings.some(q=>inside(q[2],x,z))
+ // OSM에서 보행로·산책로 끝점이 인접 도로·길과 0.3~4.5m 미세하게 끊긴 경우 자연스럽게 이어준다.
+ function bridgeEnd(pt,id,maxGap){
+  let best=maxGap,target=null
+  const gx=Math.floor(pt[0]/24),gz=Math.floor(pt[1]/24)
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+   for(const [a,b,c,d,hw,j] of (lanes.get((gx+dx)+','+(gz+dz))||[])){
+    if(j===id)continue
+    const [u,v]=closestPoint(pt[0],pt[1],a,b,c,d),dist=Math.hypot(pt[0]-u,pt[1]-v)
+    if(dist<best){best=dist;target=[u,v,hw,D.roads[j]?.[0]||0]}
+   }
+  }
+  if(!target||best<.25)return null
+  let [tx,tz,hw,rw]=target
+  // 차도에 닿는 보행로는 차도 보도 가장자리 안쪽까지 자연스럽게 연결
+  if(rw>=4&&best>hw){
+   const k=(best-(hw+.15))/best
+   tx=lerp(pt[0],tx,Math.max(0,k));tz=lerp(pt[1],tz,Math.max(0,k))
+  }
+  const mx=(pt[0]+tx)/2,mz=(pt[1]+tz)/2
+  if(!inside(D.edge,tx,tz)||hitBldg(mx,mz)||hitBldg(tx,tz))return null
+  return [tx,tz]
  }
- // 중앙선(넓은 도로는 황색 복선)과 길가장자리선
- if(w>=7){
-  strip(a,b,-.2,-.07,.108,.108,6,dist,busy)
-  strip(a,b,.07,.2,.108,.108,6,dist,busy)
-  for(const sign of [-1,1])strip(a,b,sign*(half-.28)-.06,sign*(half-.28)+.06,.106,.106,land.edgeLine?6:5,dist,busy)
- }else if(w>=5&&far){
-  strip(a,b,-.08,.08,.108,.108,6,dist,busy)
-  if(land.edgeLine)for(const sign of [-1,1])strip(a,b,sign*(half-.3)-.06,sign*(half-.3)+.06,.106,.106,6,dist,busy)
+ // 각진 폴리라인 꼭짓점을 2차 베지어 필렛 곡선으로 부드럽게 라운딩(끝점 유지해 교차로 연결 보존)
+ function smoothPath(raw,w){
+  const pts=[]
+  for(const q of raw)if(!pts.length||Math.hypot(q[0]-pts[pts.length-1][0],q[1]-pts[pts.length-1][1])>.35)pts.push(q)
+  if(pts.length<3)return pts
+  const out=[pts[0]],maxR=w<4?3.2:Math.max(4.2,w*.95)
+  for(let i=1;i<pts.length-1;i++){
+   const a=pts[i-1],b=pts[i],c=pts[i+1]
+   const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1])
+   if(l1<.6||l2<.6){out.push(b);continue}
+   const u1x=(b[0]-a[0])/l1,u1z=(b[1]-a[1])/l1,u2x=(c[0]-b[0])/l2,u2z=(c[1]-b[1])/l2
+   const dot=clamp(u1x*u2x+u1z*u2z,-1,1),ang=Math.acos(dot)
+   if(ang<.08||ang>2.65){out.push(b);continue}
+   const rad=Math.min(l1*.36,l2*.36,maxR)
+   const p0=[b[0]-u1x*rad,b[1]-u1z*rad],p2=[b[0]+u2x*rad,b[1]+u2z*rad]
+   const segs=ang>.9?5:ang>.4?4:3
+   for(let k=0;k<=segs;k++){
+    const t=k/segs,mt=1-t
+    out.push([mt*mt*p0[0]+2*mt*t*b[0]+t*t*p2[0],mt*mt*p0[1]+2*mt*t*b[1]+t*t*p2[1]])
+   }
+  }
+  out.push(pts[pts.length-1])
+  return out
  }
- dist+=l
+ // 연속 마이터 리본: 세그먼트 사이 V자 틈 없이 곡선·연석·보도·중앙선·산책로를 한 덩어리로 잇는다.
+ function ribbon(pts,w1,w2,h1,h2,kind,skip=null){
+  if(pts.length<2)return
+  const step=skip?1.05:(GN>400?2.2:2.8)
+  const sp=[pts[0]],sd=[0]
+  for(let i=1;i<pts.length;i++){
+   const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])
+   if(l<.04)continue
+   const n=Math.max(1,Math.ceil(l/step)),d0=sd[sd.length-1]
+   for(let k=1;k<=n;k++){sp.push([lerp(a[0],b[0],k/n),lerp(a[1],b[1],k/n)]);sd.push(d0+l*k/n)}
+  }
+  const m=sp.length;if(m<2)return
+  // 각 꼭짓점의 단위 좌측 법선(마이터 클램프 적용)
+  const nx=new Float32Array(m),nz=new Float32Array(m)
+  for(let i=0;i<m;i++){
+   const a=sp[Math.max(0,i-1)],b=sp[Math.min(m-1,i+1)]
+   let tx=b[0]-a[0],tz=b[1]-a[1],tl=Math.hypot(tx,tz)||1
+   tx/=tl;tz/=tl
+   let lx=-tz,lz=tx
+   if(i>0&&i<m-1){
+    const p0=sp[i-1],p1=sp[i],p2=sp[i+1]
+    const l1=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])||1,l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1])||1
+    const n1x=-(p1[1]-p0[1])/l1,n1z=(p1[0]-p0[0])/l1
+    const n2x=-(p2[1]-p1[1])/l2,n2z=(p2[0]-p1[0])/l2
+    let mx=n1x+n2x,mz=n1z+n2z,ml=Math.hypot(mx,mz)
+    if(ml>.05){mx/=ml;mz/=ml;const sc=1/Math.max(.68,mx*n2x+mz*n2z);lx=mx*sc;lz=mz*sc}
+   }
+   nx[i]=lx;nz[i]=lz
+  }
+  const cols=Math.max(1,Math.ceil(Math.abs(w2-w1)/2.6)),{xyz,uv}=strips[kind],midW=(w1+w2)/2
+  const emit=(i,w,h)=>{const q=sp[i][0]+w*nx[i],r=sp[i][1]+w*nz[i];xyz.push(q,level(q,r)+h,r);uv.push((w+h)/4,sd[i]/4)}
+  for(let i=0;i<m-1;i++){
+   const mx=(sp[i][0]+sp[i+1][0])/2+midW*(nx[i]+nx[i+1])/2
+   const mz=(sp[i][1]+sp[i+1][1])/2+midW*(nz[i]+nz[i+1])/2
+   if(!inside(D.edge,mx,mz))continue
+   if(skip&&skip(mx,mz))continue
+   for(let c=0;c<cols;c++){
+    const pw=lerp(w1,w2,c/cols),qw=lerp(w1,w2,(c+1)/cols),eh=lerp(h1,h2,c/cols),fh=lerp(h1,h2,(c+1)/cols)
+    emit(i,pw,eh);emit(i,qw,fh);emit(i+1,pw,eh)
+    emit(i,qw,fh);emit(i+1,qw,fh);emit(i+1,pw,eh)
+   }
+  }
  }
- // 굽은 구간의 이음매를 메운다.
- if(!foot)for(let i=1;i<p.length-1;i++){
- const [x,z]=p[i]
- if(!inside(D.edge,x,z))continue
- for(let k=0;k<12;k++){
- const q=[0,1].map(o=>[x+half*Math.cos((k+o)*Math.PI/6),z+half*Math.sin((k+o)*Math.PI/6)])
- for(const [u,v] of [[x,z],q[1],q[0]]){strips[0].xyz.push(u,level(u,v)+.083,v);strips[0].uv.push(u/4,v/4)}
+ const capDisc=(x,z,rad,h,kind)=>{
+  if(!inside(D.edge,x,z))return
+  const {xyz,uv}=strips[kind]
+  for(let k=0;k<12;k++){
+   const q=[0,1].map(o=>[x+rad*Math.cos((k+o)*Math.PI/6),z+rad*Math.sin((k+o)*Math.PI/6)])
+   for(const [u,v] of [[x,z],q[1],q[0]]){xyz.push(u,level(u,v)+h,v);uv.push(u/4,v/4)}
+  }
  }
- }
+ D.roads.forEach(([w,rawP],id)=>{
+  const foot=w<4,half=w*.5
+  let p=rawP.slice()
+  if(foot&&p.length>=2){
+   const b0=bridgeEnd(p[0],id,4.6);if(b0)p.unshift(b0)
+   const b1=bridgeEnd(p[p.length-1],id,4.6);if(b1)p.push(b1)
+  }
+  const sp=smoothPath(p,w)
+  const far=sp.reduce((s,q,i)=>s+(i?Math.hypot(q[0]-sp[i-1][0],q[1]-sp[i-1][1]):0),0)>70
+  if(foot){
+   // 보행로·산책로: 숲길/보도블록이 구간별로 바뀌면 세그먼트별로 연속 그리되, 다른 산책로와는 겹쳐도 지우지 않음(차도·광장만 제외)
+   const skipFoot=(x,z)=>onRoad(x,z,-.05)||inPlaza(x,z)
+   let run=[sp[0]],runKind=onTrail(sp[0],sp[1]||sp[0])?7:(land.paver||1)
+   for(let i=1;i<sp.length;i++){
+    const k=onTrail(sp[i-1],sp[i])?7:(land.paver||1)
+    if(k!==runKind&&run.length>=2){ribbon(run,-half,half,.068,.068,runKind,skipFoot);run=[sp[i-1],sp[i]];runKind=k}
+    else run.push(sp[i])
+   }
+   if(run.length>=2)ribbon(run,-half,half,.068,.068,runKind,skipFoot)
+   for(const [ex,ez] of [sp[0],sp[sp.length-1]])if(!skipFoot(ex,ez))capDisc(ex,ez,half,.067,onTrail([ex,ez],[ex,ez])?7:(land.paver||1))
+  }else{
+   const busySide=(x,z)=>onOtherRoad(x,z,id,.14)||inPlaza(x,z)
+   const busyLine=(x,z)=>onOtherRoad(x,z,id,.42)||inPlaza(x,z)
+   ribbon(sp,-half,half,.085,.085,0,null)
+   for(const sign of [-1,1]){
+    const edge=half*sign,t=sign*(half+1.46),lo=Math.min(edge,t),hi=Math.max(edge,t)
+    // 교차로에서 보도가 끊긴 자리에 잔디가 비치지 않도록 아스팔트 보강
+    ribbon(sp,lo,hi,.08,.08,0,(x,z)=>!onOtherRoad(x,z,id,1.7))
+    ribbon(sp,lo,hi,.21,.21,land.paver||(D.id==='jnu'||D.id==='inu'?2:1),busySide)
+    ribbon(sp,edge,edge,-.1,.23,4,busySide)
+    ribbon(sp,edge,edge+.18*sign,.23,.23,4,busySide)
+    ribbon(sp,t,t,-.1,.21,4,busySide)
+   }
+   // 중앙선(넓은 도로는 황색 복선)과 길가장자리선 — 보행로 때문에 끊기지 않고 매끄럽게 이어짐
+   if(w>=7){
+    ribbon(sp,-.2,-.07,.108,.108,6,busyLine)
+    ribbon(sp,.07,.2,.108,.108,6,busyLine)
+    for(const sign of [-1,1])ribbon(sp,sign*(half-.28)-.06,sign*(half-.28)+.06,.106,.106,land.edgeLine?6:5,busyLine)
+   }else if(w>=5&&far){
+    ribbon(sp,-.08,.08,.108,.108,6,busyLine)
+    if(land.edgeLine)for(const sign of [-1,1])ribbon(sp,sign*(half-.3)-.06,sign*(half-.3)+.06,.106,.106,6,busyLine)
+   }
+   // 도로 시점·종점 T자 교차로 이음매 원형 캡
+   capDisc(sp[0][0],sp[0][1],half,.083,0)
+   capDisc(sp[sp.length-1][0],sp[sp.length-1][1],half,.083,0)
+  }
  })
  const crossings=[]
  for(const [w,p] of D.roads){

@@ -6,33 +6,35 @@ land.rise={19:[2.1,'concrete'],20:[1.7,'concrete'],2:[2.2,'stone'],18:[1.5,'gras
 land.dirt={0:1};land.court={10:[0x3f8059,0x3f8059],13:[0x3f8059,0x3f8059]}
 land.hedge=.36;land.sign='#24489c';land.edgeLine=true;land.nets=[18]
 land.trees=()=>Object.keys(land.rise).flatMap(i=>{const p=D.buildings[i][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),out=[];for(let n=0;n<140&&out.length<22;n++){const x=lerp(Math.min(...xs)-17,Math.max(...xs)+17,rand()),z=lerp(Math.min(...zs)-17,Math.max(...zs)+17,rand()),d=inside(p,x,z)?0:edgeDistance(p,x,z);if(d>5&&d<16)out.push([x,z])}return out})
-land.gateZones.push([391.9,-54.9,18])
+land.gateZones.push([391.9,-54.9,21])
 land.extra=[()=>portal(66,-236,-2.356),()=>{
- // 인천대학교 송도캠퍼스 정문(아카데미로 119): 개방형 화강석·알루미늄 사인월과 3D INU 블루·골드 레터링 조형물
+ // 인천대학교 송도캠퍼스 정문(실물 사진 대조): 우측 무광 흑회색 수직 파일론(세로 '인천대학교' + INU) + 좌측 짙은 적갈색 코르텐강 경사 곡면 교명벽(INU 인천대학교) + 짙은 녹색 낮은 철제 여닫이 교문 + 중앙 분리대 경비실 + 버스정류장
  const g=gateFrame(391.9,-54.9,.932)
- g.pads(5.5,17,13,0xc8c7c0)
- // 좌측: 길게 뻗은 모던 화강석·알루미늄 사인월
- g.put(-11.4,1.0,0,10.6,.42,1.6,0xa4a6a4)
- g.put(-11.4,1.0,.42,10.0,2.35,.85,0xd9dbd7)
- g.put(-11.4,1.0,2.77,10.2,.18,.96,0x24489c)
- g.put(-6.4,1.0,0,.55,3.2,.95,0xe0a628)
- g.label(-11.7,1.46,1.62,8.8,1.55,'인천대학교',{sub:'INCHEON NATIONAL UNIVERSITY',color:'#1c3d8a',subColor:'#495664',mainPx:128,subPx:46})
- g.label(-11.7,.54,1.62,8.8,1.55,'인천대학교',{sub:'INCHEON NATIONAL UNIVERSITY',color:'#1c3d8a',subColor:'#495664',mainPx:128,subPx:46,flip:true})
- // 우측: 3D 입체 "I N U" 대형 블루·골드 영문 조형물(화강석 좌대 위)
- g.put(10.8,1.4,0,8.2,.52,2.2,0xb4b6b2)
- // I
- g.put(7.8,1.4,.52,.58,2.6,.42,0x24489c);g.put(7.8,1.4,3.12,.58,.32,.42,0xe0a628)
- // N
- g.put(9.7,1.4,.52,.48,2.85,.42,0x24489c);g.put(11.3,1.4,.52,.48,2.85,.42,0x24489c)
- g.bar([9.7,1.4,3.15],[11.3,1.4,.75],.42,0x24489c,.42)
- // U
- g.put(12.7,1.4,.92,.48,2.45,.42,0x24489c);g.put(14.1,1.4,.92,.48,2.45,.42,0x24489c)
- g.put(13.4,1.4,.52,1.88,.48,.42,0x24489c)
- // 현대식 유리 관제 부스, 차량 차단기, 볼라드
- g.booth(10.6,-3.8,{w:3.6,d:2.3,h:2.9,base:0xc4c8ca,accent:0x24489c})
- g.barrier(-5.4,-2,1,3.6);g.barrier(5.4,-2,-1,3.6)
- g.bollards(-16,-7,5.2,5);g.bollards(7,15.5,5.2,5)
- g.register('인천대학교 정문',4.2,24)
+ g.pads(5.5,19.5,14,0xc8c7c0)
+ // 1) 좌측 광장: 짙은 적갈색(산화동·코르텐강) 경사 분할 교명벽(파랑·노랑 INU + 흰 '인천대학교' + 금색 영문)
+ for(let i=0;i<7;i++){
+  const u=-17.5+i*1.85,h=1.45+i*.19,v=1.6-Math.abs(i-3)*.12
+  g.put(u,v,0,1.8,.22,1.15,0x58463e)
+  g.put(u,v,.22,1.76,h,.68,i%2?0x5e3428:0x552e23)
+ }
+ g.label(-15.5,2.0,1.38,2.3,1.02,'INU',{mode:'channel',color:'#3475c9',mainPx:152,weight:800,track:.08,depth:.09,metal:.22})
+ g.label(-10.4,2.0,1.45,7.2,1.4,'인천대학교',{mode:'channel',sub:'INCHEON NATIONAL UNIVERSITY',color:'#f1f0ea',subColor:'#dec06b',mainPx:118,subPx:38,track:.2,depth:.085,metal:.55})
+ g.label(-10.4,1.18,1.45,7.2,1.4,'인천대학교',{mode:'channel',sub:'INCHEON NATIONAL UNIVERSITY',color:'#f1f0ea',subColor:'#dec06b',mainPx:118,subPx:38,track:.2,depth:.085,metal:.55,flip:true})
+ // 2) 우측 보도: 무광 짙은 흑회색/블랙 수직 모노리스 파일론(높이 6.4m, 세로 흰 '인천대학교' + 하단 INU 엠블럼)
+ g.put(7.6,1.4,0,1.65,.38,1.25,0x3d4144)
+ g.put(7.6,1.4,.38,1.25,6.0,.82,0x26292d)
+ g.put(7.6,1.4,6.38,1.3,.12,.86,0x494e54)
+ g.label(7.6,1.84,4.0,.92,3.4,'인천대학교',{mode:'channel',vertical:true,sub:'INU',color:'#f0f1ee',subColor:'#e2b84a',mainPx:108,subPx:66,depth:.06,metal:.55})
+ g.label(7.6,.96,4.0,.92,3.4,'인천대학교',{mode:'channel',vertical:true,sub:'INU',color:'#f0f1ee',subColor:'#e2b84a',mainPx:108,subPx:66,depth:.06,metal:.55,flip:true})
+ // 3) 도로를 가로지르는 낮은 짙은 녹색 금속 여닫이 교문(원형 교표 메달 부착) + 중앙 분리대 및 안쪽 검정 관제 부스
+ g.put(0,-1.8,0,1.2,.24,6.5,0xa8a69e)
+ for(const [u,w] of [[-5.6,2.8],[5.6,2.8],[-9.4,2.2]]){
+  g.put(u,0,0,w,1.45,.14,0x274d3b);g.put(u,0,1.45,w+.1,.08,.18,0x1c3a2b)
+  g.put(u,.1,.75,.5,.5,.06,0xd8be6a,pole)
+ }
+ g.booth(0,-6.4,{w:2.2,d:3.2,h:2.75,base:0x2b3036,roof:0x23272c,accent:0x24489c})
+ g.busStop(13.8,5.4,'인천대 정문',0x24489c)
+ g.register('인천대학교 정문',6.8,24)
 }]
 const TRAVERTINE=0xc9ab8e,STONE=0xb9b5ad,ALU=0xb4bcc1,RED=0x96432f
 // 벽에 덧붙인 얇은 유리 띠나 패널
