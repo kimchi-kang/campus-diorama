@@ -18,10 +18,11 @@ await p.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live
 let a=await st(),c
 const M=p.mouse
 if(!phone){
- await M.move(700,430);await M.down();await M.move(600,400,{steps:6});await M.up();await idle();c=await st();ok('끌면 이동',far(a,c)>20&&c.angle===a.angle,[a,c])
- a=c;const under=()=>p.evaluate(()=>{place();const q=groundUnder({clientX:800,clientY:500});return [q.x,q.z]});let g=await under()
- await M.move(800,500);await M.down({button:'right'});await M.move(700,480,{steps:6});let h=await p.evaluate(()=>{place();const q=groundUnder({clientX:800,clientY:500});return [q.x,q.z]});await p.waitForTimeout(100);await M.up({button:'right'});await idle();c=await st()
- ok('오른쪽 끌기로 회전',Math.abs(c.angle-a.angle)>.3,[a,c]);ok('누른 자리를 축으로 회전',Math.hypot(g[0]-h[0],g[1]-h[1])<3,[g,h])
+ // 전자기학 3D 실험실과 같은 양만큼 도는지 본다: 화면 높이(860px)를 끌면 한 바퀴.
+ const same=(x,y)=>Math.abs(x-y)<.004,T=2*Math.PI/860
+ await M.move(700,430);await M.down();await M.move(600,450,{steps:6});await M.up();await p.waitForTimeout(2200);c=await st();ok('끌면 회전, 시뮬과 같은 각도',same(c.angle-a.angle,100*T)&&same(c.pitch-a.pitch,20*T)&&far(a,c)<.01,[a,c])
+ a=c;const under=()=>p.evaluate(()=>{place();const q=groundUnder({clientX:800,clientY:500});return [q.x,q.z]});let g,h
+ await M.move(800,500);await M.down({button:'right'});await M.move(700,480,{steps:6});await M.up({button:'right'});await p.waitForTimeout(2200);c=await st();ok('오른쪽 끌기로 이동',far(a,c)>20&&c.angle===a.angle&&c.pitch===a.pitch,[a,c])
  a=c;await M.move(800,500);g=await under();await M.wheel(0,-240);await idle();c=await st();h=await under();ok('휠로 확대',c.zoom>a.zoom*1.2,[a.zoom,c.zoom]);ok('확대해도 커서 아래가 그대로',Math.hypot(g[0]-h[0],g[1]-h[1])<3,[g,h])
  for(let i=0;i<30&&!(await st()).walking;i++){await M.wheel(0,-240);await p.waitForTimeout(90)}
  ok('끝까지 확대하면 걷기',(await st()).walking,await st());await p.waitForTimeout(450);await shot('swoop');await idle();await shot('walk')
@@ -46,10 +47,10 @@ if(!phone){
  await p.locator('#labels .key:not([hidden])').first().click();await p.waitForTimeout(80);await idle();ok('이름표를 누르면 설명',await p.locator('#card').isVisible());await shot('card')
  await p.click('#goWalk');await p.waitForTimeout(80);await idle();ok('설명에서 바로 내려가기',(await st()).walking);await shot('front')
  // 트랙패드: 가로 성분이 있는 휠은 밀기, ctrl 휠은 벌리기
- await p.keyboard.press('Space');await p.waitForTimeout(80);await idle();a=await st();await M.move(700,430);await M.wheel(40,21);await p.waitForTimeout(300);c=await st();ok('트랙패드 밀기는 이동',far(a,c)>1&&Math.abs(a.zoom-c.zoom)<1e-6,[a,c])
+ await p.keyboard.press('Space');await p.waitForTimeout(80);await idle();a=await st();await M.move(700,430);await M.wheel(40,21);await p.waitForTimeout(300);c=await st();ok('트랙패드 밀기는 회전, 시뮬과 같은 각도',same(c.angle-a.angle,20*T)&&same(a.pitch-c.pitch,10.5*T)&&far(a,c)<.01&&a.zoom===c.zoom,[a,c])
  const pinch=d=>p.evaluate(d=>document.querySelector('body>canvas').dispatchEvent(new WheelEvent('wheel',{deltaY:d,ctrlKey:true,clientX:700,clientY:430,bubbles:true,cancelable:true})),d)
- a=c;await pinch(-20);c=await st();ok('트랙패드 벌리기는 확대',c.zoom>a.zoom,[a,c])
- await p.evaluate(()=>document.querySelector('body>canvas').dispatchEvent(new WheelEvent('wheel',{deltaX:30,deltaY:0,altKey:true,clientX:700,clientY:430,bubbles:true,cancelable:true})));await p.waitForTimeout(60);a=c;c=await st();ok('Option 밀기는 회전',a.angle!==c.angle,[a,c])
+ a=c;await pinch(-20);c=await st();ok('트랙패드 벌리기는 한 번에 5%',Math.abs(c.zoom/a.zoom-1/.95)<1e-6,[a,c])
+ await p.evaluate(()=>document.querySelector('body>canvas').dispatchEvent(new WheelEvent('wheel',{deltaX:30,deltaY:0,altKey:true,clientX:700,clientY:430,bubbles:true,cancelable:true})));await p.waitForTimeout(60);a=c;c=await st();ok('Option 밀기는 이동',a.angle===c.angle&&far(a,c)>.5,[a,c])
  // 손을 뗀 뒤에도 이어지는 관성 신호가 하늘과 땅을 튕기며 오가게 하면 안 된다.
  for(let i=0;i<70&&!(await st()).walking;i++){await pinch(-22);await p.waitForTimeout(16)}
  for(let i=0;i<25;i++){await pinch(-10);await p.waitForTimeout(16)}
@@ -67,8 +68,8 @@ if(!phone){
  const cdp=await p.context().newCDPSession(p),touch=(type,...q)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:q.map(([x,y],id)=>({x,y,id}))})
  const drag=async(f,t,hold=0)=>{await touch('touchStart',...f);for(let i=1;i<=8;i++){await touch('touchMove',...f.map(([x,y],j)=>[x+(t[j][0]-x)*i/8,y+(t[j][1]-y)*i/8]));await p.waitForTimeout(16)}if(hold)await p.waitForTimeout(hold);if(hold)await shot('stick');await touch('touchEnd')}
  ok('가로로 넘치지 않음',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
- await drag([[180,600]],[[120,560]]);await idle();c=await st();ok('한 손가락 이동',far(a,c)>10,[a,c])
- a=c;await drag([[150,500],[230,500]],[[90,500],[290,500]]);await idle();c=await st();ok('두 손가락 확대',c.zoom>a.zoom*1.5,[a,c])
+ await drag([[180,600]],[[120,560]]);await p.waitForTimeout(2200);c=await st();ok('한 손가락 회전',Math.abs(c.angle-a.angle-60*2*Math.PI/844)<.01&&far(a,c)<.01,[a,c])
+ a=c;await drag([[150,500],[230,500]],[[90,500],[290,500]]);await idle();c=await st();ok('두 손가락 확대',c.zoom>a.zoom*1.5,[a,c]);a=c;await drag([[120,400],[260,400]],[[180,400],[320,400]]);await idle();c=await st();ok('두 손가락 함께 끌면 회전',Math.abs(a.angle-c.angle)>.3&&Math.abs(c.zoom/a.zoom-1)<.05,[a,c])
  await p.tap('#all');await p.waitForTimeout(80);await idle();await p.locator('#labels button:not([hidden])').first().tap();await p.waitForTimeout(80);await idle();ok('이름표를 누르면 설명',await p.locator('#card').isVisible());await shot('card')
  await p.tap('#goWalk');await p.waitForTimeout(80);await idle();ok('내려가기',(await st()).walking);await shot('walk')
  a=await st();await drag([[90,700]],[[90,750]],900);await p.waitForTimeout(500);c=await st();ok('왼쪽을 밀면 걷기',far(a,c)>1&&Math.abs(a.angle-c.angle)<.01,[a,c])

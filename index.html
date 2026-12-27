@@ -95,10 +95,10 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 <div id="hint" class="panel" hidden></div><div id="notice" class="panel" role="status" hidden></div>
 <p id="credits"><span id="credit"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a><span id="more"> · 고도 Mapzen Terrain · 외관과 조경은 추정을 포함합니다</span> · <a id="real" target="_blank" rel="noopener">실제 지도</a></p>
 <div id="help" role="dialog" aria-modal="true" aria-label="조작법" hidden><section><h2>조작법</h2><p>확대를 끝까지 하면 땅에 내려가고, 걷다가 축소하면 다시 하늘로 올라갑니다.</p><table><thead><tr><th></th><th>하늘에서</th><th>걸을 때</th></tr></thead><tbody>
-<tr><th>마우스</th><td data-l="하늘">끌기: 이동<br>오른쪽 버튼으로 끌기: 회전, 기울이기<br>휠: 확대, 축소<br>빈 땅 두 번 클릭: 그 자리에 내려가기</td><td data-l="걷기">끌기: 둘러보기<br>바닥 클릭: 그곳까지 걸어가기<br>휠 밀기: 앞으로 / 당기기: 하늘로</td></tr>
-<tr><th>트랙패드</th><td data-l="하늘">두 손가락으로 밀기: 이동<br>벌리기, 오므리기: 확대, 축소<br>Option + 밀기: 회전, 기울이기</td><td data-l="걷기">두 손가락으로 밀기: 둘러보기<br>벌리기: 앞으로 / 오므리기: 하늘로</td></tr>
+<tr><th>마우스</th><td data-l="하늘">끌기: 회전, 기울이기<br>오른쪽 버튼으로 끌기: 이동<br>휠: 확대, 축소<br>빈 땅 두 번 클릭: 그 자리에 내려가기</td><td data-l="걷기">끌기: 둘러보기<br>바닥 클릭: 그곳까지 걸어가기<br>휠 밀기: 앞으로 / 당기기: 하늘로</td></tr>
+<tr><th>트랙패드</th><td data-l="하늘">두 손가락으로 밀기: 회전, 기울이기<br>벌리기, 오므리기: 확대, 축소<br>Option + 밀기: 이동</td><td data-l="걷기">두 손가락으로 밀기: 둘러보기<br>벌리기: 앞으로 / 오므리기: 하늘로</td></tr>
 <tr><th>키보드</th><td data-l="하늘"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 이동, <kbd>Q</kbd> <kbd>E</kbd> 회전<br><kbd>+</kbd> <kbd>−</kbd> 확대, 축소<br><kbd>Space</kbd> 내려가기, <kbd>/</kbd> 건물 찾기</td><td data-l="걷기"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 걷기, <kbd>←</kbd> <kbd>→</kbd> 돌아보기<br><kbd>Shift</kbd> 달리기<br><kbd>Space</kbd> 하늘로</td></tr>
-<tr><th>손가락</th><td data-l="하늘">한 손가락: 이동<br>두 손가락: 확대, 회전, 기울이기<br>빈 땅 두 번 톡: 그 자리에 내려가기</td><td data-l="걷기">화면 왼쪽을 누른 채 밀기: 걷기<br>오른쪽을 끌기: 둘러보기</td></tr></tbody></table><div id="device"><span>휠이나 두 손가락 밀기가 반대로 동작하면 직접 고르세요</span><button value="auto">자동</button><button value="mouse">마우스</button><button value="pad">트랙패드</button></div><button class="main" id="helpClose">닫기</button></section></div>
+<tr><th>손가락</th><td data-l="하늘">한 손가락: 회전, 기울이기<br>두 손가락 벌리기: 그 자리로 확대<br>두 손가락 함께 끌기: 회전<br>빈 땅 두 번 톡: 그 자리에 내려가기</td><td data-l="걷기">화면 왼쪽을 누른 채 밀기: 걷기<br>오른쪽을 끌기: 둘러보기</td></tr></tbody></table><div id="device"><span>휠이나 두 손가락 밀기가 반대로 동작하면 직접 고르세요</span><button value="auto">자동</button><button value="mouse">마우스</button><button value="pad">트랙패드</button></div><button class="main" id="helpClose">닫기</button></section></div>
 </div>
 <script id="lib-three" type="text/plain">console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -2392,14 +2392,14 @@ function view(w){
  ambient.intensity=w?.42:.62;sun.intensity=w?3.5:3.1
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=w?1.02:1.12
  updateSun(w)
- rotate(false);walking=w;transit=zooming=coast=null;drift=0;$('tip').hidden=true;document.body.classList.toggle('walk',w)
+ rotate(false);walking=w;still();transit=zooming=coast=null;drift=0;$('tip').hidden=true;document.body.classList.toggle('walk',w)
  scene.fog=w?new T.FogExp2(0xc6d3da,.0016):null
  hint(w)
  outline(w?-1:selection);dirty=true
 }
 // 부드럽게 옮겨 가는 카메라. 검사 스크립트나 움직임 줄이기 설정에서는 바로 옮긴다.
 function fly(next){
- zooming=coast=null
+ zooming=coast=null;still()
  const now={cx,cy,cz,angle,pitch,zoom}
  next={...now,...next}
  const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));next.angle=now.angle+wrap(next.angle-now.angle)
@@ -2515,12 +2515,12 @@ function magnify(f,at,soft){
  const step=Math.log(f)
  if(walking){
  goal=null;marker.visible=false
- if(step>0){push=0;drift=Math.min(14,drift+step*11)}else if((push-=step)>.3){push=0;up()}
+ if(step>0){push=0;drift=Math.min(14,drift+step*(soft?11:4))}else if((push-=step)>(soft?.3:.5)){push=0;up()}
  dirty=true;return
  }
  glide=coast=null
  const base=zooming?zooming.z:zoom,want=base*f
- if(want>ZMAX&&step>0){push+=Math.log(want/ZMAX);if(push>.3){push=0;zooming=null;const p=at&&groundUnder(at)||{x:cx,z:cz}
+ if(want>ZMAX&&step>0){push+=Math.log(want/ZMAX);if(push>(soft?.3:.6)){push=0;zooming=null;const p=at&&groundUnder(at)||{x:cx,z:cz}
  // 가장자리 바깥이면 캠퍼스 안쪽으로 당겨서 내려앉는다.
  for(let q=0;q<=1;q+=.02){const x=lerp(p.x,0,q),z=lerp(p.z,0,q);if(inside(D.edge,x,z)&&clearSpot(x,z)){dropAt(x,z);break}}return}}
  if(soft&&!calm)zooming={z:clamp(want,ZMIN,ZMAX),at:at&&{clientX:at.clientX,clientY:at.clientY}};else{zooming=null;zoomAt(want,at)}
@@ -2530,17 +2530,28 @@ const aim=e=>ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHe
 function groundUnder(e){aim(e);flat.constant=-cy;return ray.ray.intersectPlane(flat,new T.Vector3())}
 function hitBuilding(e){aim(e);const hit=ray.intersectObjects(pickables)[0];return hit?hit.object.userData.idx:-1}
 
-// 마우스·터치: 왼쪽 끌기 = 옮기기(걷기에서는 둘러보기), 오른쪽 끌기 = 누른 자리를 축으로 돌리기, 두 손가락 = 확대·돌리기
+// 손짓은 전자기학 3D 실험실(OrbitControls)과 같다.
+// 마우스: 왼쪽 끌기 = 돌리기, 오른쪽 끌기(또는 Shift·Ctrl·Cmd + 끌기) = 옮기기, 가운데 버튼 끌기 = 확대
+// 터치: 한 손가락 = 돌리기, 두 손가락 벌리기 = 확대, 두 손가락 함께 끌기 = 돌리기
+// 끈 양은 lag에 쌓고 프레임마다 5%씩(60fps 기준) 옮겨 부드럽게 따라오게 한다. 걷기에서는 둘러보기다.
+const DAMP=.05,WHEEL_TURN=.5,STEP=.95,lag={orbit:[0,0],pan:[0,0]}
+function settle(dt){
+ const k=calm?1:1-(1-DAMP)**(dt*60)
+ for(const [kind,act] of [['orbit',orbit],['pan',pan]]){const q=lag[kind];if(!q[0]&&!q[1])continue
+  if(Math.hypot(...q)<.15){act(...q);q[0]=q[1]=0}else{act(q[0]*k,q[1]*k);q[0]*=1-k;q[1]*=1-k}}
+}
+const still=()=>{for(const q of Object.values(lag))q[0]=q[1]=0}
 const fingers=new Map()
-let start,moved=false,pinch=null,pivot=null,trail=null,tapped=null,tagged=-1 // tagged: 누른 이름표의 건물. 이름표 위에서도 지도를 끌 수 있다.
-const turning=e=>e.buttons===2||e.buttons===4||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey
+let start,moved=false,pinch=null,trail=null,tapped=null,tagged=-1 // tagged: 누른 이름표의 건물. 이름표 위에서도 지도를 끌 수 있다.
+const shifting=e=>e.buttons===2||e.shiftKey||e.ctrlKey||e.metaKey
+const span2=()=>{const [a,b]=[...fingers.values()];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}
 el.tabIndex=-1
 el.onpointerdown=e=>{
  tagged=-1
  el.focus({preventScroll:true});rotate(false);glide=zooming=coast=trail=null;drift=0;$('tip').hidden=true
  // 걷기에서 화면 왼쪽 아래를 누른 손가락은 그 자리를 중심으로 한 조이스틱이 된다.
  if(walking&&e.pointerType!=='mouse'&&stick.id===null&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.35){stick.id=e.pointerId;stick.from=e;stick.moved=false;el.setPointerCapture(e.pointerId);stickHome(e.clientX,e.clientY);return}
- fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false;pivot=walking?null:groundUnder(e)}pinch=null
+ fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false}pinch=fingers.size===2?span2():null
 }
 el.onpointermove=e=>{
  if(e.pointerId===stick.id){steer(e);return}
@@ -2549,18 +2560,23 @@ el.onpointermove=e=>{
  fingers.set(e.pointerId,e)
  if(!moved&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>5){moved=true;document.body.classList.add('drag');if(!walking)$('hint').hidden=true}
  if(fingers.size===2){
- const [a,b]=[...fingers.values()],now={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX),clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}
- if(pinch){magnify(now.d/pinch.d,now);if(!walking&&!transit)orbit(Math.atan2(Math.sin(now.r-pinch.r),Math.cos(now.r-pinch.r)),(now.clientY-pinch.clientY)*.004,now)}
+ const now=span2()
+ if(pinch){magnify(now.d/pinch.d,now);if(!walking&&!transit)orbit(now.clientX-pinch.clientX,now.clientY-pinch.clientY)}
  pinch=now;moved=true;trail=null;return
  }
  if(!moved)return
- const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY,kind=walking?'look':turning(e)?'orbit':'pan'
+ const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY
+ if(!walking){
+ if(e.buttons===4){if(dy)magnify(dy<0?1/STEP:STEP)}else{const q=lag[shifting(e)?'pan':'orbit'];q[0]+=dx;q[1]+=dy}
+ glide=null;dirty=true;return
+ }
+ const kind='look'
  steerView(kind,dx,dy)
  const dt=Math.max(4,e.timeStamp-last.timeStamp),f=trail&&trail.kind===kind?.6:1
  trail={kind,x:lerp(trail?.x||0,dx/dt*1000,f),y:lerp(trail?.y||0,dy/dt*1000,f),t:performance.now()}
 }
 function steerView(kind,dx,dy){
- if(kind==='look')look(dx*.0042,dy*.0036);else if(kind==='orbit')orbit(-dx*.005,dy*.005,start,pivot);else pan(dx,dy)
+ look(dx*.0042,dy*.0036)
 }
 const release=e=>{
  fingers.delete(e.pointerId);pinch=null;if(!fingers.size)document.body.classList.remove('drag')
@@ -2607,43 +2623,38 @@ function isPad(e){
  else if(e.deltaMode===0&&e.deltaX!==0&&!e.shiftKey)padKind=true
  padUntil=now+220;return padKind
 }
-// 돌리기. at은 축이 될 화면 위치이고, 그 아래 땅(fixed)이 제자리에 머문다.
-function orbit(dx,dy,at,fixed=at&&groundUnder(at)){
- glide=null;angle+=dx;pitch=clamp(pitch+dy,.12,1.57079);dirty=true
- if(!fixed||!at||Math.hypot(fixed.x-cx,fixed.z-cz)>span*3)return
- place();const p=groundUnder(at);if(!p||Math.hypot(p.x-fixed.x,p.z-fixed.z)>span)return
- cx=clamp(cx+fixed.x-p.x,-half,half);cz=clamp(cz+fixed.z-p.z,-half,half);keep()
-}
+// 돌리기. 전자기학 3D 실험실과 같은 수치다: 화면 높이만큼 끌면 한 바퀴, 화면 가운데가 축이다.
+const TURN=()=>2*Math.PI/innerHeight
+function orbit(dx,dy){glide=null;angle-=dx*TURN();pitch=clamp(pitch+dy*TURN(),.12,1.57079);dirty=true}
 function pan(dx,dy){
  glide=null;const f=2*span/innerHeight,s=dy/Math.max(.35,Math.sin(pitch))
  cx=clamp(cx-f*(dx*Math.cos(angle)+s*Math.sin(angle)),-half,half);cz=clamp(cz+f*(dx*Math.sin(angle)-s*Math.cos(angle)),-half,half);keep();dirty=true
 }
 function look(dx,dy){angle+=dx;pitch=clamp(pitch+dy,-1.45,1.45);dirty=true}
-// 두 손가락 밀기: 조감도는 옮기기, 걷기는 둘러보기. 오므리기·벌리기: 확대, 걷기는 앞뒤로 이동.
+// 두 손가락 밀기: 하늘에서는 돌리기, 걷기에서는 둘러보기. 오므리기·벌리기: 확대, 걷기는 앞뒤로 이동.
 addEventListener('wheel',e=>{
  const pinching=e.ctrlKey||e.metaKey
  if(e.target.closest?.('.panel,#help,#home')){if(pinching)e.preventDefault();return}
  e.preventDefault();rotate(false);coast=null;$('tip').hidden=true;if(!walking)$('hint').hidden=true
  if(performance.now()<quietUntil){quietUntil=Math.max(quietUntil,Math.min(performance.now()+160,quietUntil+160));return}
  if(pinching){
- const d=clamp(e.deltaY,-40,40)
- magnify(Math.exp(-d*.011),e)
+ const d=e.deltaY
+ if(d)magnify(d<0?1/STEP:STEP,e)
  return
  }
  if(!isPad(e)){magnify(Math.exp(-notch(e)*.0028),e,true);return}
- if(walking){const [x,y]=straight(e.deltaX,e.deltaY);look(-x*.0024,-y*.0017);return}
- if(e.altKey||e.shiftKey){const [x,y]=straight(e.deltaX,e.deltaY);orbit(x*.0042,-y*.0036,e)}
- else pan(-e.deltaX,-e.deltaY)
+ if(walking){const [x,y]=straight(e.deltaX,e.deltaY);look(-x*WHEEL_TURN*TURN(),-y*WHEEL_TURN*TURN());return}
+ if(e.altKey||e.shiftKey)pan(-e.deltaX,-e.deltaY)
+ else orbit(-e.deltaX*WHEEL_TURN,-e.deltaY*WHEEL_TURN)
  let told=true;try{told=localStorage.getItem('campus-pad');localStorage.setItem('campus-pad','1')}catch{}
- if(!told)message('두 손가락으로 밀면 이동, 벌리면 확대, Option을 누른 채 밀면 회전합니다')
+ if(!told)message('두 손가락으로 밀면 회전, 벌리면 확대, Option을 누른 채 밀면 이동합니다')
 },{passive:false})
-// Safari는 벌리기와 비틀기를 따로 알려 준다.
+// Safari는 벌리기를 따로 알려 준다.
 let twist=null
-addEventListener('gesturestart',e=>{e.preventDefault();twist={s:e.scale,r:e.rotation}},{passive:false})
+addEventListener('gesturestart',e=>{e.preventDefault();twist=e.scale},{passive:false})
 addEventListener('gesturechange',e=>{
  e.preventDefault();if(!twist||fingers.size)return
- const s=e.scale/twist.s,r=(e.rotation-twist.r)*Math.PI/180;twist={s:e.scale,r:e.rotation}
- magnify(s,e);if(walking)look(r,0);else orbit(r,0,e)
+ const s=e.scale/twist;twist=e.scale;magnify(s,e)
 },{passive:false})
 addEventListener('gestureend',e=>{e.preventDefault();twist=null},{passive:false})
 let hoverTimer=0
@@ -2689,7 +2700,7 @@ const railY=v=>`calc(20px + (100% - 40px)*${(1-v).toFixed(4)})`
 for(const [id,v] of [['plan',1],['all',LOW+(TOP-LOW)*(1-Math.log(1/ZMIN)/RATIO)],['near',LOW+(TOP-LOW)*(1-Math.log(8/ZMIN)/RATIO)],['street',0]]){$(id).style.top=railY(v);$(id).dataset.v=v}
 let sliding=null
 function setHeight(v){
- v=clamp(v,0,1);glide=zooming=coast=null
+ v=clamp(v,0,1);glide=zooming=coast=null;still()
  if(walking){if(v<.1)return;up(ZMAX);transit=null}
  const t=clamp((v-LOW)/(TOP-LOW),0,1);zoom=ZMIN*Math.exp((1-t)*RATIO);pitch=v>.9?1.57079:lerp(.42,.86,t);if(v>.9)zoom=1
  dirty=true
@@ -2837,8 +2848,8 @@ function hint(w){
  const tip=(a,b)=>`<span><b>${a}</b> ${b}</span>`
  $('hint').innerHTML=w?touch?tip('왼쪽을 누른 채 밀어','걷기')+tip('오른쪽을 끌어','둘러보기')
  :tip('W A S D','걷기')+tip('끌기','둘러보기')+tip('바닥 클릭','그곳까지')+tip('Space','하늘로')
- :touch?tip('끌기','이동')+tip('두 손가락','확대, 회전')+tip('두 번 톡','내려가기')
- :tip('끌기','이동')+tip('오른쪽 끌기','회전')+tip('휠','확대')+tip('땅 두 번 클릭','그 자리에서 걷기')
+ :touch?tip('끌기','회전')+tip('두 손가락 벌리기','확대')+tip('두 번 톡','내려가기')
+ :tip('끌기','회전')+tip('오른쪽 끌기','이동')+tip('휠, 벌리기','확대')+tip('땅 두 번 클릭','그 자리에서 걷기')
  if(w)hint.left=3.5
  $('hint').hidden=!w&&hint.done;if(w)hint.done=true
 }
@@ -2864,6 +2875,7 @@ function frame(t){
  if(transit){transit.t=Math.min(1,transit.t+dt/1.05);dirty=true;if(transit.t===1)transit=null}
  if(zooming){const z=zooming,k=1-Math.exp(-dt*13);zoomAt(zoom*(z.z/zoom)**k,z.at);if(Math.abs(Math.log(z.z/zoom))<.002)zooming=null}
  if(coast){const c=coast,k=Math.exp(-dt*5.5);steerView(c.kind,c.x*dt,c.y*dt);c.x*=k;c.y*=k;coast=Math.hypot(c.x,c.y)<12?null:c}
+ if(!walking)settle(dt)
  if(turn){angle+=dt*.17;dirty=true}
  const down=(...a)=>a.some(k=>keys.has(k))?1:0
  if(walking){
