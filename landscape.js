@@ -3,7 +3,7 @@
 // land.rise = {건물번호: [높이 m, 'stone'|'concrete'|'grass']}: 로드뷰에서 길보다 높게 앉은 건물
 // land.paver: 1 회색 판석, 2 작은 점토블록, 8 붉은 벽돌. land.court = {구역번호:[코트 색, 바깥 색]}
 // land.plateau = [[구역번호, 높이, 옹벽 재질]]: 옹벽 위에 올라앉은 운동장. land.guard = 노란 차단석을 놓을 선
-const land={forecourts:[],rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[]}
+const land={forecourts:[],rise:{},hedge:.22,sign:null,edgeLine:false,nets:[],bloom:null,extra:[],court:{},plateau:[],guard:[],paver:0,wildlight:[],dirt:{},islet:[],lotus:[],willow:[],water:{},level:[],gateZones:[]}
 // 종목별 바닥 색 [코트, 바깥]
 function courtColor(kind,sport,i){
  if(land.court[i])return land.court[i]
@@ -121,11 +121,90 @@ function digPonds(){
  }
 }
 let ripple
-function ponds(){
- for(const a of D.areas)if(a[0]==='water'&&a.level!==undefined){
+function waterMaterial(baseHex=0x234c54,stream=false){
  if(!ripple){const c=surface(256,256),d=c.createImageData(256,256);for(let y=0;y<256;y++)for(let x=0;x<256;x++){let u=0,v=0;for(const [f,g,s] of [[3,5,1],[7,-4,.7],[-5,11,.5],[13,9,.35],[17,-15,.25]]){const t=(x*f+y*g)/256*6.2832+f;u+=Math.cos(t)*s*f*.05;v+=Math.cos(t)*s*g*.05}const i=(y*256+x)*4;d.data[i]=128+u*70;d.data[i+1]=128+v*70;d.data[i+2]=250;d.data[i+3]=255}c.putImageData(d,0,0);ripple=texture(c);ripple.colorSpace=T.NoColorSpace;ripple.wrapS=ripple.wrapT=T.RepeatWrapping}
- const g=new T.ShapeGeometry(new T.Shape(a[1].map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-Math.PI/2),uv=g.attributes.uv,ps=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/9,ps.getZ(i)/9)
- const m=new T.Mesh(g,new T.MeshStandardMaterial({color:land.water[D.areas.indexOf(a)]||0x2f4f4a,roughness:.07,metalness:.1,normalMap:ripple,normalScale:new T.Vector2(.16,.16),envMapIntensity:1.25,side:T.DoubleSide}));m.position.y=a.level;m.receiveShadow=true;model.add(m)
+ const deep=new T.Color(baseHex),shallow=deep.clone().lerp(new T.Color(0x5f8f7b),.52)
+ const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.09,metalness:.14,normalMap:ripple,normalScale:new T.Vector2(.22,.22),envMapIntensity:1.45,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
+ mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,{uDeep:{value:deep},uShallow:{value:shallow},uSunDir:{value:new T.Vector3(-1,1.45,.64).normalize()}})
+  s.vertexShader=(stream?'':'attribute float aShore;\n')+'varying float vShore;varying vec3 vWater;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvShore='+(stream?'2.8':'aShore')+';vWater=(modelMatrix*vec4(position,1.)).xyz;')
+  s.fragmentShader=`varying float vShore;varying vec3 vWater;uniform vec3 uDeep,uShallow,uSunDir;
+  float wh21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float wnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh21(i),wh21(i+vec2(1,0)),f.x),mix(wh21(i+vec2(0,1)),wh21(i+vec2(1,1)),f.x),f.y);}
+  `+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  {
+   vec2 q=vWater.xz;
+   float sh=clamp(vShore/5.8,0.,1.);
+   float wave=wnoise(q*.36)*.5+wnoise(q*.95+vec2(3.1,1.7))*.35+wnoise(q*2.3)*.15;
+   vec3 col=mix(uShallow,uDeep,smoothstep(0.,1.,sh));
+   col*=.9+.18*wave;
+   float foam=(1.-smoothstep(.02,.38,vShore))*smoothstep(.45,.85,wnoise(q*1.6+vShore*2.));
+   col=mix(col,vec3(.82,.88,.87),foam*.16);
+   vec3 V=normalize(cameraPosition-vWater);
+   float fres=pow(1.-clamp(V.y,0.,1.),3.4);
+   vec3 skyR=mix(vec3(.64,.78,.88),vec3(.26,.48,.72),clamp(V.y*1.2,0.,1.));
+   col=mix(col,skyR,fres*.56);
+   vec3 H=normalize(uSunDir+V);
+   vec3 N=normalize(vec3((wnoise(q*1.6)-.5)*.14,1.,(wnoise(q*1.6+vec2(9.2,4.1))-.5)*.14));
+   float glint=pow(max(0.,dot(N,H)),110.)*.55;
+   diffuseColor.rgb*=col+vec3(1.,.96,.86)*glint;
+  }`)
+ }
+ mat.customProgramCacheKey=()=>'lake-'+baseHex+(stream?'-s':'')
+ return mat
+}
+function ponds(){
+ const reeds=[]
+ for(const a of D.areas)if(a[0]==='water'&&a.level!==undefined){
+ const p=a[1],base=new T.ShapeGeometry(new T.Shape(p.map(([x,z])=>new T.Vector2(x,-z)))).rotateX(-Math.PI/2).toNonIndexed()
+ const ps=base.attributes.position,xyz=[],uv=[],shore=[]
+ const shoreDist=(x,z)=>{let d=edgeDistance(p,x,z);for(const [u,v,r] of land.islet)d=Math.min(d,Math.max(0,Math.hypot(x-u,z-v)-r));return d}
+ function sub(A,B,C,deep){
+  const ab=A.distanceTo(B),bc=B.distanceTo(C),ca=C.distanceTo(A)
+  if(Math.max(ab,bc,ca)>3.6&&deep<11){
+   if(bc>=ab&&bc>=ca)[A,B,C]=[B,C,A];else if(ca>=ab)[A,B,C]=[C,A,B]
+   const M=A.clone().lerp(B,.5);sub(A,M,C,deep+1);sub(M,B,C,deep+1);return
+  }
+  for(const q of [A,B,C]){xyz.push(q.x,a.level,q.z);uv.push(q.x/8,q.z/8);shore.push(shoreDist(q.x,q.z))}
+ }
+ for(let i=0;i<ps.count;i+=3)sub(...[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(ps,i+j)),0)
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('aShore',new T.Float32BufferAttribute(shore,1));g.computeVertexNormals()
+ const m=new T.Mesh(g,waterMaterial(land.water[D.areas.indexOf(a)]||0x214c54));m.receiveShadow=true;model.add(m)
+ // 물가 갈대·부들 무리와 목재 수변 데크(큰 호수)
+ const area=Math.abs(T.ShapeUtils.area(shapePoints(p)))
+ let deckDone=false
+ for(let i=0;i<p.length;i++){
+  const [x1,z1]=p[i],[x2,z2]=p[(i+1)%p.length],L=Math.hypot(x2-x1,z2-z1),r=-Math.atan2(z2-z1,x2-x1)
+  const mx=(x1+x2)/2,mz=(z1+z2)/2,nx=-(z2-z1)/(L||1),nz=(x2-x1)/(L||1),inS=inside(p,mx+nx*.6,mz+nz*.6)?1:-1
+  if(!deckDone&&area>1600&&L>9&&!onLane(mx-nx*inS*2,mz-nz*inS*2,-1,1.5)){
+   deckDone=true
+   const W=Math.min(11,L*.65),D2=3.4,y=a.level+.38
+   const cx=mx+nx*inS*.7,cz=mz+nz*inS*.7
+   part(cx,y,cz,W,.14,D2,0x8d6847,r)
+   for(let k=-W/2+.3;k<=W/2-.3;k+=.45)part(cx+Math.cos(r)*k,y+.145,cz-Math.sin(r)*k,.36,.02,D2-.1,k%1?0x9c7652:0x825e3f,r)
+   for(const a1 of [-W/2+.25,0,W/2-.25])for(const b1 of [-D2/2+.25,D2/2-.25]){const u=cx+Math.cos(r)*a1+Math.sin(r)*b1,v=cz-Math.sin(r)*a1+Math.cos(r)*b1;part(u,a.level-.9,v,.16,1.3,.16,0x5a4432,0,pole)}
+   for(const a1 of [-W/2+.2,W/2-.2]){const u=cx+Math.cos(r)*a1,v=cz-Math.sin(r)*a1;for(const b1 of [-D2/2+.15,D2/2-.15])part(u+Math.sin(r)*b1,y+.14,v+Math.cos(r)*b1,.08,.95,.08,0x5d4532,0,pole)}
+   const ox=nx*inS*(D2/2-.15),oz=nz*inS*(D2/2-.15)
+   for(let k=0;k<=4;k++){const s=-W/2+.2+k*(W-.4)/4,u=cx+Math.cos(r)*s+ox,v=cz-Math.sin(r)*s+oz;part(u,y+.14,v,.08,.95,.08,0x5d4532,0,pole)}
+   beam([cx-Math.cos(r)*(W/2-.2)+ox,y+1.06,cz+Math.sin(r)*(W/2-.2)+oz],[cx+Math.cos(r)*(W/2-.2)+ox,y+1.06,cz-Math.sin(r)*(W/2-.2)+oz],.08,0x7d5c3e)
+   beam([cx-Math.cos(r)*(W/2-.2)+ox,y+.62,cz+Math.sin(r)*(W/2-.2)+oz],[cx+Math.cos(r)*(W/2-.2)+ox,y+.62,cz-Math.sin(r)*(W/2-.2)+oz],.05,0x6e5138)
+  }
+  for(let s=.6;s<L;s+=1.4){
+   if(rand()>.32)continue
+   const u=lerp(x1,x2,s/L)+nx*inS*(.2+rand()*.9),v=lerp(z1,z2,s/L)+nz*inS*(.2+rand()*.9)
+   if(inside(p,u,v))reeds.push([u,a.level-.08,v,.85+rand()*.65])
+  }
+ }
+ }
+ if(reeds.length){
+  const xyz=[],col=[]
+  for(let i=0;i<7;i++){const a=i/7*6.283+rand()*.4,r=.04+rand()*.14,lean=.08+rand()*.16,h=.7+rand()*.5,w=.025;xyz.push(Math.cos(a)*r-w,0,Math.sin(a)*r,Math.cos(a)*r+w,0,Math.sin(a)*r,Math.cos(a)*(r+lean),h,Math.sin(a)*(r+lean));col.push(.42,.48,.26,.42,.48,.26,.68,.72,.38)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals()
+  const m=new T.InstancedMesh(g,matte(new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.95})),reeds.length),c=new T.Color()
+  reeds.forEach(([x,y,z,h],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,rand()*6.283,0);dummy.scale.set(1.2,h,1.2);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);m.setColorAt(i,c.setHSL(.22+rand()*.06,.28+rand()*.15,.46+rand()*.14))})
+  model.add(m)
  }
 }
 function groundAt(x,z){
@@ -396,19 +475,19 @@ function ribbon(points,w,lift,color,group,closed=true){
  }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
- const m=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.9}));m.receiveShadow=true;group.add(m)
+ const m=new T.Mesh(g,new T.MeshStandardMaterial({color,side:T.DoubleSide,roughness:.9,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));m.receiveShadow=true;group.add(m)
 }
 function sports(group){
  const net=color=>new T.MeshStandardMaterial({map:meshTexture(),color,transparent:true,alphaTest:.25,side:T.DoubleSide,roughness:.9})
  const turf=textures3()
- const cover=(p,lift,color,map,step=4)=>{const m=drape(p,lift,step,new T.MeshStandardMaterial({color,map:map||null,side:T.DoubleSide,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.receiveShadow=true;group.add(m)}
+ const cover=(p,lift,color,map,step=4,po=-2)=>{const m=drape(p,lift,step,new T.MeshStandardMaterial({color,map:map||null,side:T.DoubleSide,roughness:.95,polygonOffset:true,polygonOffsetFactor:po,polygonOffsetUnits:po}));m.receiveShadow=true;group.add(m)}
  for(const [id,[kind,p,sport]] of D.areas.entries()){
- if(kind==='track'){cover(p,.05,courtColor(kind,sport,id)[1]);for(const l of D.areas[id].lanes||[])ribbon(l,.07,.09,0xf0ece2,group)}
+ if(kind==='track'){cover(p,.05,courtColor(kind,sport,id)[1],null,4,-1);for(const l of D.areas[id].lanes||[])ribbon(l,.07,.09,0xf0ece2,group)}
  if(kind==='pitch'){
- const [court,rim]=courtColor(kind,sport,id),soft=/soccer|futsal|baseball|^$|football|multi/.test(sport);const soil=land.dirt[id];cover(p,p.length>40?.13:soil?.055:.07,soil?(soil===1?0xffffff:soil):soft?0xa9c99a:rim,soil===1?soilMap():soft&&!soil?turf:null);if(soil>1)continue
+ const [court,rim]=courtColor(kind,sport,id),soft=/soccer|futsal|baseball|^$|football|multi/.test(sport);const soil=land.dirt[id];cover(p,p.length>40?.15:soil?.055:.08,soil?(soil===1?0xffffff:soil):soft?0xa9c99a:rim,soil===1?soilMap():soft&&!soil?turf:null,4,p.length>40?-3:-2);if(soil>1)continue
  const f=parkingFrame(p),oval=p.length>40,once=new Set()
  for(const [cu,cv,W,H,turn] of courts(p,f,sport)){
- const at=(a,b)=>{if(turn){const [u,v]=[a-cu,b-cv];a=cu-v;b=cv+u}return [a*f.c+b*f.s,-a*f.s+b*f.c]},spin=f.r+(turn?-Math.PI/2:0),floor=(w,h)=>cover([[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,b])=>at(cu+a,cv+b)),.14,court,null,2)
+ const at=(a,b)=>{if(turn){const [u,v]=[a-cu,b-cv];a=cu-v;b=cv+u}return [a*f.c+b*f.s,-a*f.s+b*f.c]},spin=f.r+(turn?-Math.PI/2:0),floor=(w,h)=>cover([[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,b])=>at(cu+a,cv+b)),.15,court,null,2,-4)
  const line=(...q)=>ribbon(q.map(([a,b])=>at(cu+a,cv+b)),.1,.19,0xf2f1ea,group),ring=(a,b,r,from=0,to=6.283)=>ribbon(Array.from({length:33},(_,i)=>{const t=lerp(from,to,i/32);return at(cu+a+Math.cos(t)*r,cv+b+Math.sin(t)*r)}),.1,.19,0xf2f1ea,group,false)
  if(sport==='basketball'){
  const w=Math.min(W/2-.8,14),h=Math.min(H/2-.6,7.5);floor(w,h);line([-w,-h],[w,-h],[w,h],[-w,h]);line([0,-h],[0,h]);ring(0,0,1.8)
@@ -436,7 +515,7 @@ function sports(group){
  }
  if(kind==='water')for(let i=0;i<p.length;i++){
  const [a,b]=p[i],[c,d]=p[(i+1)%p.length],L=Math.hypot(c-a,d-b)
- for(let s=0;s<L;s+=.75){const x=lerp(a,c,s/L)+(rand()-.5)*.4,z=lerp(b,d,s/L)+(rand()-.5)*.4,k=.35+rand()*.45;if(onLane(x,z,-1,1))continue;dummy.position.set(x,level(x,z)+k*.12,z);dummy.rotation.set(rand(),rand()*6,rand());dummy.scale.set(k*.75,k*.45,k*.6);dummy.updateMatrix();if(!batch.has(ball))batch.set(ball,[]);batch.get(ball).push([dummy.matrix.clone(),pick([0x9a958a,0x86827a,0xaaa598])]);if(rand()<.16)shrub(x+(rand()-.5)*2,z+(rand()-.5)*2,.9,.7)}
+ for(let s=0;s<L;s+=.8){const x=lerp(a,c,s/L)+(rand()-.5)*.4,z=lerp(b,d,s/L)+(rand()-.5)*.4,k=.42+rand()*.52;if(onLane(x,z,-1,1))continue;stone(x,level(x,z)+k*.1,z,k*1.15,k*.62,k*.95,pick([0x969186,0x827d75,0xa8a396,0x75726b]));if(rand()<.18)shrub(x+(rand()-.5)*2.2,z+(rand()-.5)*2.2,.95,.75)}
  }
  }
  for(const i of land.nets)golfNet(D.areas[i][1])
@@ -546,6 +625,63 @@ function portal(x,z,r,w=12,color=0xcfc0a2){
  const y=level(x,z),c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b],put=(a,b,e,W,H,d,k)=>{const [u,v]=at(a,b);part(u,y+e,v,W,H,d,k,r)}
  for(const k of [-1,1]){put(k*(w/2-1.1),0,-.3,2.2,3.7,7,color);put(k*(w/2+.2),6,-.3,.4,1.9,7,color)}
  put(0,0,2.7,w,.9,7,color);put(0,0,3.6,w+.3,.16,7.3,0xb3a78e);put(0,-.6,-.2,w-2,2.9,5.6,0x17191a);put(0,3.55,2.75,w-3,.5,.1,0x3b4f8a)
+}
+// 정문·상징문 공통 도구: 좌표계, 표지판, 경비실, 차량 차단기, 자연석 표지석, 등록
+function gateFrame(x,z,r){
+ const c=Math.cos(r),s=Math.sin(r),y0=level(x,z)
+ const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c]
+ const put=(u,v,y,w,h,d,color,geo=cube,dr=0)=>{const [a,b]=at(u,v);const g=level(a,b),low=y<=.15?Math.min(y0+y,g-.35):y0+y;part(a,low,b,w,y<=.15?y0+y+h-low:h,d,color,r+dr,geo)}
+ const bar=(a,b,t,color,w=t)=>{const [x1,z1]=at(a[0],a[1]),[x2,z2]=at(b[0],b[1]);beam([x1,y0+a[2],z1],[x2,y0+b[2],z2],t,color,w)}
+ const label=(u,v,y,w,h,text,opt={})=>{
+  const pw=Math.min(2048,Math.max(256,Math.round(256*w/Math.max(.3,h)))),cv=surface(pw,256)
+  if(opt.bg){cv.fillStyle=opt.bg;cv.fillRect(0,0,pw,256)}
+  if(opt.border){cv.strokeStyle=opt.border;cv.lineWidth=10;cv.strokeRect(8,8,pw-16,240)}
+  cv.fillStyle=opt.color||'#1d242a';cv.textAlign='center';cv.textBaseline='middle'
+  if(opt.sub){
+   cv.font=`700 ${opt.mainPx||118}px Pretendard,"Apple SD Gothic Neo",sans-serif`;cv.fillText(text,pw/2,98,pw-44)
+   cv.fillStyle=opt.subColor||opt.color||'#3f4a52';cv.font=`600 ${opt.subPx||54}px Pretendard,"Apple SD Gothic Neo",sans-serif`;cv.fillText(opt.sub,pw/2,190,pw-44)
+  }else{
+   cv.font=`700 ${opt.mainPx||148}px Pretendard,"Apple SD Gothic Neo",sans-serif`;cv.fillText(text,pw/2,132,pw-36)
+  }
+  const map=texture(cv),mat=new T.MeshStandardMaterial({map,transparent:!opt.bg,alphaTest:opt.bg?0:.25,roughness:.45,metalness:opt.metal||.1})
+  const [a,b]=at(u,v),m=new T.Mesh(new T.PlaneGeometry(w,h),mat)
+  m.position.set(a,y0+y,b);m.rotation.y=r+(opt.flip?Math.PI:0);model.add(m);return m
+ }
+ const booth=(u,v,opt={})=>{
+  const w=opt.w||3.4,d=opt.d||2.3,h=opt.h||2.85,base=opt.base??0xc6c3ba,frame=opt.frame??0x3b4248,roof=opt.roof??0x485056
+  put(u,v,0,w+.35,.22,d+.35,0xa9a69d)
+  put(u,v,.2,w,.85,d,base)
+  put(u,v,1.05,w-.16,h-1.2,d-.16,0x7c9aa8,glassBox)
+  for(const sx of [-1,1])for(const sz of [-1,1])put(u+sx*(w/2-.06),v+sz*(d/2-.06),1.05,.12,h-1.1,.12,frame)
+  put(u,v,h-.12,w+.7,.28,d+.7,roof)
+  put(u,v,h+.14,w+.74,.08,d+.74,opt.accent??0x8c9398)
+ }
+ const barrier=(u,v,dir=1,len=3.4)=>{
+  put(u,v,0,.38,1.08,.36,0x373f46);put(u,v,.86,.42,.2,.38,0xd68c28)
+  for(let i=0;i<6;i++)put(u+dir*(.22+(i+.5)*len/6),v,.92,len/6-.02,.08,.05,i%2?0xd9382e:0xf5f5f0)
+  put(u+dir*len,v,0,.1,.92,.1,0x6d757a,pole)
+ }
+ const rockSign=(u,v,w,h,d,text,sub,ink='#1c242b')=>{
+  const [a,b]=at(u,v),y=level(a,b)
+  put(u,v,0,w+1.2,.28,d+1.1,0x9e9b93)
+  stone(a,y+h*.45+.2,b,w*1.12,h*1.18,d*1.2,0xa7a197,r)
+  stone(a-c*w*.34,y+h*.34+.2,b+s*w*.34,w*.48,h*.85,d*.92,0x969188,r+.3)
+  stone(a+c*w*.34,y+h*.34+.2,b-s*w*.34,w*.48,h*.82,d*.88,0x9e988e,r-.25)
+  label(u,v+d*.44,h*.52+.18,w*.78,h*.58,text,{sub,color:ink,subColor:ink})
+  label(u,v-d*.44,h*.52+.18,w*.78,h*.58,text,{sub,color:ink,subColor:ink,flip:true})
+ }
+ const bollards=(u0,u1,v,n)=>{for(let i=0;i<n;i++){const u=lerp(u0,u1,n<2?.5:i/(n-1));put(u,v,0,.22,.78,.22,0x9a9a94,pole);put(u,v,.68,.23,.08,.23,0x3a4246,pole)}}
+ // 차도를 덮지 않고 양옆 보행 광장만 깔아 도로·중앙선·횡단보도를 그대로 살린다.
+ const pads=(roadHalf,outerW,depth,color=0xc6c3ba)=>{
+  const pw=Math.max(2,outerW-roadHalf)
+  for(const s of [-1,1])put(s*(roadHalf+pw/2),0,.04,pw,.14,depth,color)
+ }
+ const register=(title,top,approach=22)=>{
+  const entry=[approach,16,28,12,34].map(q=>at(0,q)).find(([a,b])=>inside(D.edge,a,b)&&!D.buildings.some(q=>inside(q[2],a,b)))||at(0,14)
+  targets.push({baseY:y0,x,z,top:y0+top,title,n:0,floors:0,maxFloor:0,hq:false,library:false,style:2,at,front:null,known:true,r,sign:1,entry,door:[x,z],scale:24,custom:true})
+  places.add(new Option(title,targets.length-1))
+ }
+ return {x,z,r,y0,at,put,bar,label,booth,barrier,rockSign,bollards,pads,register}
 }
 function landscape(){
  ponds();growGrass();retaining();slopeSteps();trails();lilies();hedges();furniture();sports(model)

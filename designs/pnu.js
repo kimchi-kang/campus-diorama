@@ -17,6 +17,44 @@ land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f
 // 노란 차단석과 담장
 land.guard=[[[-262,-190],[-268,-214],[-279,-232]],[[-232,22],[-233,50]]]
 land.court={1:[0x3a6ea5,0xb8763f],33:[0x3a6ea5,0x477a5c],34:[0x4a7f6a,0x55806a]}
+// 부산대학교 무지개문(국가등록문화유산 제642호, 김중업 설계, 1957): 높이 12.3m·폭 15.8m 순백 포물선 아치와 필로티 구 수위실
+land.gateZones.push([324.6,319.6,15],[431.9,260.3,16])
+land.extra.push(()=>{
+ const g=gateFrame(324.6,319.6,-.297)
+ const span=15.8,H=12.3,N=28
+ for(const s of [-1,1]){g.put(s*span/2,0,0,2.2,.65,2.4,0xb4b1a9);g.put(s*span/2,0,.65,1.8,.25,2.0,0xc6c3bb)}
+ for(let i=0;i<N;i++){
+  const t0=i/N*2-1,t1=(i+1)/N*2-1,u0=t0*span/2,u1=t1*span/2,y0=H*(1-t0*t0)+.4,y1=H*(1-t1*t1)+.4
+  const tm=(t0+t1)/2,thick=.72+.58*Math.abs(tm),depth=1.05+.55*Math.abs(tm)
+  g.bar([u0,0,y0],[u1,0,y1],thick,0xf1f0eb,depth)
+ }
+ // 김중업 설계 구 수위실(무지개문 옆 필로티 유리 모더니즘 파빌리온)
+ g.put(11.4,.4,0,6.2,.25,4.2,0xbcb9b0)
+ for(const sx of [-2.4,2.4])for(const sz of [-1.4,1.4])g.put(11.4+sx,.4+sz,.25,.28,1.15,.28,0x4c5256,pole)
+ g.put(11.4,.4,1.35,5.8,.26,3.8,0xe6e5df)
+ g.put(11.4,.4,1.61,5.4,2.3,3.4,0x7da0ae,glassBox)
+ for(const sx of [-2.7,-1.35,0,1.35,2.7])g.put(11.4+sx,2.11,1.61,.07,2.3,.09,0x363d42)
+ g.put(11.4,.4,3.91,6.8,.32,4.8,0xebeae4)
+ g.label(-10.8,1.8,1.1,2.2,.9,'무지개문',{sub:'국가등록문화유산 제642호',bg:'#2c3a44',color:'#f4f2ea',subColor:'#cbd6dc',mainPx:110,subPx:44})
+ g.put(-10.8,1.76,0,2.35,1.6,.2,0x99968e)
+ g.register('부산대학교 무지개문',13,24)
+ // 부산대학교 현 정문(동측 부산대역 진입로): 화강석 교명월, 엠블럼, 현대식 관제 부스와 차량 차단기
+ const m=gateFrame(431.9,260.3,1.365)
+ m.pads(4.2,12.6,11,0xc6c3ba)
+ for(const s of [-1,1]){
+  m.put(s*8.2,0,0,6.2,.38,1.4,0x9f9c94)
+  m.put(s*8.2,0,.38,5.8,2.55,.95,0xd2cfc6)
+  m.put(s*8.2,0,2.93,6.0,.2,1.1,0x1b4f93)
+  m.put(s*5.3,0,0,.95,4.2,1.15,0xc6c3ba);m.put(s*5.3,0,4.2,1.1,.2,1.3,0x1b4f93)
+ }
+ m.label(-8.2,.52,1.65,5.2,1.45,'부산대학교',{sub:'PUSAN NATIONAL UNIVERSITY',color:'#1b4f93',subColor:'#394b63',mainPx:124,subPx:46})
+ m.label(-8.2,-.52,1.65,5.2,1.45,'부산대학교',{sub:'PUSAN NATIONAL UNIVERSITY',color:'#1b4f93',subColor:'#394b63',mainPx:124,subPx:46,flip:true})
+ m.label(8.2,.52,1.65,5.2,1.45,'PNU',{sub:'진리 · 자유 · 봉사',color:'#1b4f93',subColor:'#3f4c58',mainPx:150,subPx:54})
+ m.booth(7.4,-3.4,{w:3.4,d:2.2,h:2.85,base:0xc6c3ba,accent:0x1b4f93})
+ m.barrier(-4.4,-2,1,3.2);m.barrier(4.4,-2,-1,3.2)
+ m.bollards(-11.5,-5.8,4,4);m.bollards(5.8,11.5,4,4)
+ m.register('부산대학교 정문',5,22)
+})
 
 // 403 10.16기념관: 짙은 청록 유리 상자, 붉은 문, 위쪽 파란 전광판
 designs[0]=k=>{

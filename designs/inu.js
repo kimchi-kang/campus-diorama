@@ -6,7 +6,34 @@ land.rise={19:[2.1,'concrete'],20:[1.7,'concrete'],2:[2.2,'stone'],18:[1.5,'gras
 land.dirt={0:1};land.court={10:[0x3f8059,0x3f8059],13:[0x3f8059,0x3f8059]}
 land.hedge=.36;land.sign='#24489c';land.edgeLine=true;land.nets=[18]
 land.trees=()=>Object.keys(land.rise).flatMap(i=>{const p=D.buildings[i][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),out=[];for(let n=0;n<140&&out.length<22;n++){const x=lerp(Math.min(...xs)-17,Math.max(...xs)+17,rand()),z=lerp(Math.min(...zs)-17,Math.max(...zs)+17,rand()),d=inside(p,x,z)?0:edgeDistance(p,x,z);if(d>5&&d<16)out.push([x,z])}return out})
-land.extra=[()=>portal(66,-236,-2.356)]
+land.gateZones.push([391.9,-54.9,18])
+land.extra=[()=>portal(66,-236,-2.356),()=>{
+ // 인천대학교 송도캠퍼스 정문(아카데미로 119): 개방형 화강석·알루미늄 사인월과 3D INU 블루·골드 레터링 조형물
+ const g=gateFrame(391.9,-54.9,.932)
+ g.pads(5.5,17,13,0xc8c7c0)
+ // 좌측: 길게 뻗은 모던 화강석·알루미늄 사인월
+ g.put(-11.4,1.0,0,10.6,.42,1.6,0xa4a6a4)
+ g.put(-11.4,1.0,.42,10.0,2.35,.85,0xd9dbd7)
+ g.put(-11.4,1.0,2.77,10.2,.18,.96,0x24489c)
+ g.put(-6.4,1.0,0,.55,3.2,.95,0xe0a628)
+ g.label(-11.7,1.46,1.62,8.8,1.55,'인천대학교',{sub:'INCHEON NATIONAL UNIVERSITY',color:'#1c3d8a',subColor:'#495664',mainPx:128,subPx:46})
+ g.label(-11.7,.54,1.62,8.8,1.55,'인천대학교',{sub:'INCHEON NATIONAL UNIVERSITY',color:'#1c3d8a',subColor:'#495664',mainPx:128,subPx:46,flip:true})
+ // 우측: 3D 입체 "I N U" 대형 블루·골드 영문 조형물(화강석 좌대 위)
+ g.put(10.8,1.4,0,8.2,.52,2.2,0xb4b6b2)
+ // I
+ g.put(7.8,1.4,.52,.58,2.6,.42,0x24489c);g.put(7.8,1.4,3.12,.58,.32,.42,0xe0a628)
+ // N
+ g.put(9.7,1.4,.52,.48,2.85,.42,0x24489c);g.put(11.3,1.4,.52,.48,2.85,.42,0x24489c)
+ g.bar([9.7,1.4,3.15],[11.3,1.4,.75],.42,0x24489c,.42)
+ // U
+ g.put(12.7,1.4,.92,.48,2.45,.42,0x24489c);g.put(14.1,1.4,.92,.48,2.45,.42,0x24489c)
+ g.put(13.4,1.4,.52,1.88,.48,.42,0x24489c)
+ // 현대식 유리 관제 부스, 차량 차단기, 볼라드
+ g.booth(10.6,-3.8,{w:3.6,d:2.3,h:2.9,base:0xc4c8ca,accent:0x24489c})
+ g.barrier(-5.4,-2,1,3.6);g.barrier(5.4,-2,-1,3.6)
+ g.bollards(-16,-7,5.2,5);g.bollards(7,15.5,5.2,5)
+ g.register('인천대학교 정문',4.2,24)
+}]
 const TRAVERTINE=0xc9ab8e,STONE=0xb9b5ad,ALU=0xb4bcc1,RED=0x96432f
 // 벽에 덧붙인 얇은 유리 띠나 패널
 const strip=(k,j,s0,s1,y0,y1,text,out=.16,poly)=>k.mass(k.rect(j,s0,s1,out,-.4,poly),y0,y1,text,{cope:null})

@@ -12,11 +12,44 @@ land.court={19:[0x9a8f8c,0x8f8784]};for(const i of [49,51,52,54,55,57,58,60,61,6
 const redbrick=(k,h,o={})=>std(k,h,'brick',{cope:0x9a7468,face:'wide',...o})
 const mark=(k,j,s,y,t,c=RED,size=1.6)=>k.sign(j,s,.16,y,t,size,c)
 
-// 정문: 화강석을 세 겹으로 물린 오각 문. 0번 파빌리온과 함께 짓는다
-const mainGate=(x,z,r,W)=>{const C=Math.cos(r),S=Math.sin(r);for(let i=0;i<3;i++){const o=(i-1)*2.2,w=W/2-i*1.1,h=8.6-i*.7,t=13.6-i*1.1,at=(u,y)=>[x+u*C+o*S,level(x,z)+y,z-u*S+o*C],c=[0xd2c6b6,0xc8bcab,0xbdb1a1][i];beam(at(-w,-1),at(-w,h),1.7,c);beam(at(w,-1),at(w,h),1.7,c);beam(at(-w,h-.4),at(0,t),1.7,c);beam(at(w,h-.4),at(0,t),1.7,c)}}
+// 충남대학교 정문: 화강석 블록을 세 겹으로 물린 웅장한 오각 문주·보행 게이트·경비실·차량 차단기(2026년 9월 로드뷰 반영)
+land.gateZones.push([-143,676,18])
+const mainGate=(x,z,r,W)=>{
+ const g=gateFrame(x,z,r)
+ g.pads(W/2-3.4,W/2+5.6,11,0xc8c3b8)
+ // 세 겹의 오각 화강석 문주(따뜻한 베이지 화강석 블록과 수평 줄눈·기단)
+ for(let i=0;i<3;i++){
+  const o=(i-1)*2.45,w=W/2-i*1.15,h=8.8-i*.65,t=14.0-i*1.1,c=[0xd5c9b8,0xc9bdac,0xbeb2a2][i]
+  for(const s of [-1,1]){
+   g.put(s*w,o,0,2.3,.55,2.2,0xa79e90)
+   g.put(s*w,o,.55,1.85,h-.55,1.75,c)
+   for(let y=1.2;y<h-.3;y+=.85)g.put(s*w,o,y,1.89,.045,1.79,0x999083)
+  }
+  g.bar([-w,o,h-.35],[0,o,t],1.85,c,1.75)
+  g.bar([w,o,h-.35],[0,o,t],1.85,c,1.75)
+  g.put(0,o,t-.55,2.4,1.15,1.82,c)
+ }
+ // 겹 문주들을 묶는 측면 수평 화강석 띠와 외측 교명 석벽(우측 파빌리온 간격 확보)
+ for(const s of [-1,1]){
+  g.put(s*(W/2-1.15),0,4.2,1.6,.55,6.8,0xc2b6a6)
+  const wx=s<0?-(W/2+3.6):(W/2+2.4),ww=s<0?5.0:3.0
+  g.put(wx,0,0,ww,2.1,.85,0xcfc4b4)
+  g.put(wx,0,2.1,ww+.1,.16,.96,0x24467e)
+ }
+ g.label(-(W/2+3.6),.46,1.18,4.4,1.2,'충남대학교',{sub:'CHUNGNAM NATIONAL UNIVERSITY',color:'#24467e',subColor:'#494e54',mainPx:118,subPx:40})
+ g.label(-(W/2+3.6),-.46,1.18,4.4,1.2,'충남대학교',{sub:'CHUNGNAM NATIONAL UNIVERSITY',color:'#24467e',subColor:'#494e54',mainPx:118,subPx:40,flip:true})
+ g.label(W/2+2.4,.46,1.18,2.6,1.2,'CNU',{sub:'충남대',color:'#24467e',subColor:'#494e54',mainPx:148,subPx:60})
+ g.label(0,3.4,11.9,6.8,1.35,'충남대학교',{bg:'#24467e',color:'#f4f2eb',mainPx:136})
+ g.label(0,-3.4,11.9,6.8,1.35,'충남대학교',{bg:'#24467e',color:'#f4f2eb',mainPx:136,flip:true})
+ // 유리 경비실·차량 차단기·볼라드
+ g.booth(W/2-3.4,-4.6,{w:3.4,d:2.2,h:2.85,base:0xc9bdac,accent:0x24467e})
+ g.barrier(-6.2,-2.6,1,3.6);g.barrier(6.2,-2.6,-1,3.6)
+ g.bollards(-W/2-5.5,-W/2+1,5.2,4);g.bollards(W/2-1,W/2+3.6,5.2,3)
+ g.register('충남대학교 정문',14.5,28)
+}
 // 0 CNU 파빌리온: 얇은 처마와 화강석 기둥의 유리 단층
-designs[0]=k=>{k.mass(k.p,0,4,{all:'smoke/shop/4',2:'travertine/blank',6:'travertine/blank'},{cope:null});k.mass(k.p,4,4.7,'conc/blank',{eave:1.3,eaveColor:0xb9b1a6,thick:.7,cope:null});k.columns(1,[-8,-3,2,7],1,0,4,.7,0xc6bbab,false);k.door(1,4,0,{w:3.6,h:2.8,canopy:0,known:true,path:8});k.door(9,0,0,{w:3,h:2.8,canopy:0,path:6});k.sign(1,-3,1.4,4.05,'CNU PAVILION',.5,'#4b4038');back(k,3,0)
- land.gateDone||(land.gateDone=1,mainGate(-143,676,-.115,27))}
+designs[0]=k=>{k.mass(k.p,0,4,{all:'smoke/shop/4',2:'travertine/blank',6:'travertine/blank'},{cope:null});k.mass(k.p,4,4.7,'conc/blank',{eave:1.3,eaveColor:0xb9b1a6,thick:.7,cope:null});k.columns(1,[-8,-3,2,7],1,0,4,.7,0xc6bbab,false);k.door(1,4,0,{w:3.6,h:2.8,canopy:0,known:true,path:8});k.door(9,0,0,{w:3,h:2.8,canopy:0,path:6});k.sign(1,-3,1.4,4.05,'CNU PAVILION',.5,'#4b4038');back(k,3,0)}
+land.extra.push(()=>mainGate(-143,676,-.115,27))
 // 1 생명시스템과학대학: 주황 벽돌과 붉은 벽돌이 맞물린 4층, 크림색 낮은 현관
 designs[1]=k=>{std(k,15.4,'orange',{face:'pair',step:3.8,short:11,end:'sparse',cope:0xb58a78,band:0xcfa793,more:{15:'brick/pair/3.8',25:'brick/pair/3.8',27:'brick/pair/3.8'}});k.mass(k.rect(24,-5.4,5.4,5,0),0,4.4,{all:'cream/shop/4.4'},{cope:0xe2dcc9});k.door(24,0,5,{w:4.4,h:2.9,canopy:2,known:true,path:7});mark(k,24,0,13.4,'N11',NAVY);strip(k,2,-3,3,.2,16.4,'smoke/cwband/3.8',.4);gate(k,2,-12,'생명시스템과학대학',LINT,10,4.4);k.door(5,0,0,{w:3.4,canopy:2.2});back(k,10,4);back(k,15,0)}
 // 2 수의과대학: 붉은 벽돌 4층, 서쪽 끝 흰 발코니 계단

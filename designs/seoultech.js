@@ -6,6 +6,31 @@ const strip=(k,j,s0,s1,y0,y1,text,out=.18,poly)=>k.mass(k.rect(j,s0,s1,out,-.4,p
 const WHITE=0xe4e6e3,STEEL=0x69747b
 // 대운동장: 붉은 육상 트랙 안의 인조잔디 축구장
 D.areas[4][0]='grass';D.areas.push(['pitch',[[-80,-48],[80,-48],[80,48],[-80,48]].map(([a,b])=>[-79-a*.222+b*.975,322+a*.975+b*.222]),'running']);stadium(D.areas.length-1,8,{lanes:6})
+// 서울과학기술대학교 정문(SEOULTECH Front): 2026 개방형 광장과 직선 향학로, 현대식 석재·철골 사인월과 파일론
+land.gateZones.push([-192,226,18])
+land.extra.push(()=>{
+ const g=gateFrame(-192,226,-.92)
+ g.put(-18.6,1.0,.04,11.6,.14,10,0xc8c5bc)
+ g.put(12.2,1.0,.04,11.2,.14,10,0xc8c5bc)
+ // 좌측 보행 광장: 길게 뻗은 밝은 화강석·짙은 회색 금속 사인월("서울과학기술대학교 SEOULTECH")
+ g.put(-18.6,1.0,0,9.4,.42,1.5,0xa6a49d)
+ g.put(-18.6,1.0,.42,8.8,2.2,.92,0xd8d6ce)
+ g.put(-18.6,1.0,2.62,9.0,.24,1.08,0x343a40)
+ g.put(-23.0,1.0,0,.45,2.9,1.1,0xbe2a33)
+ g.label(-18.4,1.49,1.52,7.8,1.55,'서울과학기술대학교',{sub:'SEOULTECH · SEOUL NAT’L UNIV. OF SCIENCE & TECH',color:'#1c2836',subColor:'#be2a33',mainPx:118,subPx:42})
+ g.label(-18.4,.51,1.52,7.8,1.55,'서울과학기술대학교',{sub:'SEOULTECH',color:'#1c2836',subColor:'#be2a33',mainPx:118,subPx:54,flip:true})
+ // 우측: 랜드마크 수직 사인 파일론(7.4m)과 낮게 뻗은 오픈 플라자 화단·벤치벽
+ g.put(8.4,.8,0,1.5,7.4,.75,0x2d353c)
+ g.put(9.18,.8,0,.22,7.4,.78,0xbe2a33)
+ g.label(8.4,1.21,5.2,1.3,2.4,'ST',{color:'#ffffff',mainPx:160})
+ g.label(8.4,1.21,2.6,1.25,1.1,'SEOULTECH',{color:'#d8dde0',mainPx:46})
+ g.put(12.4,1.2,0,6.6,.72,1.6,0xcbc8bf);g.put(12.4,1.2,.72,6.4,.12,1.2,0x8b6747)
+ // 현대식 유리 경비실과 보차분리 볼라드·차량 차단기
+ g.booth(11.4,-3.2,{w:3.8,d:2.4,h:2.9,base:0x394046,roof:0x2d343a,accent:0xbe2a33})
+ g.barrier(-5.4,-2,1,3.2);g.barrier(5.4,-2,-1,3.2)
+ g.bollards(-22.5,-14.5,5.0,5);g.bollards(7.8,15.8,5.0,5)
+ g.register('서울과학기술대학교 정문',7.6,22)
+})
 
 // 100주년기념관. 북쪽 석재 기단과 환기 루버, 상부 유리
 designs[0]=k=>{

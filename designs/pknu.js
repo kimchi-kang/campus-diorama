@@ -5,13 +5,38 @@ const {E,holes,strip,bands,piers,pipes,stilts}=kit
 const WHITE=0xe6e6e1,GRAN=0xc2beb4,CREAM=0xe0d8c4,RED=0xc0343f,NAVY=0x6480a6
 land.hedge=.5;land.sign='#1f4f94';land.avenue=8.5
 {const f=stadium(30,25,{});land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f.cv+b)*f.c];for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])lightTower(...at(a*(f.tall?f.W+1:f.H*.6),b*(f.tall?f.H*.6:f.W+1)))})}
-// 정문 원형 교차로의 흰 아치탑과 종, 본부 앞 화단
+// 정문 원형 교차로의 흰 아치탑과 종, 본부 앞 화단, 그리고 용소로 개방형 정문(2025년 로드뷰 확인: 경사 현무암 석벽·유리 조명박스·코르텐강 사인)
+land.gateZones.push([-318,23.8,19])
 land.extra.push(()=>{
  const x=-69.5,z=-2,y=island(x,z,11,{tree:false,n:22})
  for(const s of [-1,1])for(let i=0;i<12;i++){const a=i/12,b=(i+1)/12;beam([x,y+a*21,z+s*(4.4-a*.9)],[x,y+b*21,z+s*(4.4-b*.9)],1.7-a*.4,0xeceae4,1.25-a*.3)}
  for(let i=0;i<14;i++){const a=i/14*Math.PI,b=(i+1)/14*Math.PI;beam([x,y+21+Math.sin(a)*4.2,z+Math.cos(a)*3.5],[x,y+21+Math.sin(b)*4.2,z+Math.cos(b)*3.5],1.3,0xeceae4,1)}
  part(x,y+17.6,z,1.7,1.9,1.7,0x9a8350,0,pole);beam([x,y+20,z-3.4],[x,y+20,z+3.4],.35,0xd8d6cf)
  island(-168,-15,8.5,{tree:true,n:18})
+ // 용소로 개방형 정문 광장: 문주 없이 낮게 솟아오르는 흑회색 현무암 경사벽과 반투명 조명창, 코르텐강 사인월
+ const g=gateFrame(-318,23.8,-1.473)
+ g.pads(5.5,17.5,12.5,0xc7c6bf)
+ // 양쪽 현무암 경사 석벽(안쪽으로 갈수록 완만하게 높아지는 2025 로드뷰 실물 비례)
+ for(const s of [-1,1]){
+  for(let i=0;i<9;i++){
+   const h=1.05+i*.22,u=s*(16.2-i*1.12)
+   g.put(u,.8,0,1.18,h,.78,i%2?0x505355:0x4a4d4f)
+   if(i>=1&&i<=7)g.put(u,1.22,.56,.42,.42,.08,0xd7e7e4)
+  }
+  // 입구 모서리의 둥글게 휘어진 교명 석벽
+  g.put(s*6.4,.6,0,2.2,2.95,.95,0x484b4d)
+  g.put(s*6.4,.6,2.95,2.25,.12,1.02,0x6e7275)
+ }
+ // 코르텐강(내후성 강판) 포인트 월과 학교 교명
+ g.put(9.2,-2.6,0,5.2,2.4,.55,0x8a4d36)
+ g.label(9.2,-2.28,1.35,4.6,1.35,'국립부경대학교',{sub:'PUKYONG NATIONAL UNIVERSITY',color:'#f4efe6',subColor:'#e6d4c6',mainPx:110,subPx:42})
+ g.label(9.2,-2.92,1.35,4.6,1.35,'국립부경대학교',{sub:'PUKYONG NATIONAL UNIVERSITY',color:'#f4efe6',subColor:'#e6d4c6',mainPx:110,subPx:42,flip:true})
+ g.label(-6.4,1.12,2.05,2.05,.95,'부경대학교',{sub:'PKNU',color:'#dfe3e5',subColor:'#b9c4cc',mainPx:96,subPx:54})
+ g.label(6.4,1.12,2.05,2.05,.95,'국립부경대',{sub:'PKNU',color:'#dfe3e5',subColor:'#b9c4cc',mainPx:96,subPx:54})
+ // 스마트 차량 관제 차단기와 화강석 볼라드
+ g.barrier(-4.8,-1.8,1,3.4);g.barrier(4.8,-1.8,-1,3.4)
+ g.bollards(-15,-7.5,4.6,5);g.bollards(7.5,15,4.6,5)
+ g.register('국립부경대학교 정문',4.2,22)
 })
 
 // 가온관: 흰 석재판 저층부 위에 파란 유리 고층부가 얹혀 있다

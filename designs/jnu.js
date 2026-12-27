@@ -12,6 +12,47 @@ land.trees=()=>[[403,133],[407,139],[401,139],[408,133],[366,186],[373,191],[369
 land.rise={36:[2.4,'grass'],22:[2,'grass'],31:[2.2,'grass'],32:[1.8,'grass'],37:[1.4,'stone'],24:[1.6,'grass'],99:[1.2,'boulder'],27:[1.2,'stone'],48:[.8,'boulder'],11:[1.6,'stone'],30:[1.2,'grass'],13:[1.4,'concrete']}
 {const lights=(f)=>land.extra.push(()=>{const at=(a,b)=>[(f.cu+a)*f.c+(f.cv+b)*f.s,-(f.cu+a)*f.s+(f.cv+b)*f.c];for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]])lightTower(...at(a*(f.tall?f.W+1:f.H*.6),b*(f.tall?f.H*.6:f.W+1)))});lights(stadium(120,118,{lanes:6}));stadium(28,undefined,{lanes:4,pad:3})}
 const redbrick=(k,h,o={})=>std(k,h,'brick',{cope:0x9a7468,face:'wide',...o})
+// 전남대학교 정문(1996 현대 추상 장승 4기둥 + 5·18 사적 제1호 기념비·보존 구 철문)
+land.gateZones.push([-64.5,369,18])
+land.extra.push(()=>{
+ const g=gateFrame(-64.5,369,-.349)
+ g.pads(4.2,15.5,12.5,0xc4bfb4)
+ // 추상 장승 4기둥(좌우 각 2기씩): 화강석 기단 + 은회색 금속 파이프·강판 기둥과 장승 관모
+ for(const s of [-1,1]){
+  for(const [u,h,r0] of [[s*6.4,8.6,.56],[s*10.4,6.9,.46]]){
+   g.put(u,0,0,r0*3.4,.55,r0*3.4,0xa5a299)
+   g.put(u,0,.55,r0*2.6,.4,r0*2.6,0xbab7ae)
+   // 장승 주 기둥(원통형 은회색 스틸 + 세로 리브 4개)
+   g.put(u,0,.95,r0*1.75,h-2.1,r0*1.75,0x9fa7ac,pole)
+   for(const a of [0,1,2,3])g.put(u+Math.cos(a*1.57)*r0*.88,Math.sin(a*1.57)*r0*.88,1.1,.14,h-2.4,.14,0x778086)
+   // 장승 추상 얼굴·관모(계단형 금속·석재 갓)
+   g.put(u,0,h-1.2,r0*2.3,.24,r0*2.3,0x677076)
+   g.put(u,0,h-.95,r0*1.55,.95,r0*1.55,0xb8c0c4)
+   g.put(u,0,h,.34,r0*2.2,r0*2.2,0x555e64)
+   g.put(u,0,h-.05,r0*2.6,.22,r0*2.6,0x7f888e)
+  }
+  // 교명 석재 사인월
+  g.put(s*8.4,0,0,2.8,1.9,.65,0xc7c4bc)
+ }
+ g.label(-8.4,.36,1.15,2.55,1.15,'전남대학교',{sub:'CHONNAM NAT’L UNIV.',color:'#1f5a3a',subColor:'#2f3a34',mainPx:112,subPx:40})
+ g.label(-8.4,-.36,1.15,2.55,1.15,'전남대학교',{sub:'CHONNAM NAT’L UNIV.',color:'#1f5a3a',subColor:'#2f3a34',mainPx:112,subPx:40,flip:true})
+ g.label(8.4,.36,1.15,2.55,1.15,'CNU',{sub:'진리 · 창조 · 봉사',color:'#1f5a3a',subColor:'#39473e',mainPx:142,subPx:48})
+ // 5·18 사적 제1호 기념 표지석(횃불 조형 화강석비)과 보존된 옛 철제 교문 한 짝
+ g.put(-13.4,2.4,0,2.6,.42,1.6,0x9e9b93)
+ g.put(-13.4,2.4,.42,1.55,2.4,.42,0xbcb9b0)
+ g.put(-13.4,2.4,2.82,.42,.95,.42,0x7f6542,pole)
+ g.put(-13.4,2.4,3.75,.52,.55,.52,0xb3783e,ball)
+ g.label(-13.4,2.64,1.65,1.35,1.65,'5·18 사적 제1호',{sub:'전남대학교 정문',bg:'#3a3d3c',color:'#f0eadb',subColor:'#d5cebe',mainPx:92,subPx:54})
+ // 옛 철제 교문 보존부(검은 철살 문짝)
+ g.put(-13.4,-1.2,0,.35,2.4,.35,0x2e3235)
+ for(let i=0;i<7;i++)g.put(-13.4+.35+i*.32,-1.2,.25,.05,1.9,.05,0x2b3033)
+ g.put(-12.3,-1.2,.25,2.2,.08,.08,0x2b3033);g.put(-12.3,-1.2,2.1,2.2,.08,.08,0x2b3033)
+ // 경비실·차량 차단기·볼라드
+ g.booth(12.2,-3.4,{w:3.4,d:2.2,h:2.85,base:0xc4c1b8,accent:0x1f5a3a})
+ g.barrier(-4.8,-2,1,3.2);g.barrier(4.8,-2,-1,3.2)
+ g.bollards(-14,-7.5,4.8,4);g.bollards(7.5,14,4.8,4)
+ g.register('전남대학교 정문',9.2,24)
+})
 
 // 0 학생군사교육단: 황갈색 벽돌 3층
 designs[0]=k=>{std(k,11.8,'orange',{face:'pair',short:10,cope:0xb58a78,band:0xcfa793});gate(k,0,-2,'학생군사교육단',GRAN,7.6,3.6);back(k,2);k.sign(1,0,.12,10.4,'ROTC',1.2)}

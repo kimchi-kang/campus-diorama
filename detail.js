@@ -183,45 +183,64 @@ function addEntrance({name,door,at,y,r,sign,len,style}){
 
 // Pavement cross sections follow the elevation grid. Distances are metres.
 function streets(){
- const group=new T.Group()
+ const group=new T.Group(),walkGround=new T.Group()
  const textures=[]
+ const offsets=[-2,-1,-1,0,-2,-4,-4,-1,-1]
  for(let kind=0;kind<9;kind++){
  const ctx=surface(512)
- ctx.fillStyle=['#625f5a','#bdb5a8','#bd927d','#6f7f4b','#999891','#e9e7df','#d9a72c','#a08a66','#a9644e'][kind];ctx.fillRect(0,0,512,512)
+ ctx.fillStyle=['#555758','#beb7ab','#bd927d','#667a44','#9b9a92','#f2f1eb','#e2ae26','#a28a64','#a9644e'][kind];ctx.fillRect(0,0,512,512)
+ if(kind===0){
+  // 아스팔트 골재와 미세 주행 흔적
+  for(let i=0;i<18000;i++){ctx.fillStyle=pick(['#3e404238','#6c6f7230','#4a4c4e44','#7b7d7f22']);const q=1+rand()*2.2;ctx.fillRect(rand()*512,rand()*512,q,q)}
+  ctx.fillStyle='#3d3f4118';ctx.fillRect(96,0,84,512);ctx.fillRect(332,0,84,512)
+ }
  if(kind===1||kind===2){
  const sx=kind===1?64:26,sy=kind===1?32:13
- ctx.fillStyle=kind===1?'#8b8880':'#8f7568';ctx.fillRect(0,0,512,512)
+ ctx.fillStyle=kind===1?'#848179':'#8b7063';ctx.fillRect(0,0,512,512)
  for(let j=0;j<512;j+=sy)for(let i=-sx;i<512;i+=sx){
- ctx.fillStyle=pick(kind===1?['#c2beb2','#b9b6aa','#d2cbc2','#aaa89f','#c7c4be']:['#a97f6d','#a68271','#ab8877','#9c7464','#a47a69'])
- ctx.fillRect(i+j/sy%2*sx/2,j,sx-1,sy-1)
+ ctx.fillStyle=pick(kind===1?['#c4c0b4','#b9b5a9','#d2cbc1','#aeaba1','#c8c4bc']:['#ab816f','#a58170','#ad8978','#9c7464','#a67c6b'])
+ ctx.fillRect(i+j/sy%2*sx/2,j,sx-2,sy-2)
  }}
- if(kind===7)for(let i=0;i<9000;i++){ctx.fillStyle=pick(['#8b7654','#b39c76','#7d6a4c','#c2ae88','#6d5d43']);const q=1+rand()*3;ctx.fillRect(rand()*512,rand()*512,q,q)}
- if(kind===8){ctx.fillStyle='#8d7a6e';ctx.fillRect(0,0,512,512);for(let j=0;j<512;j+=13)for(let i=-26;i<512;i+=26){ctx.fillStyle=pick(['#a8705d','#a36a58','#ae7864','#9b6452','#aa7361']);ctx.fillRect(i+j/13%2*13,j,25,12)}}
- if(kind===3)for(let i=0;i<20000;i++){
+ if(kind===4){
+ // 화강석 경계석 줄눈(약 1m 간격)
+ ctx.fillStyle='#787670';for(let j=0;j<512;j+=128)ctx.fillRect(0,j,512,3)
+ for(let i=0;i<6000;i++){ctx.fillStyle=pick(['#b5b3aa33','#76756f33','#d6d4cc28']);ctx.fillRect(rand()*512,rand()*512,2,2)}
+ }
+ if(kind===7){
+ for(let i=0;i<12000;i++){ctx.fillStyle=pick(['#8b7654','#b8a17a','#7d6a4c','#c6b28c','#6d5d43']);const q=1+rand()*3;ctx.fillRect(rand()*512,rand()*512,q,q)}
+ ctx.fillStyle='#c9b69222';ctx.fillRect(156,0,200,512)
+ }
+ if(kind===8){ctx.fillStyle='#867064';ctx.fillRect(0,0,512,512);for(let j=0;j<512;j+=13)for(let i=-26;i<512;i+=26){ctx.fillStyle=pick(['#ab715e','#a36a58','#b07965','#9b6452','#aa7361']);ctx.fillRect(i+j/13%2*13,j,24,11)}}
+ if(kind===3)for(let i=0;i<24000;i++){
  ctx.fillStyle=pick(['#46572a','#5f7236','#8f9c58','#7c8a45','#546830']);ctx.fillRect(rand()*512,rand()*512,1,4)
  }
  const data=ctx.getImageData(0,0,512,512)
  for(let i=0;i<data.data.length;i+=4){
- const f=(rand()+rand()-1)*(kind===0?58:25)
- for(let c=0;c<3;c++)data.data[i+c]+=f
+ const f=(rand()+rand()-1)*(kind===0?44:kind===5||kind===6?14:24)
+ for(let c=0;c<3;c++)data.data[i+c]=clamp(data.data[i+c]+f,0,255)
  }
  ctx.putImageData(data,0,0)
  const tex=texture(ctx)
- textures.push(matte(new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.025,side:T.DoubleSide,roughness:.89})))
+ const po=offsets[kind]
+ const matOpt={map:tex,side:T.DoubleSide,roughness:kind===5||kind===6?.82:.9,polygonOffset:po!==0,polygonOffsetFactor:po,polygonOffsetUnits:po}
+ if(kind===0||kind===1||kind===2||kind===8){matOpt.bumpMap=tex;matOpt.bumpScale=.024}
+ textures.push(matte(new T.MeshStandardMaterial(matOpt)))
  }
  const strips=Array.from({length:9},()=>({xyz:[],uv:[]}))
- // skip(x,z)가 참인 구간은 만들지 않는다. 넓은 면은 2m 폭으로 나눠 지형을 따라가게 한다.
+ // skip(x,z)가 참이거나 캠퍼스 경계 바깥인 구간은 만들지 않는다. 넓은 면은 2m 폭으로 나눠 지형을 따라가게 한다.
  function strip(a,b,w1,w2,h1,h2,kind,dist=0,skip=null){
  const [x,z]=a,[u,v]=b,L=Math.hypot(x-u,z-v)
  if(L<.01)return
- const count=Math.ceil(L/(skip||GN>400?.9:2.4)),dx=(z-v)/L,dz=(u-x)/L,cols=Math.max(1,Math.ceil(Math.abs(w2-w1)/2))
+ const count=Math.ceil(L/(skip?1.8:GN>400?2.4:3.2)),dx=(z-v)/L,dz=(u-x)/L,cols=Math.max(1,Math.ceil(Math.abs(w2-w1)/2.6))
  const {xyz,uv}=strips[kind]
  const point=(i,w,h)=>{
  const q=lerp(x,u,i/count)+w*dx,r=lerp(z,v,i/count)+w*dz
  xyz.push(q,level(q,r)+h,r);uv.push((w+h)/4,(dist+i*L/count)/4)
  }
  for(let i=0;i<count;i++){
- if(skip){const m=(w1+w2)/2,t=(i+.5)/count;if(skip(lerp(x,u,t)+m*dx,lerp(z,v,t)+m*dz))continue}
+ const m=(w1+w2)/2,t=(i+.5)/count,mx=lerp(x,u,t)+m*dx,mz=lerp(z,v,t)+m*dz
+ if(!inside(D.edge,mx,mz))continue
+ if(skip&&skip(mx,mz))continue
  for(let c=0;c<cols;c++){
  const p=lerp(w1,w2,c/cols),q=lerp(w1,w2,(c+1)/cols),e=lerp(h1,h2,c/cols),f=lerp(h1,h2,(c+1)/cols)
  point(i,p,e);point(i,q,f);point(i+1,p,e)
@@ -252,14 +271,21 @@ function streets(){
  strip(a,b,edge,edge+.18*sign,.23,.23,4,dist,busy)
  strip(a,b,t,t,-.1,.21,4,dist,busy)
  }
- // 중앙선과, 보행로가 차도를 건너는 곳의 횡단보도
- if(w>=7||w>=5&&far)strip(a,b,-.07,.07,.1,.1,6,dist,busy)
- if(land.edgeLine&&w>=5)for(const sign of [-1,1])strip(a,b,sign*(half-.32)-.06,sign*(half-.32)+.06,.1,.1,6,dist,busy)
+ // 중앙선(넓은 도로는 황색 복선)과 길가장자리선
+ if(w>=7){
+  strip(a,b,-.2,-.07,.108,.108,6,dist,busy)
+  strip(a,b,.07,.2,.108,.108,6,dist,busy)
+  for(const sign of [-1,1])strip(a,b,sign*(half-.28)-.06,sign*(half-.28)+.06,.106,.106,land.edgeLine?6:5,dist,busy)
+ }else if(w>=5&&far){
+  strip(a,b,-.08,.08,.108,.108,6,dist,busy)
+  if(land.edgeLine)for(const sign of [-1,1])strip(a,b,sign*(half-.3)-.06,sign*(half-.3)+.06,.106,.106,6,dist,busy)
+ }
  dist+=l
  }
  // 굽은 구간의 이음매를 메운다.
  if(!foot)for(let i=1;i<p.length-1;i++){
  const [x,z]=p[i]
+ if(!inside(D.edge,x,z))continue
  for(let k=0;k<12;k++){
  const q=[0,1].map(o=>[x+half*Math.cos((k+o)*Math.PI/6),z+half*Math.sin((k+o)*Math.PI/6)])
  for(const [u,v] of [[x,z],q[1],q[0]]){strips[0].xyz.push(u,level(u,v)+.083,v);strips[0].uv.push(u/4,v/4)}
@@ -275,11 +301,24 @@ function streets(){
  const [a,b]=p[i-1],[c,d]=p[i],[e,f]=q[j-1],[g,h]=q[j],den=(c-a)*(h-f)-(d-b)*(g-e)
  if(Math.abs(den)<1e-6)continue
  const t=((e-a)*(h-f)-(f-b)*(g-e))/den,s=((e-a)*(d-b)-(f-b)*(c-a))/den,l=Math.hypot(g-e,h-f)
- if(t<0||t>1||s<0||s>1||l<4)continue
- const x=lerp(a,c,t),z=lerp(b,d,t),dx=(g-e)/l*1.6,dz=(h-f)/l*1.6
- if(crossings.some(k=>Math.hypot(k[0]-x,k[1]-z)<14))continue
- crossings.push([x,z,(g-e)/l,(h-f)/l,rw])
- for(let o=-rw/2+.35;o<rw/2-.4;o+=.95)strip([x-dx,z-dz],[x+dx,z+dz],o,o+.5,.108,.108,5)
+ if(t<-.06||t>1.06||s<0||s>1||l<2.6)continue
+ const x=lerp(a,c,clamp(t,0,1)),z=lerp(b,d,clamp(t,0,1)),ux=(g-e)/l,uz=(h-f)/l,dx=ux*1.7,dz=uz*1.7
+ if(!inside(D.edge,x,z)||crossings.some(k=>Math.hypot(k[0]-x,k[1]-z)<13))continue
+ crossings.push([x,z,ux,uz,rw])
+ // 횡단보도 흰 줄무늬
+ for(let o=-rw/2+.35;o<rw/2-.4;o+=.92)strip([x-dx,z-dz],[x+dx,z+dz],o,o+.48,.115,.115,5)
+ // 양쪽 정지선(진입 차로 앞)
+ for(const dir of [-1,1]){
+  const sx=x+ux*dir*2.75,sz=z+uz*dir*2.75
+  if(Math.hypot(sx-e,sz-f)>1&&Math.hypot(sx-g,sz-h)>1&&!onLane(sx,sz,-1,-rw*.3)){
+   strip([sx-ux*.2,sz-uz*.2],[sx+ux*.2,sz+uz*.2],-rw/2+.35,rw/2-.35,.113,.113,5)
+  }
+ }
+ // 캠퍼스 주요 횡단보도 앞 과속방지턱(노랑-검정 사선)
+ if(rw>=7&&l>16&&s>.22&&s<.78){
+  const bx=x-ux*5.6,bz=z-uz*5.6
+  for(let o=-rw/2+.4,k=0;o<rw/2-.4;o+=.7,k++)strip([bx-ux*.55,bz-uz*.55],[bx+ux*.55,bz+uz*.55],o,Math.min(o+.7,rw/2-.4),.135,.135,k%2?0:6)
+ }
  }}}
  streets.crossings=crossings
  for(const target of targets){
@@ -288,7 +327,7 @@ function streets(){
  let length=(hq||target.library)?Math.hypot(target.entry[0]-target.door[0],target.entry[1]-target.door[1])+4:8
  if(!hq&&!target.library)for(let q=1.5;q<length;q+=.5)if(onRoad(...at(0,q)))length=q
  const a=at(0,0),b=at(0,length)
- for(let j=-w;j<w;j+=2)strip(a,b,j,Math.min(j+2,w),.112,.112,1,0,(x,z)=>onRoad(x,z))
+ for(let j=-w;j<w;j+=2)strip(a,b,j,Math.min(j+2,w),.072,.072,1,0)
  if(hq){
  for(const side of [-1,1]){
  const x=w*side
@@ -307,9 +346,9 @@ function streets(){
  if(!xyz.length)return
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals()
- const mesh=new T.Mesh(geo,textures[i]);mesh.receiveShadow=true;mesh.castShadow=i===4;group.add(mesh)
+ const mesh=new T.Mesh(geo,textures[i]);mesh.receiveShadow=true;mesh.castShadow=false;if(i===4)group.curbs=mesh;group.add(mesh)
  })
- // 캠퍼스 경계 밖도 같은 지형으로 이어 지면이 끊겨 보이지 않게 한다.
+ // 캠퍼스 경계 밖도 같은 지형으로 이어 지면이 끊겨 보이지 않게 한다(걷기 전용).
  const grassMap=textures[3].map.clone();grassMap.repeat.set(S/4,S/4);grassMap.needsUpdate=true
  const field=plane.clone(),tint=new Float32Array(field.attributes.position.count*3)
  for(let i=0;i<tint.length/3;i++){
@@ -317,19 +356,20 @@ function streets(){
  tint[i*3]=.74+.2*n;tint[i*3+1]=.78+.1*n;tint[i*3+2]=.7+.08*n
  }
  field.setAttribute('color',new T.BufferAttribute(tint,3))
- const grass=new T.Mesh(field,matte(new T.MeshStandardMaterial({map:grassMap,roughness:1,vertexColors:true,envMapIntensity:.8})))
- grass.position.y=.004;grass.receiveShadow=true;group.add(grass)
+ const grass=new T.Mesh(field,matte(new T.MeshStandardMaterial({map:grassMap,roughness:1,vertexColors:true,envMapIntensity:.8,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})))
+ grass.position.y=.004;grass.receiveShadow=true;walkGround.add(grass)
  const rimHeight=(level(-half,-half)+level(half,-half)+level(half,half)+level(-half,half))/4
- const beyond=new T.Mesh(new T.RingGeometry(half*.98,S*3,4,1).rotateZ(Math.PI/4),matte(new T.MeshStandardMaterial({color:0x7f8b66,roughness:1})))
- beyond.geometry.dispose();beyond.geometry=new T.PlaneGeometry(S*7,S*7);beyond.rotation.x=-Math.PI/2
- beyond.position.y=Math.min(rimHeight,...D.elev.flat())-1.5;group.add(beyond)
+ const beyond=new T.Mesh(new T.PlaneGeometry(S*7,S*7),matte(new T.MeshStandardMaterial({color:0x7f8b66,roughness:1})))
+ beyond.rotation.x=-Math.PI/2;beyond.position.y=Math.min(rimHeight,...D.elev.flat())-1.5;walkGround.add(beyond)
  for(const [kind,p] of D.areas){
  if(!['pitch','track','water','parking','sand'].includes(kind))continue
  if(kind==='parking'){parkingSurface(p,group);continue}
  if(kind==='pitch'||kind==='track'||kind==='water'&&D.areas.some(a=>a[1]===p&&a.level!==undefined))continue
- group.add(drape(p,({sand:.045})[kind]||.07,4,new T.MeshStandardMaterial({color:kind==='water'?0x3f6a6c:colors[kind],side:T.DoubleSide,roughness:kind==='water'?.08:.95})))
+ group.add(drape(p,({sand:.045})[kind]||.07,4,kind==='water'?waterMaterial(0x28585c,true):new T.MeshStandardMaterial({color:colors[kind],side:T.DoubleSide,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})))
  }
- group.visible=false;model.add(group)
+ walkGround.visible=false;model.add(walkGround)
+ group.walkOnly=walkGround
+ group.visible=true;model.add(group)
  return group
 }
 const libraryPattern={inu:/학산도서관/,cnu:/중앙도서관/,knu:/중앙도서관/,kangwon:/^중앙도서관/,pnu:/^중앙도서관/,pknu:/학술정보관/,seoultech:/도서관\/정보/,jbnu:/^중앙도서관/,jnu:/^중앙도서관/,cbnu:/중앙도서관 신관/}
@@ -496,7 +536,7 @@ function parkingSurface(p,group){
  for(let i=0;i<pix.data.length;i+=4){const a=rand()*28-14;for(let j=0;j<3;j++)pix.data[i+j]+=a}
  c.putImageData(pix,0,0)
  const map=texture(c);map.flipY=false
- parkingSurface.mat=matte(new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.92}))
+ parkingSurface.mat=matte(new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.92,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
  }
  const f=parkingFrame(p)
  group.add(drape(p,.07,5,parkingSurface.mat,(x,z)=>[(x*f.c-z*f.s-f.u0)/2.7,(x*f.s+z*f.c-f.v0)/11]))

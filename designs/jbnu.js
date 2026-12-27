@@ -13,6 +13,15 @@ land.extra.push(()=>{island(-1,384,7.5) // 사회과학대 앞 소나무 회차�
  const x=-414,z=74,y=level(x,z),put=(g,c,o={})=>{const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.6,...o}));m.position.set(x,y,z);m.receiveShadow=true;model.add(m);return m}
  put(new T.CylinderGeometry(13,13,.5,56,1,true),0xb9b6ad,{side:T.DoubleSide});put(new T.RingGeometry(12.4,13.4,56).rotateX(-Math.PI/2).translate(0,.5,0),0xc9c6bd);put(new T.CircleGeometry(12.6,48).rotateX(-Math.PI/2).translate(0,.28,0),0x5f8d99,{roughness:.12,metalness:.25})
  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;part(x+Math.cos(a)*8,y+.2,z+Math.sin(a)*8,.12,.5,.12,0x9aa3a5)}
+ // 전북대학교 한옥 신정문 앞 정문 광장 디테일: 화강석 표지석, 전통 석등, 차량 차단기, 볼라드
+ const g=gateFrame(-202,650,-.62)
+ g.put(15.5,2.0,.04,10.5,.14,8,0xc6c3ba)
+ g.rockSign(15.5,1.6,4.6,1.45,1.35,'전북대학교','JEONBUK NATIONAL UNIVERSITY','#25292d')
+ for(const u of [11.6,19.4]){
+  g.put(u,3.8,0,.85,.42,.85,0xa8a59c);g.put(u,3.8,.42,.38,1.55,.38,0xbdbab1)
+  g.put(u,3.8,1.97,.62,.42,.62,0xf3e8cb);g.put(u,3.8,2.39,.95,.26,.95,0x8f8c84)
+ }
+ g.bollards(11.6,19.4,5.2,4)
 })
 const gate=(k,j,s,name,color=GRAN,w=9,d=4.5,h=3.5)=>{k.porch(j,s,0,{w,d,h,color,text:name});k.door(j,s,0,{w:Math.min(5,w-2.4),h:2.9,canopy:0,known:true,path:6})}
 const register2=(x,y,z,g,color,r)=>{const m=new T.Mesh(g,new T.MeshStandardMaterial({color,roughness:.6}));m.position.set(x,y,z);m.rotation.y=r;m.castShadow=true;model.add(m)}

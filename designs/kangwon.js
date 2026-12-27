@@ -8,6 +8,42 @@ land.hedge=.6;land.sign='#1c4f8f';land.avenue=9;land.bloom=[0xc2608c,0xc24f45,0x
 land.court={6:[0xc48e69,0xcda483],10:[0x44618f,0x5b7a70]}
 land.rise={20:[4.2,'grass'],18:[4.5,'grass'],15:[3.4,'stone'],19:[3.4,'grass'],21:[2.6,'boulder'],38:[4,'grass'],48:[2.4,'concrete'],12:[2.2,'stone'],5:[1,'grass'],42:[1.6,'stone'],50:[2.6,'grass'],69:[.7,'grass']}
 D.areas[32][0]=D.areas[239][0]='grass';stadium(40,0,{})
+// 강원대학교 춘천캠퍼스 정문: 거친 줄눈의 화강석 4문주와 갓석, 보행 상인방, KNU 블루 교명(로드뷰 확인)
+land.gateZones.push([-555,100.5,17])
+land.extra.push(()=>{
+ const g=gateFrame(-555,100.5,-.987)
+ g.pads(4.2,15,11,0xc0bbb0)
+ // 좌우 2쌍(총 4개) 거친 화강석 블록 문주
+ for(const s of [-1,1]){
+  // 안쪽 주 문주(높이 7.2m)와 바깥쪽 보행 문주(높이 5.8m)
+  for(const [u,h,w] of [[s*6.4,7.2,2.15],[s*11.2,5.8,1.85]]){
+   g.put(u,0,0,w+.55,.48,w+.55,0xa7a49c)
+   g.put(u,0,.48,w,h-.78,w,0xcbc7be)
+   for(let y=.9;y<h-.35;y+=.46)g.put(u,0,y,w+.06,.045,w+.06,0x959189)
+   g.put(u,0,h-.3,w+.42,.22,w+.42,0xbebbb2)
+   g.put(u,0,h-.08,w+.66,.26,w+.66,0xd6d3cb)
+  }
+  // 주 문주와 외측 문주를 잇는 수평 석재 상인방(보행 문)
+  g.put(s*8.8,0,3.1,4.8,.85,1.05,0xc6c3ba)
+  g.put(s*8.8,0,3.95,4.9,.14,1.15,0xd5d2ca)
+  // 문주 전면 흑요석 명판과 벽등
+  g.put(s*6.4,1.12,2.2,1.15,1.25,.08,0x272d32)
+  g.put(s*6.4,1.15,3.7,.28,.34,.24,0x494f52);g.put(s*6.4,1.24,3.74,.18,.22,.1,0xf4ebd2)
+  // 외측 낮은 석재 담장
+  g.put(s*13.6,0,0,3.2,1.2,.6,0xbcb9b0);g.put(s*13.6,0,1.2,3.3,.14,.74,0xcfcfc6)
+ }
+ // 교명 판넬(KNU 블루) — 양면
+ g.label(-8.8,.56,3.52,4.1,.68,'강원대학교',{bg:'#1c4f8f',color:'#ffffff',mainPx:128})
+ g.label(-8.8,-.56,3.52,4.1,.68,'강원대학교',{bg:'#1c4f8f',color:'#ffffff',mainPx:128,flip:true})
+ g.label(8.8,.56,3.52,4.1,.68,'KANGWON NAT’L UNIV.',{bg:'#1c4f8f',color:'#ffffff',mainPx:74})
+ g.label(8.8,-.56,3.52,4.1,.68,'KANGWON NAT’L UNIV.',{bg:'#1c4f8f',color:'#ffffff',mainPx:74,flip:true})
+ // 경비실과 파란 안내 기둥, 차량 차단기
+ g.booth(8.8,-3.5,{w:3.4,d:2.2,h:2.85,base:0xc6c3ba,accent:0x1c4f8f})
+ g.put(-5.2,-2.2,0,.55,1.6,.42,0x1c4f8f);g.put(5.2,-2.2,0,.55,1.6,.42,0x1c4f8f)
+ g.barrier(-4.8,-2.2,1,3.2);g.barrier(4.8,-2.2,-1,3.2)
+ g.bollards(-12.5,-7.5,4.2,4);g.bollards(7.5,12.5,4.2,4)
+ g.register('강원대학교 정문',7.6,22)
+})
 // 처마가 있는 현관: 기둥·지붕·유리문·이름을 한 번에 놓는다
 const gate=(k,j,s,name,color=GRAN,w=9,d=4.5)=>{k.porch(j,s,0,{w,d,h:3.5,color,text:name});k.door(j,s,0,{w:Math.min(5,w-2.4),h:2.9,canopy:0,known:true,path:6})}
 const back=(k,j,s=0)=>k.door(j,s,0,{w:3,canopy:1.8,main:false})

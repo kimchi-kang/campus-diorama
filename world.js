@@ -30,38 +30,50 @@ function groundCanvas(){
 function line(g,p){g.beginPath();for(const [x,z] of p)g.lineTo(x,z)}
 const mask=groundCanvas(),g=groundCanvas()
 mask.fillStyle='white';line(mask,D.edge);mask.fill()
-g.fillStyle='#97a371';g.fillRect(-half,-half,S,S)
-for(let i=0;i<42000;i++){
- g.fillStyle=pick(['#404b2812','#f2e3bc19','#9d906522'])
- g.beginPath();g.arc((rand()-.5)*S,(rand()-.5)*S,rand()*12,0,7);g.fill()
+g.fillStyle='#879a61';g.fillRect(-half,-half,S,S)
+for(let i=0;i<56000;i++){
+ g.fillStyle=pick(['#3c4e2414','#b8c48816','#6e824918','#4b5f2e12'])
+ g.beginPath();g.arc((rand()-.5)*S,(rand()-.5)*S,2+rand()*9,0,7);g.fill()
 }
-const colors={wood:'#516940',forest:'#516940',parking:'#92928d',track:'#b96f55',pitch:'#54805a',water:'#737a58',farmland:'#a7905f',grass:'#8fa666',sand:'#c8ad82'}
+const colors={wood:'#486137',forest:'#425a32',parking:'#7b7d7c',track:'#b96f55',pitch:'#54805a',water:'#3b5e5c',farmland:'#9d8656',grass:'#7d9658',sand:'#c8ad82'}
 for(const [kind,p,sport] of D.areas){
- line(g,p);g.fillStyle=kind==='pitch'||kind==='track'?'#'+courtColor(kind,sport,D.areas.findIndex(a=>a[1]===p))[1].toString(16).padStart(6,'0'):colors[kind]||'#809562';g.fill();if(kind==='water')for(const [x,z,r] of land.islet){g.beginPath();g.arc(x,z,r,0,7);g.fillStyle='#8a8f5c';g.fill()}
+ line(g,p);g.fillStyle=kind==='pitch'||kind==='track'?'#'+courtColor(kind,sport,D.areas.findIndex(a=>a[1]===p))[1].toString(16).padStart(6,'0'):colors[kind]||'#789056';g.fill()
+ if(kind==='wood'||kind==='forest'){
+  g.save();g.clip()
+  const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),cnt=Math.min(2600,Math.ceil((x1-x0)*(z1-z0)/22))
+  for(let i=0;i<cnt;i++){g.fillStyle=pick(['#2d412026','#5e734224','#6d5c3b1e']);g.beginPath();g.arc(lerp(x0,x1,rand()),lerp(z0,z1,rand()),1.5+rand()*4.5,0,7);g.fill()}
+  g.restore()
+ }
+ if(kind==='water')for(const [x,z,r] of land.islet){g.beginPath();g.arc(x,z,r,0,7);g.fillStyle='#7e8c54';g.fill()}
  if(kind==='pitch'||kind==='track'){
  g.closePath();g.strokeStyle='#eadfc7';g.lineWidth=.45;g.stroke()
  }
- if(kind==='parking'){
- g.save();g.clip();g.fillStyle='#ddd9c8'
- const x=p.map(q=>q[0]),z=p.map(q=>q[1])
- for(let a=Math.min(...x);a<Math.max(...x);a+=2.7)for(let b=Math.min(...z);b<Math.max(...z);b+=11)g.fillRect(a,b,.13,5)
- g.restore()
- }
 }
-for(const k of [0,1,2])for(const [w,p] of D.roads){
- if(k===2&&w<7)continue
- line(g,p);g.strokeStyle=k===0?'#c8bfae':k===1?(w===2?'#c9b8a4':'#747777'):'#e9d492'
- g.lineWidth=k===0?w+2:k===1?w:.17;g.setLineDash(k===2?[3,4]:[]);g.stroke()
+// 3D 도로·보도·주차장 아래의 은은한 접지 음영만 남겨 경계 틈새를 막는다.
+for(const [w,p] of D.roads){
+ line(g,p);g.strokeStyle=w<4?'#9e978855':'#686a6966';g.lineWidth=w<4?w+.5:w+3.1;g.stroke()
 }
-g.setLineDash([])
-for(const [,,p] of D.buildings){line(g,p);g.closePath();g.lineWidth=4;g.strokeStyle='#c1bdb0';g.stroke();g.fillStyle='#ada89c';g.fill()}
+for(const [,,p] of D.buildings){line(g,p);g.closePath();g.lineWidth=3.6;g.strokeStyle='#9e9c92';g.stroke();g.fillStyle='#99968c';g.fill()}
 const groundTex=texture(g),cut=texture(mask)
 cut.colorSpace=T.NoColorSpace
 shapeGround()
 const plane=new T.PlaneGeometry(S,S,GN,GN).rotateX(-Math.PI/2),pos=plane.attributes.position
 for(let i=0;i<pos.count;i++)pos.setY(i,level(pos.getX(i),pos.getZ(i)))
 plane.computeVertexNormals()
-const lawn=new T.Mesh(plane,new T.MeshStandardMaterial({map:groundTex,alphaMap:cut,alphaTest:.5}))
+const lawnMat=new T.MeshStandardMaterial({map:groundTex,alphaMap:cut,alphaTest:.5,roughness:.98,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})
+lawnMat.onBeforeCompile=s=>{
+ s.vertexShader='varying vec2 vLawn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLawn=(modelMatrix*vec4(position,1.)).xz;')
+ s.fragmentShader='varying vec2 vLawn;\nfloat lh21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {
+  float px=length(fwidth(vLawn))+1e-4,near=1.-smoothstep(.08,1.2,px);
+  if(near>.01){
+   float g1=lh21(floor(vLawn*2.2)),g2=lh21(floor(vLawn*6.8));
+   diffuseColor.rgb*=1.+near*((g1-.5)*.085+(g2-.5)*.055);
+  }
+ }`)
+}
+lawnMat.customProgramCacheKey=()=>'lawn-detail'
+const lawn=new T.Mesh(plane,matte(lawnMat))
 lawn.receiveShadow=true;scene.add(lawn)
 const rim=[]
 function eachEdge(points,fn){
@@ -216,6 +228,7 @@ if(D.id==='knu'){
  part(106,level(106,46.8)+22,46.8,6,.7,6,0x55544c,0,pole)
 }
 function entranceClear(x,z,forLamp=false){
+ if(land.gateZones.some(([gx,gz,gr])=>Math.hypot(x-gx,z-gz)<(forLamp?gr*.55:gr)))return false
  return !targets.some(b=>{
  const [u,v]=b.door,[a,c]=b.entry,t=clamp(((x-u)*(a-u)+(z-v)*(c-v))/((a-u)**2+(c-v)**2||1),0,1)
  return Math.hypot(x-lerp(u,a,t),z-lerp(v,c,t))<(forLamp?2.5:b.hq&&b.custom?17:5.5)

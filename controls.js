@@ -35,9 +35,17 @@ function place(){
  bird.rotation.set(-pitch,angle,0,'YXZ');bird.near=Math.max(1,far*.12);bird.far=far+S*3;bird.updateProjectionMatrix();bird.updateMatrixWorld()
  }
 }
+let lastSun=null
 function draw(){
  if(walking&&Math.hypot(sun.target.position.x-cx,sun.target.position.z-cz)>45)updateSun(true)
  place();if(walking)moveGrass(cx,cz)
+ else{
+  const moving=frame.live&&(transit||glide||zooming||coast||fingers.size||Math.hypot(...lag.orbit)>.2||Math.hypot(...lag.pan)>.2)
+  if(!moving){
+   const want=zoom>2.2?Math.min(S*.72,Math.max(90,span*1.7)):S*.72
+   if(!lastSun||Math.abs(want-lastSun.size)/lastSun.size>.3||(want<S*.65&&Math.hypot(cx-lastSun.x,cz-lastSun.z)>want*.28))updateSun(false,want)
+  }
+ }
  if(transit){
  // 출발 자리의 카메라에서 도착 자리의 카메라로 곡선을 그리며 옮겨 간다.
  const k=smooth(transit.t),to=camera;swoop.position.lerpVectors(transit.p,to.position,k);swoop.quaternion.slerpQuaternions(transit.q,to.quaternion,k)
@@ -49,14 +57,16 @@ function draw(){
 // 지금 화면의 카메라를 기억한다. 검사 스크립트와 움직임 줄이기 설정에서는 바로 옮긴다.
 function snap(){if(calm||!frame.live)return null;place();const c=transit?swoop:camera;return {p:c.position.clone(),q:c.quaternion.clone(),fov:c.fov,t:0}}
 function rotate(v){turn=v;$('spin').setAttribute('aria-pressed',!!v)}
-function updateSun(w){
- const size=w?72:S*.72
- sun.target.position.set(w?cx:0,w?level(cx,cz):0,w?cz:0)
+function updateSun(w,customSize){
+ const size=w?72:(customSize||S*.72)
+ const tight=w||size<S*.65
+ sun.target.position.set(tight?cx:0,tight?level(cx,cz):0,tight?cz:0)
  scene.add(sun.target)
  sun.position.set(-S,S*1.45,S*.64).add(sun.target.position)
  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size})
  sun.shadow.camera.updateProjectionMatrix()
- sun.shadow.normalBias=w?.025:.14
+ sun.shadow.normalBias=w?.025:lerp(.035,.14,clamp((size-85)/420,0,1))
+ lastSun={x:sun.target.position.x,z:sun.target.position.z,size}
  R.shadowMap.needsUpdate=true
 }
 function sampleStreet(x,y,z){
@@ -71,7 +81,7 @@ function sampleStreet(x,y,z){
 function view(w){
  if(!w){streetMix.value=0;streetCube.value=null}
  glide=goal=null;marker.visible=false
- pavement.visible=w;lawn.visible=!w;meadow.mesh.visible=w;scene.background=w?sky:null;scene.environment=daylight
+ pavement.visible=true;pavement.walkOnly.visible=w;if(pavement.curbs)pavement.curbs.castShadow=w;lawn.visible=!w;meadow.mesh.visible=w;scene.background=w?sky:null;scene.environment=daylight
  // 하늘빛은 환경맵이 맡고, 반구광은 그늘을 조금 밝히는 정도만 쓴다.
  ambient.intensity=w?.42:.62;sun.intensity=w?3.5:3.1
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=w?1.02:1.12
