@@ -7,7 +7,7 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  let failures=[]
  page.on('pageerror',e=>failures.push(e.message))
  page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(-150))})
- const root=process.cwd()+'/'
+ const root=require('path').join(__dirname,'../앱/'),shots=require('path').join(__dirname,'../검사화면/');fs.mkdirSync(shots,{recursive:true})
  await page.goto(path(root+'buildings.html').href)
  const count=await page.locator('tbody tr').count()
  if(count!==1177)failures.push('ledger '+count)
@@ -55,7 +55,7 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  })
  console.log(id,JSON.stringify(result))
  if(result.invalid||result.invalidGeo||!result.first||result.current!==num||result.missing||result.floating||result.buried||result.blocked)failures.push(id)
- await page.screenshot({path:root+'sample-'+id+'.jpg',quality:94})
+ await page.screenshot({path:shots+'sample-'+id+'.jpg',quality:94})
  await page.keyboard.press('Escape')
  await page.evaluate(()=>choose(-1))
  await page.waitForTimeout(280)

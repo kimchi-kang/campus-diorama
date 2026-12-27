@@ -373,21 +373,165 @@ designs[1]=k=>{
  k.mass(k.rect(4,-E(k,4),-E(k,4)+9,.12,-10),0,19.2,'travertine/blank');k.box(4,-E(k,4)+4.5,.1,16.8,5.4,1.5,.4,0x39464a)
  k.door(4,-13,0,{canopy:2.8});k.sign(4,-E(k,4)+3,.35,14.6,'10',1.5,'#5d5449')
 }
-// 11 복지회관: 유리 식당동, 흰 본동, 남쪽 인공암벽
+// 11 복지회관. 학교 캠퍼스맵 사진과 송도동 로드뷰 11·21. 창 간격과 암벽 단면은 사진 비례 추정.
 designs[11]=k=>{
- k.mass(k.pick(20,21,0,1,2,3,4,5,6,7,8,9,10,11),0,15.4,{all:[[4,'clear/cw'],[15.4,'paint/ribbon']],10:'paint/pair',21:'azure/cwband'},{cope:0xf0efea})
- const g=k.pick(11,12,13,14,15,16,17,18,19,20)
- k.mass(g,0,4.6,'clear/cw/4.6',{cope:null});k.mass(g,5.1,10.6,'clear/tile',{eave:.3,roof:0x9b9a6f})
- k.mass(g,4.6,5.1,'paint/blank',{cope:null})
- const cliff=k.edge(10),wide=Math.min(9.4,cliff.L/2)
- land.extra.push(()=>{for(let y=.3;y<17.4;y+=.95)for(let s=-wide+.5;s<wide;s+=1.05){const ledge=.5+.5*Math.sin(s*.9+y*.42)*Math.cos(y*.62-s*.35),o=.15+y*.085+ledge*1.5,[x,z]=cliff.at(s+(rand()-.5)*.5,o);stone(x,k.y0+y,z,1.5+rand()*.9,1.3+rand()*1.1,1.5+ledge*1.6,pick([0x9c8468,0xab9274,0x8b7560,0x7a6650,0xb59f80]),cliff.r+(rand()-.5)*.7)}})
- k.box(10,0,.1,0,wide*2,17.2,.7,0x7d6950)
- // 2층 테라스로 오르는 바깥 계단
- for(let i=0;i<29;i++)k.box(12,-11.2+i*.42,3.4,i*.172-.06,.46,.2,2.2,0xbab6ab)
- for(const o of [2.3,4.5]){k.brace(12,-11.4,-.25,.9,4.65,o,.36,0x8d8f8c);k.brace(12,-11.4,.95,.9,5.85,o,.07,0x5d6669);for(let i=0;i<8;i++)k.box(12,-11.2+i*1.68,o,i*.688,.05,1.02,.05,0x5d6669)}
- k.box(12,3.2,2.2,4.72,4.8,.22,4.6,0xbab6ab);k.columns(12,[1.4,5.2],4.1,0,4.72,.42,0x8d8f8c);k.box(12,3.2,4.5,5.8,4.8,.07,.07,0x5d6669)
- k.box(12,3.2,.4,4.95,4.6,3.6,.5,0xa39d92);k.box(12,3.2,.7,4.95,3,2.7,.12,0x394347)
- k.door(17,0,0,{known:true,w:4.4,canopy:2.4});k.door(12,2,0,{main:false})
+ const main=k.pick(20,21,0,1,2,3,4,5,6,7,8,9,10,11),hall=k.pick(11,12,13,14,15,16,17,18,19,20)
+ const white=0xe5e4de,rail=0x899496,skin=masonry('ashlar',white)
+ for(const [p,h] of [[main,15.4],[hall,10.6]])k.mass(p,0,h,{all:null},{autoRoof:false,cope:null,roof:0x999d94})
+ for(let j=0;j<main.length;j++){
+  const e=k.edge(j,main),F=real.frame(e,k.y0),L=e.L/2,holes=[]
+  const start=j===13?3:0,n=Math.floor(e.L/4.1)
+  if(j!==12)for(let i=0;i<n;i++){
+   const s=(i+.5)*e.L/n-L
+   for(let f=start;f<4;f++){
+    const y=f*3.85
+    for(const a of [-1.19,.13])holes.push([s+a,s+a+1.06,y+.72,y+3.21,[y+2.58]])
+   }
+  }
+  real.wall(F,-L,L,j===13?10.4:-1,15.72,holes,{skin,inset:.29,floor:3.85})
+  for(let f=start+1;f<=4;f++)real.bar(F,0,0,f*3.85-.18,e.L,.15,.23,white)
+  real.bar(F,0,-.2,15.72,e.L+.08,.09,.63,rail)
+ }
+ // 유리 식당동. 아래층 상점창과 돌출된 위층 격자, 처마 아래 그늘
+ for(let j=11;j<=19;j++){
+  const e=k.edge(j),F=real.frame(e,k.y0),L=e.L/2
+  real.bar(F,0,-.12,-.9,e.L,1.1,.35,rail)
+  real.curtain(F,-L,L,[[.18,2.78,0],[2.78,3.45,0],[3.45,4.55,1]],{pitch:1.43,frame:rail,shade:.78})
+  real.bar(F,0,0,4.55,e.L+.22,.39,.64,white)
+  real.curtain(F,-L,L,[[4.94,5.72,1],[5.72,7.05,0],[7.05,8.4,0],[8.4,9.75,0],[9.75,10.6,1]],{pitch:1.22,frame:0xc3cbcb,floors:[4.94],o:.14,deep:.21})
+  real.soft(F,-L,L,4.54,3.76,.08,.36)
+  real.bar(F,0,.04,10.58,e.L+.35,.32,.55,0xcbd1d0)
+  real.bar(F,0,0,10.9,e.L+.42,.07,.72,white)
+  const n=Math.ceil(e.L/5.8)
+  for(let i=0;i<n;i++){
+   const s=-L+i*e.L/n
+   if(j===17&&Math.abs(s)<2.35||j===12&&Math.abs(s-2)<1.95)continue
+   real.bar(F,s,.08,-.5,.24,5.06,.29,0xc6c8c5)
+  }
+ }
+ // 항공사진의 본동 옥상 구획과 식당 쪽 반원형 턱. 높이와 설비 세부는 추정.
+ const spine=k.edge(20),roof=real.frame(spine,k.y0)
+ for(let i=0;i<5;i++){
+  const s=-spine.L/2-32+i*7.1
+  for(const o of [-4,-12]){
+   real.bar(roof,s,o,15.41,6.55,.14,5.8,0xbcb6a8)
+   for(const a of [-3,3])real.bar(roof,s,o+a,15.42,6.8,.36,.16,white)
+   real.bar(roof,s-3.32,o,15.42,.17,.36,6,white)
+  }
+ }
+ for(const s of [-24,-15,21]){
+  real.bar(roof,s,-8,15.41,4.8,1.32,12,0xb5b6af)
+  real.bar(roof,s,-8,16.73,5.06,.16,12.3,white)
+  for(let i=-5;i<=5;i++)real.bar(roof,s,-8+i,16.89,4.74,.044,.07,rail)
+ }
+ const arc=t=>spine.at(-spine.L/2-20+16*Math.cos(t),16*Math.sin(t))
+ for(let i=0;i<32;i++){
+  const a=arc(i*Math.PI/32),b=arc((i+1)*Math.PI/32)
+  const segment=real.span(a,b,spine.at(-spine.L/2-20,0),k.y0)
+  real.bar(segment,0,0,10.6,segment.L+.02,.45,.22,white)
+ }
+ // 암벽 양쪽의 꺾인 판과 홀드를 한 메시에 묶는다. 각 홀드는 해당 삼각면 위에 놓는다.
+ const e=k.edge(10),F=real.frame(e,k.y0),pos=[],rgb=[]
+ const point=(s,y,o)=>{const [x,z]=e.at(s,o);return new T.Vector3(x,k.y0+y,z)}
+ function tri(a,b,c,color){
+  for(const p of [a,b,c]){pos.push(p.x,p.y,p.z);rgb.push(color.r,color.g,color.b)}
+ }
+ let seed=11
+ const noise=()=>((seed=seed*16807%2147483647)/2147483647)
+ const tones=[0x776457,0x9a8872,0x686969,0xaf735b,0x637986,0xb8afa0]
+ function panel(a,b,c){
+  tri(a,b,c,new T.Color(0xbdbab5).multiplyScalar(.84+.2*noise()))
+  const u=b.clone().sub(a),v=c.clone().sub(a),normal=u.clone().cross(v)
+  const count=Math.round(normal.length()*2.45)
+  normal.normalize()
+  if(normal.z<0)normal.negate()
+  const right=u.clone().normalize(),up=normal.clone().cross(right)
+  for(let i=0;i<count;i++){
+   let x=noise(),y=noise()
+   if(x+y>1){x=1-x;y=1-y}
+   const p=a.clone().addScaledVector(u,x).addScaledVector(v,y),r=.042+noise()**3*.127
+   const tip=p.clone().addScaledVector(normal,r*.83),color=new T.Color(tones[Math.floor(noise()*tones.length)])
+   const ring=Array.from({length:5},(_,j)=>p.clone().addScaledVector(right,r*Math.cos(j*1.257)).addScaledVector(up,r*.77*Math.sin(j*1.257)))
+   ring.forEach((q,j)=>tri(q,ring[(j+1)%5],tip,color))
+  }
+ }
+ const side=new T.Color(0x999791)
+ for(const sign of [-1,1]){
+  let prev
+  for(const [y,...depths] of [[.24,.42,.46,.48,.4],[3,.65,.85,.63,.57],[5.2,.86,1.38,1.2,.94],[8,.94,1.06,1.6,1.04],[10.8,1.2,1.85,1.25,1.35],[13.6,1.76,2.1,2.56,1.89],[15.58,2.55,2.85,2.82,2.66]]){
+   const row=depths.map((d,i)=>point(sign*(2+i*2.42),y,d*(sign<0?1:.83)))
+   if(prev){
+    for(let i=0;i<3;i++){
+     panel(prev[i],prev[i+1],row[i]);panel(row[i],prev[i+1],row[i+1])
+    }
+    for(const i of [0,3]){
+     const s=sign*(2+i*2.42),a=point(s,prev[i].y-k.y0,0),b=point(s,y,0)
+     tri(a,b,row[i],side);tri(a,row[i],prev[i],side)
+    }
+   }
+   prev=row
+  }
+  real.bar(F,sign*5.63,.26,-.25,7.26,.51,.58,0x666866)
+  const d=sign<0?3.12:2.64
+  real.bar(F,sign*5.63,d/2,15.57,7.55,.23,d,white)
+  for(let i=0;i<4;i++)real.bar(F,sign*(2.8+i*1.87),d-.1,15.33,.09,.32,.29,0x515455)
+ }
+ const geom=new T.BufferGeometry()
+ geom.setAttribute('position',new T.Float32BufferAttribute(pos,3));geom.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geom.computeVertexNormals()
+ const cliff=new T.Mesh(geom,new T.MeshStandardMaterial({side:T.DoubleSide,vertexColors:true,roughness:.93}))
+ cliff.castShadow=cliff.receiveShadow=true;real.add(cliff)
+ for(let i=0;i<4;i++){
+  const y=i*3.85
+  real.curtain(F,-1.92,1.92,[[y+.17,y+2.61,0],[y+2.61,y+3.52,1]],{o:.13,pitch:.96,floors:[y]})
+  real.bar(F,0,.72,y+3.54,4,.31,1.54,white)
+  if(i){
+   for(let j=-12;j<=12;j++)real.bar(F,j*.16,1.42,y,.032,1.02,.035,rail)
+   real.bar(F,0,1.42,y+1,4,.065,.08,rail)
+  }
+ }
+ // 암벽 앞 벽돌 광장. 로드뷰에서 확인한 파라솔은 계단 동선을 비워 배치한다.
+ const [mx,mz]=e.at(0,0)
+ land.paved.push((x,z)=>{
+  const s=(x-mx)*Math.cos(e.r)-(z-mz)*Math.sin(e.r),o=(x-mx)*Math.sin(e.r)+(z-mz)*Math.cos(e.r)
+  return s>-12&&s<18&&o>0&&o<13
+ })
+ land.extra.push(()=>{
+  const g=gateFrame(mx,mz,e.r)
+  g.apron({u:[-12,18],v:[0,13],roads:[],side:'#ae684e',tile:[.4,.2],band:'#bdb4a5',draw:p=>p.fill(-12,18,10,10.6,'#c1b6a5')})
+  for(const u of [-10,7.6,14.6]){
+   g.parasol(u,6,0xf2ebd8)
+   g.put(u,6,.71,1.36,.08,.76,0xac9678)
+   for(const v of [5.3,6.7]){
+    g.put(u,v,.4,1.45,.07,.32,0x896548)
+    for(const a of [-.55,.55])g.put(u+a,v,0,.08,.4,.24,rail)
+   }
+  }
+ })
+ // 남측 외부 계단과 식당 입구
+ for(let i=0;i<29;i++){
+  const s=-11.2+i*.42,y=i*.172
+  k.box(12,s,3.4,y-.06,.46,.2,2.2,0xbab6ab)
+  k.box(12,s-.16,3.4,y+.14,.065,.012,2.16,0x737978)
+ }
+ for(const o of [2.3,4.5]){
+  for(let i=0;i<29;i++)k.box(12,-11.2+i*.42,o,i*.172+.1,.419,.88,.025,0x95bdb6,glassBox)
+  k.brace(12,-11.4,-.25,.9,4.65,o,.36,rail)
+  for(const h of [.41,.95])k.brace(12,-11.4,h,.9,h+4.9,o,.07,rail)
+  for(let i=0;i<=10;i++)k.box(12,-11.2+i*1.2,o,i*.49,.055,1.05,.055,rail)
+ }
+ k.box(12,3.2,2.2,4.72,4.8,.22,4.6,0xbab6ab);k.columns(12,[1.4,5.2],4.1,0,4.72,.42,rail)
+ for(let i=0;i<=4;i++)k.box(12,.8+i*1.2,4.5,4.94,.055,.98,.055,rail)
+ for(const h of [5.38,5.9]){k.box(12,3.2,4.5,h,4.8,.06,.06,rail);k.box(12,5.6,2.3,h,.06,.06,4.4,rail)}
+ k.door(17,0,.22,{known:true,w:4.4,canopy:2.4});k.door(12,2,.17,{main:false})
+ k.door(12,3.2,.26,{main:false,y:4.94,w:3,canopy:1.1})
+ // 동쪽 계단 끝과 2층 문 사이 연결 참. 문 위치는 추정
+ const east=k.edge(18),s=1.5-east.L/2
+ k.box(18,s,1.05,4.69,4.6,.25,2.3,0xb7b8b4)
+ k.door(18,s,.26,{main:false,y:4.94,w:2.5,canopy:.8})
+ const [x,z]=east.at(s,1.05)
+ platforms.push((a,b)=>{const u=a-x,v=b-z
+  if(Math.abs(u*Math.cos(east.r)-v*Math.sin(east.r))<=2.3&&Math.abs(u*Math.sin(east.r)+v*Math.cos(east.r))<=1.15)return 4.94
+ })
 }
 // 12 컨벤션센터: 짙은 회색 타일과 수평창, 검은 테두리 유리, 북쪽 유리탑
 designs[27]=k=>{

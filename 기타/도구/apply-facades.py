@@ -1,12 +1,15 @@
-"""facades.txt의 육안 판독 결과를 data/*.json과 건물대조표.csv에 반영한다.
+"""facades.txt의 육안 판독 결과를 학교별 자료(학교별/<학교>/<코드>.json)와 건물대조표.csv에 반영한다.
 표준 라이브러리만 쓰므로 /tmp의 원본 사진이 없어도 다시 실행할 수 있다."""
-import csv, json, math, re
+import csv, json, math, os, re
 from collections import Counter
 from pathlib import Path
 
-observations = json.loads(Path('observations.json').read_text(encoding='utf-8'))
+os.chdir(Path(__file__).resolve().parents[2])
+FOLDERS = json.loads(Path('기타/자료/학교.json').read_text(encoding='utf-8'))
+
+observations = json.loads(Path('기타/자료/observations.json').read_text(encoding='utf-8'))
 known, blocked, code = {}, set(), None
-for line in open('facades.txt', encoding='utf-8'):
+for line in open('기타/자료/facades.txt', encoding='utf-8'):
     line = line.strip()
     if not line or line.startswith('#'):
         continue
@@ -49,7 +52,7 @@ EXTRA = {'inu': [['track', oval(-109, -224, .563, -.826, 176, 92), 'satellite'],
                  ['sand', [[-219+a*.563*36+b*.826*39, -116-a*.826*36+b*.563*39] for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'satellite']]}
 
 ledger = []
-for path in sorted(Path('data').glob('*.json')):
+for path in (Path('학교별', FOLDERS[c], c + '.json') for c in sorted(FOLDERS)):
     d = json.loads(path.read_text(encoding='utf-8'))
     k = d['id']
     if k in UNDERGROUND:
@@ -100,7 +103,7 @@ for path in sorted(Path('data').glob('*.json')):
                        ' | '.join(a['note'] for a in extra)])
     path.write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
-with open('건물대조표.csv', 'w', encoding='utf-8-sig', newline='') as f:
+with open('기타/자료/건물대조표.csv', 'w', encoding='utf-8-sig', newline='') as f:
     w = csv.writer(f)
     w.writerow(['학교', '모델 번호', '건물', '윤곽 면적 ㎡', '지도 층수', '지붕 색 표본', '외관 자료', '재질 유형', '형태 요소', '참고 위치 또는 사진', '추가 자료', '다른 각도에서 확인한 부분'])
     w.writerows(ledger)

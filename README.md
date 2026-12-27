@@ -36,4 +36,4 @@
 
 ## 다시 만들기
 
-`node atlas.mjs`가 `app.html`(화면), `controls.js`(카메라와 조작), `world.js` 등 엔진 코드, `data/`, `designs/`, `thumbs/`를 묶어 `index.html`과 `buildings.html`을 만듭니다. 첫 화면 사진은 `node thumbs.cjs`로 새로 찍습니다.
+`node 기타/도구/atlas.mjs`가 `기타/앱/`의 화면과 엔진 코드, `학교별/`의 자료와 설계, 사진을 묶어 `기타/앱/index.html`과 `buildings.html`을 만듭니다. 맨 위의 두 파일은 홈페이지용 사본입니다. 첫 화면 사진은 `node 기타/도구/thumbs.cjs`로 새로 찍습니다.

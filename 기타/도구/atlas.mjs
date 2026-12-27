@@ -1,27 +1,31 @@
 import {readFileSync as read,writeFileSync as write,existsSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+process.chdir(fileURLToPath(new URL('../..',import.meta.url)))
+// 학교 코드와 폴더 이름은 기타/자료/학교.json에 있다.
+const folders=JSON.parse(read('기타/자료/학교.json','utf8')),app='기타/앱/',own=(code,ext)=>`학교별/${folders[code]}/${code}.${ext}`
 const schools=[
 ['knu','경북대학교','대구'],['kangwon','강원대학교','춘천'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕']]
 // 화면(app.html)에 엔진 코드와 학교 10곳의 자료를 모두 넣어 index.html 하나로 만든다.
 const safe=t=>t.replaceAll('</script','<\\/script'),block=(id,type,text)=>`<script id="${id}" type="${type}">${safe(text)}</script>\n`
-const engine=['detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(f+'.js','utf8')).join('\n')
-let sources=block('lib-three','text/plain',read('three.min.js','utf8'))+block('engine','text/plain','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read('world.js','utf8')+'\n'+read('controls.js','utf8'))
+const engine=['detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(app+f+'.js','utf8')).join('\n')
+let sources=block('lib-three','text/plain',read(app+'three.min.js','utf8'))+block('engine','text/plain','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read(app+'world.js','utf8')+'\n'+read(app+'controls.js','utf8'))
 const list=[]
 for(const [code,name,campus] of schools){
- const data=read('data/'+code+'.json','utf8'),own='designs/'+code+'.js',thumb='thumbs/'+code+'.jpg'
+ const data=read(own(code,'json'),'utf8'),design=own(code,'js'),thumb=own(code,'jpg')
  sources+=block('data-'+code,'application/json',data.replaceAll('<','\\u003c'))
- if(existsSync(own))sources+=block('design-'+code,'text/plain',read(own,'utf8'))
+ if(existsSync(design))sources+=block('design-'+code,'text/plain',read(design,'utf8'))
  list.push({code,name,campus,count:JSON.parse(data).buildings.length,image:existsSync(thumb)?'data:image/jpeg;base64,'+read(thumb).toString('base64'):''})
 }
-write('index.html',read('app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
+write(app+'index.html',read(app+'app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
 const rows=[]
 for(const [code,name] of schools){
- const d=JSON.parse(read('data/'+code+'.json','utf8'))
+ const d=JSON.parse(read(own(code,'json'),'utf8'))
  d.buildings.forEach(([title,n],i)=>{
  const ref=d.comparison[i]
  rows.push([name,title||'이름 미등록 건물 '+(i+1),n||'',ref.state,ref.roof,ref.src,'index.html#'+code+'/b'+i,ref.angles||[]])
  })
 }
-write('buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
+write(app+'buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
 body{max-width:1120px;margin:4vw auto;font:15px system-ui;color:#14223d;padding:16px;background:#f8faf9}a{color:#24489c}h1{font-size:30px}p{line-height:1.7}input,select{padding:12px;max-width:90%;font:inherit;border:1px solid #ccc;border-radius:7px;margin:4px 6px 8px 0}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dbe5e2}th{position:sticky;top:0;background:#24489c;color:white}i{display:inline-block;width:22px;height:16px;border-radius:3px;vertical-align:middle}section{overflow:auto;max-height:68vh}small{font-size:13px;color:#3f6a61}</style>
 <a href="index.html">← 캠퍼스 디오라마</a><h1>건물별 대조 기록</h1>
 <p>건물 이름을 선택하면 입구 주변의 3D 모형이 열립니다. 지붕 색은 위성영상 안쪽에서 추출한 표본입니다. 사진과 로드뷰는 촬영 당시의 모습이며, 일부 주변 건물과 수목도 포함됩니다.</p>

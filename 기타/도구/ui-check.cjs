@@ -1,11 +1,11 @@
-// 화면과 조작을 실제 입력으로 시험한다. 사용법: node ui-check.cjs desk|phone [학교] [캡처 폴더]
+// 화면과 조작을 실제 입력으로 시험한다. 사용법: node 기타/도구/ui-check.cjs desk|phone [학교] [캡처 폴더]
 const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
 const [kind='desk',code='inu',out]=process.argv.slice(2),phone=kind==='phone'
 ;(async()=>{
 const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']}),errors=[];let bad=0
 const p=await b.newPage(phone?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1440,height:860}})
 p.on('pageerror',e=>{errors.push(e.message);console.log('오류',e.stack.slice(0,400))});p.on('console',m=>m.type()==='error'&&console.log('콘솔',m.text().slice(0,300)))
-const url=require('url').pathToFileURL(process.cwd()+'/index.html').href
+const url=require('url').pathToFileURL(__dirname+'/../앱/index.html').href
 const st=()=>p.evaluate(()=>({cx,cz,angle,pitch,zoom,walking,selection,busy:!!(transit||glide||zooming||coast)}))
 const idle=async()=>{await p.waitForTimeout(60);await p.waitForFunction(()=>!(transit||glide||zooming||coast||goal)&&performance.now()>quietUntil,null,{timeout:15000});await p.waitForTimeout(80)}
 const ok=(name,v,info='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',name,v?'':JSON.stringify(info))}

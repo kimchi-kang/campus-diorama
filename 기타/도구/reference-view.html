@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>캠퍼스 외관 대조 자료</title>
+<style>
+*{box-sizing:border-box}body{background:#f0f3f5;color:#162b36;font:15px/1.55 system-ui;margin:0}
+main,header>div{max-width:1380px;padding:16px 4vw;margin:auto}
+header{background:#143449;color:white}h1,h2,p{margin:0 0 8px}h1{font-size:23px}h2{font-size:19px}
+nav,footer,.links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,button,select{background:white;border:1px solid #becdd3;border-radius:7px;padding:9px;font:inherit;max-width:100%}
+article{background:white;padding:18px;border-radius:12px;margin:16px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+figure{margin:0;max-width:800px}img{display:block;width:100%;max-height:550px;object-fit:contain;background:#eaedef}
+figcaption{font-size:13px;color:#546974;margin-bottom:8px}a{color:#056655;text-underline-offset:3px}button{cursor:pointer}
+small{color:#72512c}strong{margin-right:auto}footer{justify-content:center}
+</style>
+<header><div><h1>캠퍼스 외관 대조 자료</h1>
+<p>사진 후보는 주변 건물이거나 나무에 가린 장면일 수 있습니다. 지도 핀과 간판, 윤곽을 함께 확인하세요. 이미지를 누르면 원본 크기로 열립니다.</p>
+<nav><select id="campus" aria-label="학교"><option value="">10개 대학 전체</option></select>
+<select id="filter" aria-label="자료"><option value="">모든 건물</option><option value="render" selected>걷기 화면 비교</option><option value="angles">다른 촬영점 있음</option><option value="todo">추정 건물</option><option value="nav">네이버 후보 있음</option><option value="extra">추가 대조 메모 있음</option><option value="query">사진 검색 자료 있음</option></select>
+<input id="query" type="search" placeholder="건물명 또는 모델 번호"><button id="gp">글로벌플라자 비교</button><span id="total"></span></nav></div></header>
+<main><section></section><footer><button id="prev">이전</button><span id="page"></span><button id="next">다음</button></footer></main>
+<script>
+const [schools,items]=/*DATA*/[{},[]]
+const el=id=>document.getElementById(id)
+const add=(parent,tag,text='',cls='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n}
+function link(p,text,url){const a=add(p,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+for(const [k,name] of Object.entries(schools))el('campus').add(new Option(name,k))
+let first=0
+function show(offset=0){
+ const q=el('query').value.trim(),k=el('campus').value,f=el('filter').value
+ const rows=items.filter(x=>(!k||k===x.k)&&(!q||x.name.includes(q)||q===x.i||q===x.k+x.i)&&
+ (!f||({angles:Object.values(x.photos).some(t=>t.startsWith("angles/")),todo:x.pending,nav:x.nav,extra:x.note,render:x.photos['걷기 렌더'],query:Object.values(x.photos).some(t=>t.startsWith('field/'))})[f]))
+ first=offset
+ const root=document.querySelector('section');root.replaceChildren()
+ el('total').textContent=rows.length+'개'
+ for(const x of rows.slice(first,first+8)){
+ const a=add(root,'article')
+ add(a,'h2',schools[x.k]+' '+x.i+' · '+x.name)
+ add(a,'small',x.status+' · '+x.area+'㎡')
+ if(x.note)add(a,'p',x.note)
+ if(x.nav)add(a,'p',x.nav)
+ const g=add(a,'div','','grid')
+ const local=p=>'../../학교별/'+schools[x.k]+'/대조자료/'+p
+ for(const [t,path] of Object.entries(x.photos)){
+ const box=add(g,'figure'),img=add(link(box,'',local(path)),'img')
+ img.loading='lazy';img.alt=t;img.src=local(path);add(box,'figcaption',t)
+ }
+ const l=add(a,'div','','links')
+ link(l,'걷기 모드 열기','../앱/index.html#'+x.k+'/b'+x.i)
+ for(const [t,url] of Object.entries(x.links))if(/^https?:/.test(url))link(l,t,url)
+ }
+ el('prev').disabled=!first;el('next').disabled=first+8>=rows.length
+ el('page').textContent=rows.length?(first+1)+'–'+Math.min(rows.length,first+8)+' / '+rows.length:'검색 결과 없음'
+ scrollTo(0,0)
+}
+for(const id of ['query','campus','filter'])el(id).oninput=()=>show()
+el('gp').onclick=()=>{el('filter').value='';el('campus').value='knu';el('query').value='knu26';show()}
+el('prev').onclick=()=>show(first-8);el('next').onclick=()=>show(first+8)
+if(location.hash==='#knu26')el('gp').click();else show()
+</script></html>
