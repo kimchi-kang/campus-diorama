@@ -61,6 +61,12 @@ if(!phone){
  for(let i=0;i<20;i++){await pinch(8);await p.waitForTimeout(16)}
  await idle();ok('트랙패드로 오므리면 하늘에 머묾',!(await st()).walking)
  a=await st();await p.evaluate(()=>{const e=new WheelEvent('wheel',{deltaY:-4.000244140625,clientX:700,clientY:430,bubbles:true,cancelable:true});Object.defineProperty(e,'wheelDeltaY',{value:120});document.querySelector('body>canvas').dispatchEvent(e)});await idle();c=await st();ok('맥 마우스 휠 한 칸도 충분히 확대',c.zoom/a.zoom>1.1,[a.zoom,c.zoom])
+ // 맥의 세 손가락 드래그는 왼쪽 끌기로 들어온다. 트랙패드를 쓰는 중에는 각도를 그대로 둔 채 이동해야 한다.
+ {const wheel=(dx,dy)=>p.evaluate(([dx,dy])=>document.querySelector('body>canvas').dispatchEvent(new WheelEvent('wheel',{deltaX:dx,deltaY:dy,clientX:700,clientY:430,bubbles:true,cancelable:true})),[dx,dy])
+ const pull=async(x,y)=>{await M.move(700,430);await M.down();await M.move(700+x,430+y,{steps:8});await M.up();await p.waitForTimeout(2200);await idle()},still=(a,c)=>Math.abs(a.angle-c.angle)<1e-6&&Math.abs(a.pitch-c.pitch)<1e-6&&a.zoom===c.zoom
+ await p.click('#all');await p.waitForTimeout(80);await idle();await p.waitForTimeout(300);await wheel(7,3);await p.waitForTimeout(1500);a=await st();await pull(-120,0);c=await st();ok('트랙패드 세 손가락 쓸기는 각도 고정 이동',still(a,c)&&far(a,c)>5,[a,c])
+ await p.waitForTimeout(300);await p.keyboard.press('Space');await p.waitForTimeout(80);await idle();await wheel(7,3);await p.waitForTimeout(400);a=await st();await pull(-120,0);c=await st();const side=(c.cx-a.cx)*Math.cos(a.angle)-(c.cz-a.cz)*Math.sin(a.angle);ok('걷기 세 손가락 쓸기도 각도 고정 옆걸음',c.walking&&still(a,c)&&far(a,c)>.5&&side>.4,[a,c,side])
+ await p.keyboard.press('Space');await p.waitForTimeout(80);await idle();await M.move(700,430);await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('body>canvas').dispatchEvent(new WheelEvent('wheel',{deltaY:3,deltaMode:1,clientX:700,clientY:430,bubbles:true,cancelable:true})));await p.waitForTimeout(400);await idle();a=await st();await pull(-100,0);c=await st();ok('마우스를 쓰면 왼쪽 끌기는 다시 회전',Math.abs(a.angle-c.angle)>.3&&far(a,c)<.01,[a,c])}
  await p.click('#helpOpen');await shot('help');await p.keyboard.press('Escape');ok('Esc로 도움말 닫기',!(await p.locator('#help').isVisible()))
  await p.click('#menuOpen');ok('학교 목록 열기',await p.locator('#menu').isVisible());await shot('menu');await p.keyboard.press('Escape')
  await p.click('#names');await p.waitForTimeout(100);ok('이름표 끄기',await p.locator('#labels button:visible').count()===0);await p.click('#names')
@@ -70,10 +76,12 @@ if(!phone){
  ok('가로로 넘치지 않음',await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  await drag([[180,600]],[[120,560]]);await p.waitForTimeout(2200);c=await st();ok('한 손가락 회전',Math.abs(c.angle-a.angle-60*2*Math.PI/844)<.01&&far(a,c)<.01,[a,c])
  a=c;await drag([[150,500],[230,500]],[[90,500],[290,500]]);await idle();c=await st();ok('두 손가락 확대',c.zoom>a.zoom*1.5,[a,c]);a=c;await drag([[120,400],[260,400]],[[180,400],[320,400]]);await idle();c=await st();ok('두 손가락 함께 끌면 회전',Math.abs(a.angle-c.angle)>.3&&Math.abs(c.zoom/a.zoom-1)<.05,[a,c])
+ a=await st();await drag([[100,400],[180,420],[260,400]],[[50,400],[130,420],[210,400]]);await p.waitForTimeout(2200);c=await st();ok('세 손가락 쓸기는 각도 고정 이동',Math.abs(a.angle-c.angle)<1e-6&&Math.abs(a.pitch-c.pitch)<1e-6&&c.zoom===a.zoom&&far(a,c)>1,[a,c])
  await p.tap('#all');await p.waitForTimeout(80);await idle();await p.locator('#labels button:not([hidden])').first().tap();await p.waitForTimeout(80);await idle();ok('이름표를 누르면 설명',await p.locator('#card').isVisible());await shot('card')
  await p.tap('#goWalk');await p.waitForTimeout(80);await idle();ok('내려가기',(await st()).walking);await shot('walk')
  a=await st();await drag([[90,700]],[[90,750]],900);await p.waitForTimeout(500);c=await st();ok('왼쪽을 밀면 걷기',far(a,c)>1&&Math.abs(a.angle-c.angle)<.01,[a,c])
  a=c;await drag([[300,500]],[[230,500]]);await idle();c=await st();ok('오른쪽을 끌면 둘러보기',Math.abs(a.angle-c.angle)>.15,[a,c])
+ a=await st();await drag([[90,600],[190,600],[290,600]],[[30,600],[130,600],[230,600]]);await p.waitForTimeout(300);c=await st();ok('걷기 세 손가락 쓸기는 옆걸음',c.walking&&Math.abs(a.angle-c.angle)<1e-6&&far(a,c)>.4,[a,c])
  await drag([[250,350],[370,350]],[[290,350],[320,350]]);await p.waitForTimeout(100);await idle();ok('오므리면 하늘',!(await st()).walking)
  await p.tap('#helpOpen');await shot('help');await p.tap('#helpClose')
 }

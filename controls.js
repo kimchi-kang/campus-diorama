@@ -236,6 +236,16 @@ function settle(dt){
 }
 const still=()=>{for(const q of Object.values(lag))q[0]=q[1]=0}
 const fingers=new Map()
+// 세 손가락으로 쓸기: 보는 방향은 그대로 두고 옆으로 옮겨 간다.
+// 맥 트랙패드의 세 손가락 드래그는 왼쪽 버튼 끌기로 들어오므로, 트랙패드를 쓰는 중이면 왼쪽 끌기를 이동으로 본다.
+let triple=false,onPad=false;try{onPad=localStorage.getItem('campus-pad')==='1'}catch{}
+const sweeping=e=>e.pointerType==='mouse'&&e.buttons===1&&!e.shiftKey&&(device==='pad'||device==='auto'&&onPad)
+const middle=()=>{const q=[...fingers.values()];return {clientX:q.reduce((a,e)=>a+e.clientX,0)/q.length,clientY:q.reduce((a,e)=>a+e.clientY,0)/q.length}}
+function sweep(dx,dy){
+ goal=null;marker.visible=false
+ if(!walking){glide=null;const q=lag.pan;q[0]+=dx;q[1]+=dy;dirty=true;return}
+ const n=Math.ceil(Math.hypot(dx,dy)/12)||1;for(let i=0;i<n;i++)move(-dx*.02/n,dy*.02/n)
+}
 let start,moved=false,pinch=null,trail=null,tapped=null,tagged=-1 // tagged: 누른 이름표의 건물. 이름표 위에서도 지도를 끌 수 있다.
 const shifting=e=>e.buttons===2||e.shiftKey||e.ctrlKey||e.metaKey
 const span2=()=>{const [a,b]=[...fingers.values()];return {d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}
@@ -243,15 +253,19 @@ el.tabIndex=-1
 el.onpointerdown=e=>{
  tagged=-1
  el.focus({preventScroll:true});rotate(false);glide=zooming=coast=trail=null;drift=0;$('tip').hidden=true
+ // 조이스틱으로 잡힌 손가락도 세 손가락 쓸기에 넣는다
+ if(stick.id!==null&&!stick.moved&&fingers.size===1&&e.pointerType!=='mouse'){const q=stick.from;stickEnd();fingers.set(q.pointerId,q)}
  // 걷기에서 화면 왼쪽 아래를 누른 손가락은 그 자리를 중심으로 한 조이스틱이 된다.
- if(walking&&e.pointerType!=='mouse'&&stick.id===null&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.35){stick.id=e.pointerId;stick.from=e;stick.moved=false;el.setPointerCapture(e.pointerId);stickHome(e.clientX,e.clientY);return}
- fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false}pinch=fingers.size===2?span2():null
+ if(walking&&e.pointerType!=='mouse'&&stick.id===null&&fingers.size<2&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.35){stick.id=e.pointerId;stick.from=e;stick.moved=false;el.setPointerCapture(e.pointerId);stickHome(e.clientX,e.clientY);return}
+ fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false}pinch=fingers.size===2&&!triple?span2():null;if(fingers.size===3)triple=true
 }
 el.onpointermove=e=>{
  if(e.pointerId===stick.id){steer(e);return}
  const last=fingers.get(e.pointerId)
  if(!last){if(e.pointerType==='mouse')hover(e);return}
+ const from=triple&&middle()
  fingers.set(e.pointerId,e)
+ if(triple){moved=true;trail=null;if(fingers.size===3){const to=middle();sweep(to.clientX-from.clientX,to.clientY-from.clientY)}return}
  if(!moved&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>5){moved=true;document.body.classList.add('drag');if(!walking)$('hint').hidden=true}
  if(fingers.size===2){
  const now=span2()
@@ -260,6 +274,7 @@ el.onpointermove=e=>{
  }
  if(!moved)return
  const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY
+ if(sweeping(e)){trail=null;sweep(dx,dy);return}
  if(!walking){
  if(e.buttons===4){if(dy)magnify(dy<0?1/STEP:STEP)}else{const q=lag[shifting(e)?'pan':'orbit'];q[0]+=dx;q[1]+=dy}
  glide=null;dirty=true;return
@@ -273,7 +288,7 @@ function steerView(kind,dx,dy){
  look(dx*.0042,dy*.0036)
 }
 const release=e=>{
- fingers.delete(e.pointerId);pinch=null;if(!fingers.size)document.body.classList.remove('drag')
+ fingers.delete(e.pointerId);pinch=null;if(!fingers.size)triple=false;if(!fingers.size)document.body.classList.remove('drag')
  if(!calm&&trail&&performance.now()-trail.t<60&&Math.hypot(trail.x,trail.y)>90)coast=trail
  trail=null
 }
@@ -339,12 +354,13 @@ addEventListener('wheel',e=>{
  if(d)magnify(d<0?1/STEP:STEP,e)
  return
  }
- if(!isPad(e)){magnify(Math.exp(-notch(e)*.0028),e,true);return}
+ const pad=isPad(e);if(pad!==onPad){onPad=pad;try{localStorage.setItem('campus-pad',pad?'1':'0')}catch{}}
+ if(!pad){magnify(Math.exp(-notch(e)*.0028),e,true);return}
  if(walking){const [x,y]=straight(e.deltaX,e.deltaY);look(-x*WHEEL_TURN*TURN(),-y*WHEEL_TURN*TURN());return}
  if(e.altKey||e.shiftKey)pan(-e.deltaX,-e.deltaY)
  else orbit(-e.deltaX*WHEEL_TURN,-e.deltaY*WHEEL_TURN)
- let told=true;try{told=localStorage.getItem('campus-pad');localStorage.setItem('campus-pad','1')}catch{}
- if(!told)message('두 손가락으로 밀면 회전, 벌리면 확대, Option을 누른 채 밀면 이동합니다')
+ let told=true;try{told=localStorage.getItem('campus-told');localStorage.setItem('campus-told','1')}catch{}
+ if(!told)message('두 손가락으로 밀면 회전, 벌리면 확대, 세 손가락으로 쓸면 이동합니다')
 },{passive:false})
 // Safari는 벌리기를 따로 알려 준다.
 let twist=null
