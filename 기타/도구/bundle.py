@@ -15,6 +15,7 @@ files += [p for p in sorted(APP.iterdir()) if p.suffix in ('.js', '.html') and p
 files += [p for p in sorted(Path('기타/도구').iterdir()) if p.suffix in ('.cjs', '.mjs', '.py', '.html', '.sh')]
 files += [p for p in sorted(Path('기타/자료').iterdir()) if p.suffix in ('.json', '.txt', '.csv')]
 if where:
+    files = [p for p in files if not p.name.startswith('vworld-')]    # 지도 캡처 도구는 작업 폴더에서만 쓴다.
     if not where.is_dir():
         sys.exit('폴더가 없습니다: ' + str(where))
     for p in files:

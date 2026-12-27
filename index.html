@@ -8265,71 +8265,882 @@ designs[21]=k=>{
  strip(k,0,-2.5,2,1,18.4,'azure/cwband');k.louvers(0,4,9,13,5,.8,.3,STONE)
  k.mass(k.rect(1,-14,-2,-4,-12),19.6,22.6,'granite/blank');k.sign(9,15.2,.6,18,'4',1.5,'#59564f')
 }
-// 5 자연과학대학: 들어 올린 손가락 모양 끝동, 가운데 유리 띠, 동쪽 도로 쪽 계단탑
+// 5 자연과학/생명과학기술대학(5호관). 브이월드 16방향·통합표면모델, 카카오 로드뷰 19·29·50, 캠퍼스맵 층별 정보 대조.
+// 5층 본관 U자형 두 날개동·후면 유리 주동·양측 계단탑 + 4층 동측 유리 연결동·적벽돌 코어·회전 별동 + 2~4층 유리 연결복도.
+// 하부 1층 중앙 통로(도로 69↔314), 남동쪽 화강석 대계단·2단 콘크리트 옹벽·지하주차장 아치 진입로·양측 12면 주차장·중정과 광장 조경을 함께 짓는다.
 designs[19]=k=>{
- let q=k.pull(4,9);q=k.pull(8,9,q)
- k.mass(q,0,7.4,{all:'travertine/punch',4:'azure/cw',8:'azure/cw',2:'azure/cw',6:'azure/cw',12:'azure/cw',16:'azure/cw'},{cope:null})
- k.mass(k.p,7.4,19.4,{all:'travertine/punch',2:'azure/cwband',6:'azure/cwband',12:'azure/cwband',16:'azure/cwband',0:'travertine/grid',17:'travertine/grid'},{autoRoof:false})
- for(const j of [4,8]){
- const L=E(k,j),r=k.rect(j,-L,L,.15,-13);k.mass(r,7.4,24,{all:'travertine/punch',0:'travertine/blank'},{autoRoof:false})
- strip(k,j,-6.6,-.4,8.4,22.6,'clear/cwband',.35);strip(k,j,.6,2.4,7.6,24,'azure/cw',.3)
- k.frame(j,-7.1,.1,7.9,15.4,.5,.7,.35,TRAVERTINE)
- k.columns(j,[-L+1.2,-2.9,2.9,L-1.2],-1.4,0,7.4,.85,0xc8c5bd);k.open(k.rect(j,-L,L,.4,-10.2))
- k.door(j,0,-9,{canopy:2,known:true,path:4})
- k.sign(j,L-2.6,.4,21.5,'5',1.7,'#5d5449')
+ const e12=k.edge(12),at=(s,o)=>e12.at(s,o),F12=real.frame(e12,k.y0)
+ const trav=masonry('ashlar',0xc7b6a4),travDark=masonry('ashlar',0xb5a28f),brick=masonry('ashlar',0x8f463b)
+ const stoneCol=0xc9baa8,copeCol=0xdad6cc,metal=0x8d9799,darkFrame=0x485559,redWall=0x91463c
+ const slabPlate=plain(0xb4b0a6,.86,0),darkSoffit=plain(0x5e6264,.82,.1)
+ const H=21.0,HA=16.9,FL=[0,4.6,8.7,12.8,16.9]
+ // 전체 윤곽을 5층 주동(U자), 4층 동측 유리 연결동, 4층 동측 별동 세 덩어리로 나눈다.
+ const mainU=k.pick(3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+ const conn=k.pick(2,3,16,17)
+ const eastBlk=k.pick(0,1,2,17,18)
+ // 2~5층 본체(1층 필로티·중앙 하부 통로를 비워 두기 위해 4.6m부터 올린다)
+ k.mass(mainU,4.6,H,{all:null},{autoRoof:false,cope:null,roof:0xa8a599,soffit:0x686c6e})
+ k.mass(conn,4.6,HA,{all:null},{autoRoof:false,cope:null,roof:0xb4b1a4,soffit:0x666a6c})
+ k.mass(eastBlk,0,HA,{all:null},{autoRoof:false,cope:null,roof:0xb2afa2})
+ // 1층 밀폐 코어(필로티·중앙 통로·후면 열주 안쪽만 채운다)
+ const rectE12=(s0,s1,o0,o1)=>[at(s0,o0),at(s1,o0),at(s1,o1),at(s0,o1)]
+ const core1=(poly,lo=-.6)=>k.mass(poly,lo,4.6,{all:null},{autoRoof:false,cope:null,roof:0x7c7b75})
+ // NE 날개 1층 코어(북서쪽 바깥 필로티 제외)
+ core1(rectE12(14.0,32.6,-64.2,-16.8))
+ core1(rectE12(14.0,23.2,-73.6,-64.2))
+ // SW 날개 1층 코어(북서쪽 바깥 필로티 제외)
+ core1(rectE12(-31.6,-12.5,-64.2,-16.8))
+ core1(rectE12(-22.2,-12.5,-73.8,-64.2))
+ // 중앙 주동 1층 코어(중앙 하부 통로 s=-5.4..+6.6 및 남동 열주 o=-2.4..0 비움)
+ core1(rectE12(-31.6,-5.6,-16.8,-2.4),-2.5)
+ core1(rectE12(6.8,32.2,-16.8,-2.4))
+ // 동측 4층 유리 연결동 1층 후퇴 코어
+ core1(rectE12(32.2,54.2,-14.6,-2.2))
+
+ // 4층→5층 단차면(mainU 동측 p[16]→p[3], y=16.9..21.0)
+ {
+  const f=real.span(k.p[16],k.p[3],at(24,-8),k.y0),L=f.L/2,holes=[]
+  for(let i=0;i<3;i++){const s=-L+3+i*4.8;holes.push([s-.95,s+.95,17.8,19.7,[19.1]])}
+  real.wall(f,-L,L,HA-.2,H+.55,holes,{skin:trav,inset:.28,floor:4.1})
+  real.bar(f,0,-.06,H+.55,f.L+.16,.14,.46,copeCol)
  }
- for(const [j,w] of [[14,5.9],[10,5.4]]){k.mass(k.rect(j,-w,w,.1,-7.5),0,24,'travertine/blank');strip(k,j,-w+.6,-w+2.2,1,22.5,'azure/cwband',.3)}
- k.mass(k.rect(12,-12,12,-3,-10),19.4,22.6,'clear/tile')
- // 브이월드 19. 녹화 지붕을 흰 설비실과 보행 띠로 분리한다. 높이·모듈 간격은 사진 비례 추정.
- const box=(j,u,d,y,w,h,l,c)=>{
-  const e=k.edge(j),[x,z]=e.at(u,-d)
-  part(x,k.y0+y,z,w,h,l,c,e.r)
+
+ // 공통 유리 커튼월 행(2~5층 4개 층 또는 2~4층 3개 층)
+ const cwRows=floors=>{
+  const out=[]
+  for(let i=0;i<floors.length-1;i++){
+   const y0=floors[i],y1=floors[i+1]
+   out.push([y0,y0+.58,1,.66],[y0+.58,y1-.62,2],[y1-.62,y1,1,.72])
+  }
+  return out
  }
+ const cw4=cwRows([4.6,8.7,12.8,16.9,21.0])
+ const cw3=cwRows([4.6,8.7,12.8,16.9])
+
+ // 1) 북서쪽 두 끝동 정면(e4 NE 날개, e8 SW 날개): 중앙 중정 기준으로 완전 거울 대칭
  for(const j of [4,8]){
-  for(const [d,y,len] of [[6.6,24,10.7],[33,19.4,19]]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2,isNE=j===4
+  // isNE면 바깥쪽은 s<0, 중정쪽은 s>0. SW(j=8)면 바깥쪽은 s>0, 중정쪽은 s<0.
+  const outDir=isNE?-1:1
+  const [gA,gB]=isNE?[-L,-1.55]:[1.55,L]      // 바깥쪽 유리·필로티 반쪽
+  const [sA,sB]=isNE?[-1.55,.25]:[-.25,1.55]  // 중앙 세로 유리 슬릿
+  const [wA,wB]=isNE?[.25,L]:[-L,-.25]        // 중정쪽 석재 벽체 + 1층 4×3 격자창
+  // 바깥쪽 2~5층 깊은 석재 프레임 안쪽 유리 커튼월 + 수평 차양 슬래브
+  real.curtain(f,gA+.45,gB-.45,cw4,{o:-.58,pitch:1.18,floors:FL.slice(1),frame:darkFrame,deep:.18,open:.04})
+  real.soft(f,gA+.45,gB-.45,H,H-2.2,-.52,.48)
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,(gA+gB)/2,-.14,y,gB-gA,.22,.96,stoneCol)
+   if(y>4.6&&y<21)real.bar(f,(gA+gB)/2,.14,y+.08,gB-gA-.7,.12,.45,0x9ca4a5)
+  }
+  for(const sx of [gA+.28,gB-.28])real.bar(f,sx,-.14,4.6,.56,H-4.6+.56,1.02,stoneCol)
+  // 중앙 세로 유리 띠(1~5층)
+  real.curtain(f,sA,sB,[[.15,4.1,0],[4.1,4.6,1],...cw4],{o:-.45,pitch:.9,floors:FL,frame:darkFrame,deep:.15})
+  for(const y of [4.6,8.7,12.8,16.9,21.0])real.bar(f,(sA+sB)/2,-.2,y,sB-sA,.18,.52,metal)
+  // 중정쪽 석재 벽: 1층은 4열×3행 정사각 매입창 격자, 2~5층은 웅장한 트래버틴 석재벽
+  const gridHoles=[]
+  const gw=(wB-wA-1.5)/4
+  for(let c=0;c<4;c++)for(let r=0;r<3;r++){
+   const sx=wA+.75+(c+.5)*gw,sy=.45+r*1.32
+   gridHoles.push([sx-.44,sx+.44,sy,sy+.94])
+  }
+  real.wall(f,wA,wB,-.6,H+.56,gridHoles,{skin:trav,inset:.3,floor:4.1,sill:false})
+  // 석재 줄눈 강조 + 상단 금속 5 표지 + 파라펫 두겁
+  for(const y of [4.6,8.7,12.8,16.9])real.bar(f,(wA+wB)/2,.02,y,wB-wA,.06,.05,0x9a8d7e)
+  real.bar(f,0,-.1,H+.56,e.L+.2,.15,.54,copeCol)
+  k.sign(j,isNE?L-1.6:-L+1.6,.22,19.4,'5',1.55,'#53585c')
+  // 바깥쪽 1층 개방 필로티: 모서리 기둥, 안쪽 유리 로비·출입문, 천장 매입등
+  const pilotiA=isNE?-L:.25,pilotiB=isNE?.25:L
+  k.open(k.rect(j,gA-.3,gB+.2,.6,-9.4))
+  for(const sx of [outDir*(L-.65),outDir*1.85]){
+   real.bar(f,sx,-.65,-.6,.72,5.25,.72,stoneCol)
+   ;(k.posts??=[]).push([...f.at(sx,-.65),.52])
+  }
+  // 필로티 안쪽 유리벽(o=-8.8) 및 주출입문
+  const lob=real.frame({...e,at:(s,o)=>e.at(s,o-8.8)},k.y0)
+  real.curtain(lob,gA,gB,[[.08,3.6,0],[3.6,4.6,1,.65]],{pitch:1.22,frame:darkFrame,shade:.72})
+  real.soft(lob,gA,gB,4.6,2.8,.08,.45)
+  k.door(j,(gA+gB)/2,-8.7,{w:3.6,h:2.9,canopy:1.4,known:true,path:4,main:isNE,trim:darkFrame})
+  // 필로티 천장 매입등
+  for(const d of [-2.4,-5.4])for(const sx of [outDir*(L-2.8),outDir*4.1])real.bar(f,sx,d,4.55,.45,.05,.45,0xf4eedc)
+ }
+
+ // 2) 긴 측벽(e3 NE 외벽, e9 SW 외벽, e5·e7 중정 내벽)
+ // 2-a) e3(NE 외벽, L=57.26m): p[3](뒤)→p[4](앞). 앞쪽 11m에 개방 발코니+세로 유리 계단실, 나머지 1층 적벽돌 + 2~5층 11열 펀치창 + 담쟁이덩굴
+ {
+  const e=k.edge(3),f=real.frame(e,k.y0),L=e.L/2
+  // s는 p[3](-L, 동측 연결부)에서 p[4](+L, 북서 앞모서리) 방향
+  // 앞쪽 끝 석재 모서리(L-3.2..L, 2~5층) + 개방 발코니/필로티(L-9.4..L-3.2) + 세로 유리 코어(L-12.8..L-9.4)
+  real.wall(f,L-3.2,L,4.6,H+.56,[],{skin:trav,inset:.28})
+  // 개방 발코니: 뒤로 3.2m 물린 유리벽 + 각 층 슬래브와 난간
+  const bal=real.frame({...e,at:(s,o)=>e.at(s,o-3.0)},k.y0)
+  real.curtain(bal,L-9.4,L-3.2,cw4,{pitch:1.24,frame:darkFrame,shade:.7})
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,L-6.3,-1.45,y,6.2,.28,3.1,stoneCol)
+   if(y<21){
+    real.bar(f,L-6.3,-.08,y+1.05,6.2,.07,.08,darkFrame)
+    for(let i=0;i<=8;i++)real.bar(f,L-9.3+i*.75,-.08,y+.28,.045,.78,.045,darkFrame)
+   }
+  }
+  // 세로 유리 계단실
+  real.curtain(f,L-12.8,L-9.4,[[0,4.6,0],...cw4],{o:-.2,pitch:1.12,floors:FL,frame:darkFrame,deep:.18})
+  for(const y of [4.6,8.7,12.8,16.9,21.0])real.bar(f,L-11.1,-.04,y,3.4,.18,.34,metal)
+  // 주 벽체(-L..L-12.8, 길이 44.46m): 1층 적벽돌 + 2~5층 11열 펀치창
+  const spanL=L-12.8-(-L),nBays=11,bw=spanL/nBays,upHoles=[],loHoles=[]
+  for(let i=0;i<nBays;i++){
+   const sx=-L+(i+.5)*bw
+   loHoles.push([sx-.82,sx+.82,1.15,3.25,[2.55]])
+   for(const y of FL.slice(1))upHoles.push([sx-.86,sx+.86,y+.92,y+2.76,[y+2.18]])
+  }
+  real.wall(f,-L,L-12.8,-.6,4.6,loHoles,{skin:brick,inset:.28,floor:4.6})
+  real.wall(f,-L,L-12.8,4.6,H+.56,upHoles,{skin:trav,inset:.28,floor:4.1})
+  real.bar(f,0,-.1,H+.56,e.L+.2,.15,.54,copeCol)
+  for(const y of [4.6,8.7,12.8,16.9])real.bar(f,-12.8/2,.02,y,spanL,.07,.06,0x9a8d7e)
+  // 인천대 자연대 상징: e3 북동 외벽에 무성하게 기어오른 담쟁이덩굴(세밀한 다층 잎 덩어리, 브이월드 NE/NNE 통합표면모델 대조)
+  for(let i=0;i<92;i++){
+   const u=-L+.8+i*.44
+   const t=i/92
+   const maxY=clamp(20.5-t*15.4+Math.sin(i*.42)*2.6+Math.cos(i*.91)*1.3,1.0,20.4)
+   for(let y=.35;y<maxY;y+=.78){
+    const h=Math.sin(i*17.3+y*5.1)*43758.5453,frac=h-Math.floor(h)
+    if(t>.32&&y>maxY-3.0&&frac>.52)continue
+    if(frac>.84&&y>6)continue
+    const [ix,iz]=e.at(u+(frac-.5)*.22,.08+frac*.09)
+    const col=[0x2c5722,0x356828,0x23491c,0x41742f,0x306024,0x4c7e36][Math.floor(frac*6)]
+    part(ix,k.y0+y,iz,.48+frac*.34,.68+frac*.32,.11+frac*.08,col,e.r)
+   }
+  }
+ }
+
+ // 2-b) e9(SW 외벽, L=80.02m, 학산도서관 맞은편): p[9](북서 앞)→p[10](남동 뒤)
+ {
+  const e=k.edge(9),f=real.frame(e,k.y0),L=e.L/2
+  // 앞쪽 끝 석재 모서리(-L..-L+3.2, 2~5층) + 개방 발코니(-L+3.2..-L+9.4) + 세로 유리(-L+9.4..-L+12.8)
+  real.wall(f,-L,-L+3.2,4.6,H+.56,[],{skin:trav,inset:.28})
+  const bal=real.frame({...e,at:(s,o)=>e.at(s,o-3.0)},k.y0)
+  real.curtain(bal,-L+3.2,-L+9.4,cw4,{pitch:1.24,frame:darkFrame,shade:.7})
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,-L+6.3,-1.45,y,6.2,.28,3.1,stoneCol)
+   if(y<21){
+    real.bar(f,-L+6.3,-.08,y+1.05,6.2,.07,.08,darkFrame)
+    for(let i=0;i<=8;i++)real.bar(f,-L+3.3+i*.75,-.08,y+.28,.045,.78,.045,darkFrame)
+   }
+  }
+  real.curtain(f,-L+9.4,-L+12.8,[[0,4.6,0],...cw4],{o:-.2,pitch:1.12,floors:FL,frame:darkFrame,deep:.18})
+  for(const y of [4.6,8.7,12.8,16.9,21.0])real.bar(f,-L+11.1,-.04,y,3.4,.18,.34,metal)
+  // 중간 주 벽체(-L+12.8..L-22.5, 길이 44.7m): 1층 적벽돌 + 2~5층 11열 펀치창
+  const midA=-L+12.8,midB=L-22.5,nMid=11,mw=(midB-midA)/nMid,upM=[],loM=[]
+  for(let i=0;i<nMid;i++){
+   const sx=midA+(i+.5)*mw
+   loM.push([sx-.82,sx+.82,1.15,3.25,[2.55]])
+   for(const y of FL.slice(1))upM.push([sx-.86,sx+.86,y+.92,y+2.76,[y+2.18]])
+  }
+  real.wall(f,midA,midB,-.8,4.6,loM,{skin:brick,inset:.28,floor:4.6})
+  real.wall(f,midA,midB,4.6,H+.56,upM,{skin:trav,inset:.28,floor:4.1})
+  // 후면 유리 코어(L-22.5..L-17.2)
+  real.curtain(f,L-22.5,L-17.2,[[0,4.6,0],...cw4],{o:-.32,pitch:1.32,floors:FL,frame:darkFrame,deep:.18})
+  for(const y of [4.6,8.7,12.8,16.9,21.0])real.bar(f,L-19.85,-.1,y,5.3,.2,.4,metal)
+  // 후면 SW 계단탑 측면(L-17.2..L): 1층 적벽돌(주차장 낮은 지면 y=-2.5까지 연장!) + 2~5층 4열 좁은 창
+  const rearA=L-17.2,rearB=L,nR=4,rw=(rearB-rearA)/nR,upR=[],loR=[]
+  for(let i=0;i<nR;i++){
+   const sx=rearA+(i+.5)*rw
+   loR.push([sx-.62,sx+.62,1.1,3.2])
+   for(const y of FL.slice(1))upR.push([sx-.64,sx+.64,y+.92,y+2.72,[y+2.15]])
+  }
+  real.wall(f,rearA,rearB,-2.5,4.6,loR,{skin:brick,inset:.28,floor:4.6})
+  real.wall(f,rearA,rearB,4.6,H+.56,upR,{skin:trav,inset:.28,floor:4.1})
+  // SW 계단탑(끝 6m)은 22.2m까지 1.2m 더 올라간다
+  real.wall(f,L-6.2,L,H+.56,22.2,[],{skin:trav,inset:.28})
+  real.bar(f,L-3.1,-.1,22.2,6.4,.16,.54,copeCol)
+  real.bar(f,-3.1,-.1,H+.56,e.L-6.0,.15,.54,copeCol)
+ }
+
+ // 2-c) 중정 내벽(e5 NE 안쪽, e7 SW 안쪽, 각 ~57.2m)
+ for(const j of [5,7]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2,upH=[],loH=[]
+  const nBays=13,bw=(e.L-2.4)/nBays
+  for(let i=0;i<nBays;i++){
+   const sx=-L+1.2+(i+.5)*bw
+   // 연결복도가 붙는 앞쪽 10~15.5m 구간(e5: s=-L+10..-L+15.5, e7: s=L-15.5..L-10)은 2~4층 창 생략
+   const bridgeS=j===5?-L+13.0:L-13.0
+   const inBridge=Math.abs(sx-bridgeS)<2.9
+   if(!inBridge)loH.push([sx-.95,sx+.95,.55,3.4,[2.65]])
+   for(const y of FL.slice(1)){
+    if(inBridge&&y>=7.0&&y<16.5)continue
+    upH.push([sx-.86,sx+.86,y+.92,y+2.76,[y+2.18]])
+   }
+  }
+  real.wall(f,-L,L,-.6,4.6,loH,{skin:travDark,inset:.28,floor:4.6})
+  real.wall(f,-L,L,4.6,H+.56,upH,{skin:trav,inset:.28,floor:4.1})
+  real.bar(f,0,-.1,H+.56,e.L+.2,.15,.54,copeCol)
+  for(const y of [4.6,8.7,12.8,16.9])real.bar(f,0,.02,y,e.L,.07,.06,0x9a8d7e)
+  // 중정 쪽 출입문(연결복도 뒤편)
+  k.door(j,j===5?-L+20:L-20,.08,{w:2.8,h:2.7,canopy:1.5,main:false,trim:darkFrame})
+ }
+
+ // 3) 중정 북서쪽 2~4층 유리 연결복도 + 하부 3개 가느다란 기둥 + 반원형 청록 채광 지붕
+ {
+  const pA=k.edge(5).at(-k.edge(5).L/2+13.0,0),pB=k.edge(7).at(k.edge(7).L/2-13.0,0)
+  const brMid=[(pA[0]+pB[0])/2,(pA[1]+pB[1])/2],brL=Math.hypot(pB[0]-pA[0],pB[1]-pA[1])
+  const brR=-Math.atan2(pB[1]-pA[1],pB[0]-pA[0]),Wbr=4.8,yLo=7.2,yHi=16.0
+  const bAt=(s,o)=>[brMid[0]+Math.cos(brR)*s+Math.sin(brR)*o,brMid[1]-Math.sin(brR)*s+Math.cos(brR)*o]
+  const brPoly=[bAt(-brL/2,Wbr/2),bAt(brL/2,Wbr/2),bAt(brL/2,-Wbr/2),bAt(-brL/2,-Wbr/2)]
+  // 바닥판과 상부 보 슬래브
+  real.plate(brPoly,k.y0+yLo,.36,slabPlate)
+  real.plate(brPoly,k.y0+yLo-.04,.06,darkSoffit)
+  real.plate(brPoly,k.y0+11.6,.24,slabPlate)
+  real.plate(brPoly,k.y0+yHi,.22,slabPlate)
+  // 양면 3단 유리 커튼월(7.5..16.0m) + 수평 강재 바
+  for(const side of [-1,1]){
+   const q0=bAt(-brL/2,side*Wbr/2),q1=bAt(brL/2,side*Wbr/2)
+   const fb=real.span(q0,q1,brMid,k.y0)
+   real.curtain(fb,-brL/2,brL/2,[[7.56,10.35,2],[10.35,10.95,1,.72],[10.95,13.65,2],[13.65,14.2,1,.72],[14.2,16.0,2]],{pitch:1.18,floors:[7.56,10.95,14.2],frame:0x637476,deep:.15,shade:.88})
+   for(const y of [7.2,10.6,13.9,16.0])real.bar(fb,0,.08,y,brL,.14,.22,0x7b8b8c)
+  }
+  // 상부 곡면 청록 채광 아치 지붕 + 곡선 강재 리브(동일 매개변수 곡면으로 정밀 일치)
+  const arcR=Wbr*.64,arcY0=k.y0+yHi+1.25-arcR*Math.cos(Math.PI*.3)
+  const arcPt=(s,a)=>{const [x,z]=bAt(s,Math.sin(a)*arcR);return [x,arcY0+Math.cos(a)*arcR,z]}
+  {
+   const v=[],segN=12
+   for(let seg=0;seg<segN;seg++){
+    const a0=lerp(-Math.PI*.3,Math.PI*.3,seg/segN),a1=lerp(-Math.PI*.3,Math.PI*.3,(seg+1)/segN)
+    const A=arcPt(-brL/2,a0),B=arcPt(brL/2,a0),C=arcPt(brL/2,a1),D0=arcPt(-brL/2,a1)
+    v.push(...A,...B,...C,...A,...C,...D0)
+   }
+   const gArc=new T.BufferGeometry();gArc.setAttribute('position',new T.Float32BufferAttribute(v,3));gArc.computeVertexNormals()
+   const arcM=new T.Mesh(gArc,new T.MeshStandardMaterial({color:0x4b9384,transparent:true,opacity:.74,side:T.DoubleSide,roughness:.24,metalness:.14}))
+   real.add(arcM)
+  }
+  for(let i=-6;i<=6;i++){
+   const s=i*(brL/12.4)
+   for(let seg=0;seg<8;seg++){
+    const a0=lerp(-Math.PI*.3,Math.PI*.3,seg/8),a1=lerp(-Math.PI*.3,Math.PI*.3,(seg+1)/8)
+    beam(arcPt(s,a0),arcPt(s,a1),.065,0x5a6d6e)
+   }
+  }
+  // 연결복도 하부 4개의 가느다란 콘크리트 지지 기둥(중앙 보행축 s≈0을 완전히 비워 통행 보장)
+  for(const s of [-brL/2+3.4,-3.6,3.8,brL/2-3.4]){
+   const [cx,cz]=bAt(s,0),gy=level(cx,cz)
+   part(cx,gy-.2,cz,.58,k.y0+yLo-gy+.25,.58,stoneCol,brR)
+   ;(k.posts??=[]).push([cx,cz,.45])
+  }
+ }
+
+ // 4) 중앙 후면 유리 주동(e12 남동 도로쪽 L=41.74m, e6 북서 중정쪽 L=26.24m) + 1층 개방 하부 통로!
+ // 중앙 하부 통로(s=-5.4..+6.6, 도로 69 ↔ 중정 도로 314 직결)
+ k.open(rectE12(-5.4,6.6,-17.5,1.2))
+ k.open(rectE12(-20.8,20.8,-2.35,.6)) // 남동쪽 1층 열주 회랑
+ // 하부 통로 양측 벽(어두운 적벽돌 + 유리 로비 출입문)과 천장 매입등
+ for(const s of [-5.5,6.7]){
+  const fw=real.span(at(s,-16.6),at(s,-2.2),at(s*2,-9),k.y0)
+  real.curtain(fw,-7.2,7.2,[[.08,3.6,0],[3.6,4.6,1,.65]],{pitch:1.4,frame:darkFrame,shade:.65})
+  real.bar(fw,0,-.1,4.45,14.4,.22,.35,0x6e3a32)
+  // 하부 통로 양측 로비 자동문 프레임·손잡이
+  real.bar(fw,0,.06,2.35,2.6,.1,.14,0x394246)
+  for(const dx of [-1.3,0,1.3])real.bar(fw,dx,.06,0,.09,2.4,.14,0x394246)
+  for(const dx of [-.14,.14])real.bar(fw,dx,.18,.8,.035,.8,.035,0xc6cac8)
+ }
+ // 하부 통로 천장 선형등
+ for(const o of [-3.5,-8.5,-13.5])for(const s of [-2.2,3.4])real.bar(F12,s,o,4.55,1.8,.05,.38,0xf6f0de)
+ // 남동쪽(e12) 2~5층 전면 유리 커튼월 + 돌출 수평 금속 루버 차양 + 1층 열주·후퇴 로비
+ {
+  const L=e12.L/2
+  real.curtain(F12,-L,L,cw4,{o:-.15,pitch:1.26,floors:FL.slice(1),frame:darkFrame,deep:.18,open:.04})
+  real.soft(F12,-L,L,H,H-1.8,.02,.42)
+  // 층별 돌출 수평 차양 선반(브이월드 SE/로드뷰 29·19 대조)
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(F12,0,.38,y,e12.L+.2,.22,.98,0xaeb4b2)
+   real.bar(F12,0,.84,y+.04,e12.L+.2,.09,.12,0x7f888b)
+   if(y<21)real.soft(F12,-L,L,y,y-1.05,.04,.38)
+  }
+  // 수직 금속 멀리언 강조(약 3.8m 간격)
+  for(let s=-L;s<=L+.01;s+=e12.L/11)real.bar(F12,s,.18,4.6,.11,H-4.6,.42,0x5f6b6e)
+  // 1층 남동 열주 기둥(하부 통로 s=-5.4..+6.6 양옆 포함)
+  for(const s of [-18.2,-12.0,-5.8,6.8,13.6,19.4]){
+   const [cx,cz]=at(s,-.65),gy=level(cx,cz)
+   part(cx,gy-.3,cz,.68,k.y0+4.6-gy+.35,.68,0x8e473c,e12.r)
+   ;(k.posts??=[]).push([cx,cz,.5])
+  }
+  // 1층 열주 뒤 후퇴 유리벽(하부 통로 좌우)
+  const rec12=real.frame({...e12,at:(s,o)=>e12.at(s,o-2.4)},k.y0)
+  for(const [a,b] of [[-L,-5.5],[6.7,L]]){
+   real.curtain(rec12,a,b,[[.1,3.55,0],[3.55,4.6,1,.65]],{pitch:1.3,frame:darkFrame,shade:.68})
+   real.bar(rec12,(a+b)/2,.08,4.35,b-a,.32,.25,redWall)
+  }
+  k.door(12,-11.5,-2.3,{w:3.2,h:2.8,canopy:0,main:false,trim:darkFrame})
+  k.door(12,13.0,-2.3,{w:3.2,h:2.8,canopy:0,main:false,trim:darkFrame})
+  // 상부 파라펫
+  real.bar(F12,0,-.1,H+.56,e12.L+.2,.15,.54,copeCol)
+ }
+ // 중정쪽(e6) 2~5층 유리 커튼월 + 1층 개방 하부 통로 및 좌우 후퇴 유리
+ {
+  const e=k.edge(6),f=real.frame(e,k.y0),L=e.L/2
+  real.curtain(f,-L,L,cw4,{o:-.15,pitch:1.25,floors:FL.slice(1),frame:darkFrame,deep:.18,open:.04})
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,0,.32,y,e.L+.2,.2,.85,0xaeb4b2)
+   if(y<21)real.soft(f,-L,L,y,y-1.0,.04,.38)
+  }
+  for(let s=-L;s<=L+.01;s+=e.L/7)real.bar(f,s,.15,4.6,.1,H-4.6,.36,0x5f6b6e)
+  // 1층 중앙 하부 통로 좌우(e6 방향은 NE→SW이므로 s=-6.5..+5.5가 통로)
+  for(const [a,b] of [[-L,-6.4],[5.6,L]])real.curtain(f,a,b,[[.1,3.6,0],[3.6,4.6,1,.65]],{o:-.8,pitch:1.25,frame:darkFrame,shade:.68})
+  real.bar(f,0,-.1,H+.56,e.L+.2,.15,.54,copeCol)
+ }
+
+ // 5) 남동쪽 두 돌출 계단탑(SW 탑 e10·e11, NE 탑 e13·e14·e15): 높이 22.2m, 안쪽 모서리 세로 계단 유리띠 + 루버 + 1층 적벽돌 필로티
+ // SW 계단탑(e10 L=11.13m: p[10] 바깥쪽(-L) → p[11] 안쪽(+L))
+ {
+  const e=k.edge(10),f=real.frame(e,k.y0),L=e.L/2,TH=22.2
+  // 안쪽(L-2.5..L) 세로 유리 계단창 + 층간 금속 루버, 바깥쪽(-L..L-2.5) 트래버틴 석재벽
+  real.wall(f,-L,L-2.5,4.6,TH,[],{skin:trav,inset:.28})
+  real.curtain(f,L-2.5,L,cw4,{o:-.32,pitch:1.25,floors:FL.slice(1),frame:darkFrame,deep:.16})
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,L-1.25,-.1,y,2.5,.28,.55,stoneCol)
+   if(y<21)for(let t=0;t<4;t++)real.bar(f,L-1.25,-.04,y+.3+t*.22,2.4,.07,.35,0x859093)
+  }
+  // 1층 적벽돌 상인방 + 개방 코너 필로티(주차장 지면 y=-2.5까지 기둥 연장)
+  real.bar(f,0,-.1,3.65,e.L,.96,.55,redWall)
+  real.wall(f,-L,L,-2.5,4.6,[],{o:-2.2,skin:brick,inset:.2})
+  for(const sx of [-L+.45,L-.45])real.bar(f,sx,-.45,-2.5,.82,7.1,.82,0x8e473c)
+  real.bar(f,0,-.1,TH,e.L+.2,.16,.56,copeCol)
+  // e11(안쪽 측면, L=5.64m): 앞쪽 2.2m 유리 코너 랩 + 나머지 석재
+  const e11=k.edge(11),f11=real.frame(e11,k.y0),L11=e11.L/2
+  real.curtain(f11,-L11,-L11+2.2,cw4,{o:-.3,pitch:1.1,floors:FL.slice(1),frame:darkFrame})
+  real.wall(f11,-L11+2.2,L11,4.6,TH,[],{skin:trav,inset:.28})
+  real.wall(f11,-L11,L11,-2.5,4.6,[],{o:-1.2,skin:brick,inset:.2})
+  real.bar(f11,0,-.1,TH,e11.L+.2,.16,.56,copeCol)
+ }
+ // NE 계단탑(e14 L=11.9m: p[14] 안쪽(-L) → p[15] 바깥쪽(+L), 우상단 금속 '5' 표지)
+ {
+  const e=k.edge(14),f=real.frame(e,k.y0),L=e.L/2,TH=22.2
+  real.curtain(f,-L,-L+2.6,cw4,{o:-.32,pitch:1.3,floors:FL.slice(1),frame:darkFrame,deep:.16})
+  for(const y of [4.6,8.7,12.8,16.9,21.0]){
+   real.bar(f,-L+1.3,-.1,y,2.6,.28,.55,stoneCol)
+   if(y<21)for(let t=0;t<4;t++)real.bar(f,-L+1.3,-.04,y+.3+t*.22,2.5,.07,.35,0x859093)
+  }
+  real.wall(f,-L+2.6,L,4.6,TH,[],{skin:trav,inset:.28})
+  for(const y of [8.7,12.8,16.9,21.0])real.bar(f,1.3,.02,y,e.L-2.6,.06,.05,0x9a8d7e)
+  // 1층 적벽돌 상인방 + 개방 코너 필로티 + 기둥
+  real.bar(f,0,-.1,3.65,e.L,.96,.55,redWall)
+  real.wall(f,-L,L,-.6,4.6,[],{o:-2.2,skin:brick,inset:.2})
+  for(const sx of [-L+.45,L-.45])real.bar(f,sx,-.45,-.6,.82,5.2,.82,0x8e473c)
+  k.door(14,1.2,-2.1,{w:2.6,h:2.6,canopy:0,main:false,trim:darkFrame})
+  real.bar(f,0,-.1,TH,e.L+.2,.16,.56,copeCol)
+  // 로드뷰 19·29에서 확인된 우상단 금속 '5' 표지
+  k.sign(14,L-1.45,.22,20.5,'5',1.55,'#4a4f52')
+  // 측면 e13(안쪽, p[13]→p[14]) & e15(바깥쪽, p[15]→p[16])
+  for(const j of [13,15]){
+   const ej=k.edge(j),fj=real.frame(ej,k.y0),Lj=ej.L/2
+   if(j===13){
+    real.wall(fj,-Lj,Lj-2.2,4.6,TH,[],{skin:trav,inset:.28})
+    real.curtain(fj,Lj-2.2,Lj,cw4,{o:-.3,pitch:1.1,floors:FL.slice(1),frame:darkFrame})
+   }else{
+    real.wall(fj,-Lj,Lj,4.6,TH,[],{skin:trav,inset:.28})
+   }
+   real.wall(fj,-Lj,Lj,-.6,4.6,[],{o:-1.0,skin:brick,inset:.2})
+   real.bar(fj,0,-.1,TH,ej.L+.2,.16,.56,copeCol)
+  }
+ }
+ // 두 계단탑 상부 옥상 바닥판(21.0→22.2m)
+ real.plate(k.rect(10,-E(k,10),E(k,10),0,-5.8),k.y0+21.9,.3,slabPlate)
+ real.plate(k.rect(14,-E(k,14),E(k,14),0,-6.4),k.y0+21.9,.3,slabPlate)
+
+ // 6) 동측 4층 유리 연결동(e2 NW L=26.14m, e16 SE L=22.20m) + 1층 열주·적벽돌 베이스
+ for(const j of [2,16]){
+  const e=k.edge(j),f=real.frame(e,k.y0),L=e.L/2,isSE=j===16
+  // 연결동과 회전 별동 이음부에 3개 층 적벽돌 오픈 발코니(약 4.5m 폭)
+  const [bA,bB]=isSE?[L-4.2,L]:[-L,-L+4.6]
+  const [gA,gB]=isSE?[-L,L-4.2]:[-L+4.6,L]
+  // 2~4층 유리 커튼월 + 돌출 수평 차양
+  real.curtain(f,gA,gB,cw3,{o:-.15,pitch:1.25,floors:[4.6,8.7,12.8],frame:darkFrame,deep:.18,open:.04})
+  for(const y of [4.6,8.7,12.8,HA]){
+   real.bar(f,(gA+gB)/2,.34,y,gB-gA,.2,.88,0xaeb4b2)
+   if(y<HA)real.soft(f,gA,gB,y,y-1.0,.04,.38)
+  }
+  for(let s=gA;s<=gB+.01;s+=(gB-gA)/6)real.bar(f,s,.15,4.6,.1,HA-4.6,.36,0x5f6b6e)
+  // 적벽돌 오픈 발코니(접합부)
+  real.wall(f,bA,bB,-.6,HA+.45,[],{o:-2.6,skin:brick,inset:.2})
+  for(const y of [4.6,8.7,12.8,HA]){
+   real.bar(f,(bA+bB)/2,-1.25,y,bB-bA,.28,2.7,redWall)
+   if(y<HA)real.bar(f,(bA+bB)/2,-.08,y+.95,bB-bA,.12,.14,0x8d9596)
+  }
+  real.bar(f,isSE?L-.22:-L+.22,-.6,-.6,.45,HA+1.05,1.3,redWall)
+  // 1층 열주 + 후퇴 적벽돌·유리벽
+  const rec=real.frame({...e,at:(s,o)=>e.at(s,o-2.1)},k.y0)
+  real.curtain(rec,gA,gB,[[.1,3.5,0],[3.5,4.6,1,.65]],{pitch:1.3,frame:darkFrame,shade:.66})
+  real.bar(rec,(gA+gB)/2,.08,4.3,gB-gA,.34,.26,redWall)
+  for(let i=0;i<=4;i++){
+   const sx=lerp(gA+.6,gB-.6,i/4),[cx,cz]=e.at(sx,-.6),gy=level(cx,cz)
+   part(cx,gy-.3,cz,.62,k.y0+4.6-gy+.35,.62,0x8e473c,e.r)
+   ;(k.posts??=[]).push([cx,cz,.45])
+  }
+  k.open(k.rect(j,gA,gB,.4,-2.0))
+  real.bar(f,0,-.1,HA+.45,e.L+.2,.14,.5,copeCol)
+ }
+
+ // 7) 동측 4층 회전 별동(e0 북측, e1 서측 적벽돌 코어, e17 남측, e18 동측 끝벽)
+ // e0(북측 L=31.59m: p[0] 동쪽(-L) → p[1] 서쪽 적벽돌 타워(+L))
+ {
+  const e=k.edge(0),f=real.frame(e,k.y0),L=e.L/2
+  // 동쪽 석재부(-L..L-12.4, 4열×3층 펀치창 + 1층 적벽돌), 중앙 유리 계단부(L-12.4..L-6.2), 서쪽 적벽돌 코어 타워(L-6.2..L, 높이 20.8m!)
+  const sA=-L,sB=L-12.4,nB=4,bw=(sB-sA)/nB,upH=[],loH=[]
+  for(let i=0;i<nB;i++){
+   const sx=sA+(i+.5)*bw
+   loH.push([sx-.82,sx+.82,1.15,3.2,[2.5]])
+   for(const y of [4.6,8.7,12.8])upH.push([sx-.88,sx+.88,y+.92,y+2.74,[y+2.15]])
+  }
+  real.wall(f,sA,sB,-.6,4.6,loH,{skin:brick,inset:.28,floor:4.6})
+  real.wall(f,sA,sB,4.6,HA+.45,upH,{skin:trav,inset:.28,floor:4.1})
+  real.curtain(f,L-12.4,L-6.2,[[.1,4.6,0],...cw3],{o:-.22,pitch:1.24,floors:[0,4.6,8.7,12.8],frame:darkFrame})
+  for(const y of [4.6,8.7,12.8,HA])real.bar(f,L-9.3,-.05,y,6.2,.22,.4,metal)
+  k.door(0,L-9.3,.05,{w:2.8,h:2.7,canopy:1.6,main:false,trim:darkFrame})
+  // 서쪽 적벽돌 코어 타워(세로 창 슬릿 + 20.8m까지 솟은 적벽돌 옥탑 연계)
+  real.wall(f,L-6.2,L,-.6,20.8,[[L-4.3,L-2.1,1.2,16.5,[4.6,8.7,12.8]]],{skin:brick,inset:.35,floor:4.1})
+  real.bar(f,L-3.1,-.1,20.8,6.4,.16,.54,copeCol)
+  real.bar(f,-3.1,-.1,HA+.45,e.L-6.0,.14,.5,copeCol)
+ }
+ // e1(서측 적벽돌 코어 리턴 L=5.70m)
+ {
+  const e=k.edge(1),f=real.frame(e,k.y0),L=e.L/2
+  real.wall(f,-L,L,-.6,20.8,[],{skin:brick,inset:.25})
+  real.bar(f,0,-.1,20.8,e.L+.2,.16,.54,copeCol)
+ }
+ // e17(남측 도로쪽 L=22.67m: 1층 적벽돌 + 2~4층 트래버틴 4열 펀치창)
+ {
+  const e=k.edge(17),f=real.frame(e,k.y0),L=e.L/2,nB=4,bw=(e.L-2.6)/nB,upH=[],loH=[]
+  for(let i=0;i<nB;i++){
+   const sx=-L+1.3+(i+.5)*bw
+   loH.push([sx-.82,sx+.82,1.15,3.2,[2.5]])
+   for(const y of [4.6,8.7,12.8])upH.push([sx-.88,sx+.88,y+.92,y+2.74,[y+2.15]])
+  }
+  real.wall(f,-L,L,-.6,4.6,loH,{skin:brick,inset:.28,floor:4.6})
+  real.wall(f,-L,L,4.6,HA+.45,upH,{skin:trav,inset:.28,floor:4.1})
+  real.bar(f,0,-.1,HA+.45,e.L+.2,.14,.5,copeCol)
+ }
+ // e18(동측 끝벽 L=19.27m, 전망타워 방향): 1층 적벽돌 + 양쪽 석재벽 + 중앙 세로 유리 슬릿
+ {
+  const e=k.edge(18),f=real.frame(e,k.y0),L=e.L/2
+  real.wall(f,-L,-1.3,-.6,4.6,[],{skin:brick,inset:.28})
+  real.wall(f,1.3,L,-.6,4.6,[],{skin:brick,inset:.28})
+  real.wall(f,-L,-1.3,4.6,HA+.45,[],{skin:trav,inset:.28})
+  real.wall(f,1.3,L,4.6,HA+.45,[],{skin:trav,inset:.28})
+  real.curtain(f,-1.3,1.3,[[.1,4.6,0],...cw3],{o:-.32,pitch:1.3,floors:[0,4.6,8.7,12.8],frame:darkFrame})
+  for(const y of [4.6,8.7,12.8,HA])real.bar(f,0,-.12,y,2.6,.2,.45,metal)
+  real.bar(f,0,-.1,HA+.45,e.L+.2,.14,.5,copeCol)
+ }
+
+ // 8) 옥상: 5개 녹화 정원 구획 + 4개 금속 설비실(앞 2동·뒤 2단 2동) + 동측 적벽돌 옥탑 + 배기·덕트 설비
+ const rbox=(j,s,d,y,w,h,l,c)=>{const e=k.edge(j),[x,z]=e.at(s,-d);part(x,k.y0+y,z,w,h,l,c,e.r)}
+ // 8-a) 두 긴 날개동(e4 NE, e8 SW)의 앞·중간 녹화 지붕 및 앞·뒤 금속 설비실
+ for(const j of [4,8]){
+  // 앞 녹화 구획(d=7.2, len=11.4) + 중간 녹화 구획(d=33.8, len=18.2)
+  for(const [d,len] of [[7.2,11.4],[33.8,18.2]]){
+   rbox(j,0,d,H+.02,16.4,.08,len+1.2,0xbcb8ab) // 점검 통로 콘크리트 테두리
    for(const a of [-1,1]){
-    box(j,a*3.92,d,y+.04,7.32,.15,len,0x878746)
-    box(j,a*7.7,d,y+.03,.23,.34,len+.48,0xcec9b7)
-    box(j,0,d+a*(len/2+.12),y+.03,15.6,.32,.24,0xcec9b7)
+    rbox(j,a*3.95,d,H+.1,7.1,.16,len,0x7d8442)
+    rbox(j,a*3.95,d,H+.26,6.8,.03,len-.4,0x898e4c)
+    // 녹화 화단 연석
+    rbox(j,a*7.65,d,H+.08,.22,.32,len+.44,0xcfcac0)
    }
-   box(j,0,d,y+.05,.56,.13,len,0xbebeb1)
+   for(const a of [-1,1])rbox(j,0,d+a*(len/2+.12),H+.08,15.5,.32,.22,0xcfcac0)
+   rbox(j,0,d,H+.1,.52,.14,len,0xc2beb3) // 중앙 점검 보행 띠
   }
-  for(const [d,len] of [[18.1,9.9],[49,10.8]]){
-   box(j,0,d,19.4,16.8,3.75,len,0xb4b5af)
-   box(j,0,d,23.15,17.2,.25,len+.35,0xf0f1ea)
+  // 앞 금속 설비실(d=18.6, 13.4×9.4×2.75m, 은회색 리브 패널 + 흰 두겁 + 루버 그릴)
+  {
+   const d=18.6,pw=13.4,pl=9.4,ph=2.75
+   rbox(j,0,d,H,pw,ph,pl,0xb6bcbe)
+   rbox(j,0,d,H+ph,pw+.45,.22,pl+.45,0xe7e9e4)
+   // 앞뒤 수평 리브와 측면 루버 환기창
+   for(let y=.55;y<ph;y+=.55)rbox(j,0,d,H+y,pw+.06,.04,pl+.06,0x959ea1)
    for(const a of [-1,1])for(let i=-2;i<=2;i++){
-    box(j,a*8.42,d+i*1.35,20.2,.08,1.8,1.22,0x586569)
-    for(let t=0;t<6;t++)box(j,a*8.5,d+i*1.35,20.3+t*.29,.14,.07,1.25,0x929fa0)
+    rbox(j,a*(pw/2+.04),d+i*1.45,H+.55,.08,1.55,1.12,0x4e595e)
+    for(let t=0;t<5;t++)rbox(j,a*(pw/2+.1),d+i*1.45,H+.65+t*.28,.12,.06,1.14,0x9ca7a9)
    }
+   // 지붕 소형 배기팬 2기
+   for(const sx of [-3.2,3.2])rbox(j,sx,d,H+ph+.22,1.1,.45,1.1,0x90999c)
   }
-  for(let i=0;i<5;i++)box(j,-3.5,-.55,8.25+3.58*i,7.2,.16,.52,0xa19f94)
- }
- // 도로 쪽 두 유리동의 돌출 수평 차양과 세로 금속 프레임
- for(const j of [12,16]){
-  const w=E(k,j)-.55
-  for(let i=1;i<=5;i++)box(j,0,-.47,i*3.84,2*w,.23,.93,0xb2b4ac)
-  for(let i=-Math.floor(w/2);i<=Math.floor(w/2);i++)box(j,i*2,-.2,3.84,.085,15.36,.25,0x586668)
- }
- box(0,8,9,19.4,12.7,3.7,14,0x954e49)
- box(0,8,9,23.1,13.15,.25,14.45,0xeaece7)
- // 중정 북서쪽 두 동을 잇는 유리 연결복도
- const a=k.edge(5).at(-11,-.5),b=k.edge(7).at(11,-.5)
- k.bridge(a,b,4.5,7.4)
- land.extra.push(()=>{
-  // 후면 차도 쪽 마당과 주차 열. 구획 수와 화단 폭은 상공 사진 비례 추정.
-  const e=k.edge(12),g=gateFrame(...e.at(0,0),e.r)
-  g.apron({u:[-9,-3],v:[0,22],roads:[],tile:[.55,.55],side:'#b69a87'})
-  g.apron({u:[-24,-12],v:[2,20],roads:[],tile:[12,18],side:'#706f6e',draw:({c})=>{
-   c.fillStyle='#eeeae0'
-   for(let i=0;i<=6;i++)c.fillRect(-17.2,3+i*2.55,5,.11)
-   c.fillRect(-12.3,3,.1,15.4)
-  }})
-  for(const [u,v] of [[1,7],[1,16],[10,16],[10,7]]){
-   for(let i=0;i<13;i++)bushes.push([...g.at(u+i*.57,v),.76,.84])
+  // 뒤 2단 계단형 금속 설비실(d=51.0, 1층 16.8×12.6×2.7m + 상부 11.4×8.6×1.55m)
+  {
+   const d=51.0
+   rbox(j,0,d,H,16.8,2.7,12.6,0xb2b8ba)
+   rbox(j,0,d,H+2.7,17.2,.22,13.0,0xe5e7e2)
+   rbox(j,0,d+1.4,H+2.92,11.6,1.55,8.6,0xc2c7c8)
+   rbox(j,0,d+1.4,H+4.47,12.0,.2,9.0,0xebede8)
+   for(const a of [-1,1])for(let i=-2;i<=2;i++){
+    rbox(j,a*8.45,d+i*1.85,H+.45,.09,1.75,1.35,0x4e5a5f)
+    for(let t=0;t<5;t++)rbox(j,a*8.52,d+i*1.85,H+.55+t*.32,.13,.07,1.38,0xa5b0b2)
+   }
+   // 전면 흰 루버 도어 2짝(SE 사진에서 선명하게 보이는 흰 사각 패치)
+   for(const sx of [-4.2,4.2])rbox(j,sx,d+6.34,H+.45,2.4,1.8,.08,0xe1e3dd)
   }
-  plantTrees([[3,10],[12,12],[-10.5,5],[-10.5,15]].map(q=>g.at(...q)))
+ }
+ // 8-b) 중앙 후면 주동 옥상 녹화 정원(두 뒤 설비실 사이, e12 중심부 위)
+ {
+  rbox(12,0,8.2,H+.02,24.8,.08,13.8,0xbcb8ab)
+  rbox(12,0,8.2,H+.1,23.6,.16,12.2,0x7d8442)
+  rbox(12,0,8.2,H+.26,23.0,.03,11.6,0x8a8f4d)
+  for(const a of [-1,1])rbox(12,0,8.2+a*6.2,H+.08,24.0,.32,.22,0xcfcac0)
+  for(const a of [-1,1])rbox(12,a*11.9,8.2,H+.08,.22,.32,12.6,0xcfcac0)
+ }
+ // 8-c) 동측 4층 연결동 옥상 설비(냉각기·덕트) + 동측 회전 별동 적벽돌 옥탑(브이월드 NE/SE 대조)
+ for(let i=0;i<3;i++){
+  rbox(16,-5+i*4.2,5.5,HA+.04,2.2,1.05,1.5,0x9fa5a7)
+  rbox(16,-5+i*4.2,5.5,HA+1.09,1.8,.08,1.1,0x555f63)
+ }
+ rbox(16,0,8.4,HA+.15,16,.48,.52,0xbec3c3) // 옥상 배관 덕트
+ // 동측 회전 별동 적벽돌 옥탑(e0 서측 코어 위, 흰 지붕 캡 + 북서쪽 개방 노치)
+ rbox(0,7.2,8.4,HA,12.8,3.6,13.6,redWall)
+ rbox(0,7.2,8.4,HA+3.6,13.3,.24,14.1,0xe9ebe6)
+ rbox(0,4.8,1.62,HA+.6,4.2,2.4,.12,0x5a3630) // 옥탑 북측 개구부 음영
+
+ // =========================================================================
+ // 9) 주변 지형지물·계단·옹벽·지하주차장 입구·주차장·중정·광장 조경(세부디테일)
+ // =========================================================================
+ const g12=gateFrame(...e12.at(0,0),e12.r) // u = SW→NE(s), v = SE 도로쪽(+o)
+ const g16=gateFrame(...k.edge(16).at(0,0),k.edge(16).r)
+ const g4=gateFrame(...k.edge(4).at(0,0),k.edge(4).r)
+ const g8=gateFrame(...k.edge(8).at(0,0),k.edge(8).r)
+ const g0=gateFrame(...k.edge(0).at(0,0),k.edge(0).r)
+
+ // 잔디/자동생성 간섭 방지 포장 영역 등록
+ const seTerracePoly=rectE12(-34,56,0,34)
+ const courtPoly=rectE12(-13.5,14.2,-74.5,-16.0)
+ const nwWalkPoly=rectE12(-33,36,-82,-73.5)
+ land.paved.push((x,z)=>inside(seTerracePoly,x,z)||inside(courtPoly,x,z)||inside(nwWalkPoly,x,z))
+
+ // 9-a) 남동쪽 화강석 대계단(로드뷰 29, 도로 69 정렬) — 실제로 걸어서 오르내리는 보행 플랫폼!
+ // u ∈ [-3.9, +5.1](폭 9.0m, 중심 u=+0.6), v ∈ [14.2, 26.8](길이 12.6m, 14단, y=2.12m → 0.08m)
+ const stU0=-3.9,stU1=5.1,stV0=14.2,stV1=26.8,stN=14,stTop=k.y0+.06,stBot=.08
+ const stPoly=[at(stU0,stV0),at(stU1,stV0),at(stU1,stV1),at(stU0,stV1)]
+ const upDeckPoly=[at(-14,0),at(28,0),at(28,14.3),at(-14,14.3)]
+ platforms.push((x,z)=>{
+  const dx=x-e12.at(0,0)[0],dz=z-e12.at(0,0)[1]
+  const u=dx*Math.cos(e12.r)-dz*Math.sin(e12.r)
+  const v=(dx*Math.sin(e12.r)+dz*Math.cos(e12.r))*e12.sign
+  if(u>=stU0&&u<=stU1&&v>=stV0&&v<=stV1){
+   const step=Math.floor((v-stV0)/(stV1-stV0)*stN)
+   return lerp(stTop,stBot,clamp((step+1)/stN,0,1))
+  }
+  if(u>=-5.6&&u<=6.8&&v>=-17.2&&v<=14.2)return k.y0+.06
  })
 
+ land.extra.push(()=>{
+  const trees=[]
+
+  // 1) 남동쪽 상부 테라스(v=0..14.2) + 하부 통로 화강석 바닥(v=-16.8..0) & 도로변 하부 붉은 벽돌 광장(v=26.8..34.4)
+  g12.apron({u:[-5.4,6.6],v:[-16.8,0.1],roads:[],side:'#9e9d97',tile:[.6,.6],draw:({c})=>{
+   for(let x=-5.4;x<6.6;x+=.6)for(let y=-16.8;y<0.1;y+=.6){
+    const h=Math.abs(Math.sin(x*13.7+y*7.3))
+    c.fillStyle=h<.33?'#949590':h<.66?'#a7a7a1':'#b5b4ad'
+    c.fillRect(x,y,.58,.58)
+   }
+   c.fillStyle='#727678';c.fillRect(-1.3,-16.8,3.8,16.9)
+  }})
+  g12.apron({u:[-14.5,31.5],v:[0,14.2],roads:[],side:'#a86452',tile:[.36,.18],draw:({c})=>{
+   // 중앙 하부 통로 전면 화강석 광장 띠
+   c.fillStyle='#b7b5ae';c.fillRect(-5.2,0,11.6,14.2)
+   c.fillStyle='rgba(45,45,45,.15)'
+   for(let x=-5.2;x<=6.4;x+=1.16)c.fillRect(x,0,.04,14.2)
+   for(let y=0;y<=14.2;y+=1.18)c.fillRect(-5.2,y,11.6,.04)
+   // 좌우 붉은 벽돌 마름모 점돌
+   c.fillStyle='#cc9678'
+   for(let x=-14;x<31;x+=3.0)for(let y=1;y<14;y+=3.0){
+    if(x>-5.5&&x<6.6)continue
+    c.fillRect(x,y,.34,.34)
+   }
+  }})
+  g12.apron({u:[-14.2,30.0],v:[26.8,34.4],roads:[],side:'#ad6650',tile:[.36,.18],draw:({c})=>{
+   c.fillStyle='#d29d7e'
+   for(let x=-13.5;x<29.5;x+=3.2)for(let y=27.5;y<34;y+=3.2)c.fillRect(x,y,.38,.38)
+   // 횡단보도 앞 노란 점자블록(로드뷰 29 확인)
+   c.fillStyle='#e2b432';c.fillRect(-2.6,32.6,6.4,.62)
+  }})
+  // 대계단 구간의 잔디(turf) 제거 — 계단 디딤판 사이로 풀잎이 튀어나오지 않게 한다
+  {
+   const TNN=Math.sqrt(turf.length)
+   for(let u=stU0-1.4;u<=stU1+1.4;u+=.35)for(let v=stV0-.5;v<=stV1+.5;v+=.35){
+    const [tx,tz]=at(u,v),ti=Math.floor((tx/D.size+.5)*TNN),tj=Math.floor((tz/D.size+.5)*TNN)
+    if(ti>=0&&tj>=0&&ti<TNN&&tj<TNN)turf[tj*TNN+ti]=0
+   }
+  }
+
+  // 2) 남동쪽 화강석 대계단 14단 + 양측 낮은 자연석 막돌 석축(로드뷰 29 대조)
+  const stW=stU1-stU0,stMid=(stU0+stU1)/2,tread=(stV1-stV0)/stN
+  for(let i=0;i<stN;i++){
+   const v=stV0+(i+.5)*tread,yTop=lerp(stTop,stBot,(i+1)/stN),yPrev=lerp(stTop,stBot,i/stN)
+   const [x,z]=at(stMid,v),gy=Math.min(level(x,z)-.25,yTop-.35)
+   // 짙은 화강석 디딤판 + 밝은 회색 챌면(로드뷰 29의 뚜렷한 가로 줄무늬 재현)
+   part(x,gy,z,stW,yPrev-gy,tread+.06,0xbcbab2,e12.r)
+   part(x,yPrev-.035,z,stW,.042,tread-.04,0x555b5d,e12.r)
+   part(x,yPrev+.006,z,stW,.014,.055,0xdad8cf,e12.r)
+  }
+  // 계단 양측 낮은 자연석/막돌 석축 벽체(계단 경사에 맞춰 단정하게 마감)
+  for(const side of [-1,1]){
+   const su=side<0?stU0-.48:stU1+.48
+   for(let i=0;i<11;i++){
+    const v=stV0+i*1.15+.6,h=lerp(1.25,.28,i/10)
+    const [rx,rz]=at(su,v)
+    rubble(rx,rz,e12.r+Math.PI/2,1.2,h)
+   }
+  }
+  // 대계단 왼쪽 아래 인천대 파란색 '자연과학대학·생명과학기술대학 5호관' 표지판(로드뷰 29에서 직접 판독!)
+  {
+   const [sx,sz]=at(stU0-4.2,stV1+.8),sy=level(sx,sz)
+   const sc=surface(512,256)
+   sc.fillStyle='#1f5299';sc.fillRect(0,0,512,256)
+   sc.fillStyle='#ffffff';sc.font='600 28px "Apple SD Gothic Neo",sans-serif';sc.fillText('자연과학대학 · 생명과학기술대학',26,64,460)
+   sc.font='500 18px sans-serif';sc.fillStyle='#c9dcf4';sc.fillText('College of Natural Sciences / Life Sciences',26,98,460)
+   sc.font='800 108px sans-serif';sc.fillStyle='#f3a83b';sc.fillText('5',26,214)
+   sc.font='700 50px "Apple SD Gothic Neo",sans-serif';sc.fillStyle='#ffffff';sc.fillText('호관',96,208)
+   const face=new T.MeshStandardMaterial({map:texture(sc),roughness:.38}),edgeM=new T.MeshStandardMaterial({color:0x1b4682,roughness:.5})
+   const signM=new T.Mesh(new T.BoxGeometry(2.45,1.22,.18),[edgeM,edgeM,edgeM,edgeM,face,face])
+   signM.position.set(sx,sy+.78,sz);signM.rotation.y=e12.r;signM.castShadow=signM.receiveShadow=true;model.add(signM)
+   part(sx,sy-.1,sz,2.6,.22,.46,0x9f9c93,e12.r)
+  }
+  // 계단 앞 튜브형 스테인리스 자전거 거치대 후프 5기
+  for(let i=0;i<5;i++){
+   const u=stU0-5.8+i*.95,v=stV1+3.2,y=level(...at(u,v))+.22
+   for(const dv of [-.34,.34]){
+    const [bx,bz]=at(u,v+dv)
+    part(bx,y,bz,.045,.72,.045,0x949ea2,e12.r,pole)
+   }
+   const [ax,az]=at(u,v-.34),[bx,bz]=at(u,v+.34)
+   beam([ax,y+.72,az],[bx,y+.72,bz],.048,0x949ea2)
+  }
+
+  // 3) 대계단 오른쪽(NE) 2단 건축 콘크리트 옹벽 + 계단식 녹지 언덕 + 우측 보조 계단(로드뷰 19·29·브이월드 back-mesh 대조)
+  {
+   // 1단 전면 옹벽(v=28.2, u=+5.6..+24.0, 높이 ~1.15m) + 줄눈 + 두겁
+   const wallSeg=(a,b,h,yBase=0)=>{
+    const [x1,z1]=at(a[0],a[1]),[x2,z2]=at(b[0],b[1])
+    const L=Math.hypot(x2-x1,z2-z1),r=-Math.atan2(z2-z1,x2-x1),mx=(x1+x2)/2,mz=(z1+z2)/2
+    const low=Math.min(level(x1,z1),level(x2,z2),yBase)-.35
+    part(mx,low,mz,L+.1,yBase+h-low,.34,0xd1cfc7,r)
+    part(mx,yBase+h,mz,L+.18,.1,.44,0xdfddd5,r)
+    // 수직 신축 줄눈(2.4m 간격)
+    const n=Math.max(1,Math.floor(L/2.4))
+    for(let i=1;i<n;i++){
+     const t=i/n,jx=lerp(x1,x2,t),jz=lerp(z1,z2,t)
+     part(jx,low,jz,.04,yBase+h-low,.37,0x999890,r)
+    }
+   }
+   // 하단 콘크리트 옹벽(도로변 잔디턱 위)
+   wallSeg([5.4,28.4],[25.2,26.4],1.18,0)
+   wallSeg([25.2,26.4],[27.6,18.2],1.18,0)
+   // 상단 콘크리트 옹벽(중턱 사다리꼴 화단 테두리)
+   wallSeg([7.8,24.6],[22.8,23.2],1.02,1.12)
+   wallSeg([22.8,23.2],[24.4,15.6],1.02,1.12)
+   wallSeg([7.8,24.6],[6.4,15.2],1.02,1.12)
+   // 사다리꼴 녹지 언덕 위 수목·관목·보행등(브이월드 back-mesh·로드뷰 19)
+   for(const [tu,tv] of [[11.5,19.5],[16.8,18.2],[20.5,21.0],[13.8,26.2],[21.5,25.6],[-8.5,16.5],[-11.5,21.5]])trees.push(at(tu,tv))
+   for(let u=8.5;u<=22.5;u+=1.1)bushes.push([...at(u,15.5),.72,1.02])
+   for(let u=9.0;u<=21.0;u+=1.3)bushes.push([...at(u,23.8),.68,.98])
+   for(let u=7.5;u<=19.5;u+=1.5)bushes.push([...at(u,29.5),.58,.92])
+   // 보행등 3기(대계단 옆 + 테라스 양측)
+   for(const [lu,lv] of [[6.2,24.8],[-5.8,12.5],[14.0,12.5]]){
+    const [lx,lz]=at(lu,lv),ly=level(lx,lz)
+    part(lx,ly,lz,.22,.45,.22,0x52585b,0,pole)
+    part(lx,ly+.45,lz,.1,3.5,.1,0x676e71,0,pole)
+    part(lx,ly+3.95,lz,.46,.22,.46,0xf2eee0,0,pole)
+    part(lx,ly+4.17,lz,.54,.08,.54,0x495053,0,pole)
+   }
+   // 우측 보조 보행 계단(e14 계단탑 앞 테라스 ↔ 도로변 연결, u≈26.4)
+   for(let i=0;i<10;i++){
+    const v=15.0+i*1.12,h=lerp(2.05,.18,i/9),[sx,sz]=at(26.2,v)
+    part(sx,h-.24,sz,2.6,.24,1.15,i%2?0xb8b6ae:0xc4c2ba,e12.r)
+   }
+  }
+
+  // 4) 동측 유리 연결동(e16) 앞 지하주차장 진입 경사로 & 반투명 청록색 아치 캐노피(로드뷰 50·브이월드 back-mesh 대조!)
+  {
+   const ru=-.6,rv0=9.4,rv1=25.6,rw=8.8,rLen=rv1-rv0,rMid=(rv0+rv1)/2
+   const [cx,cz]=k.edge(16).at(ru,rMid),r=k.edge(16).r
+   // 램프 내부 아스팔트 바닥(잔디 제거 + 황색 중앙선) 및 터널 어두운 개구부
+   g16.apron({u:[ru-rw/2,ru+rw/2],v:[rv0,rv1+.8],roads:[],side:'#4d5053',tile:[4,4],draw:p=>{
+    p.line([ru,rv0],[ru,rv1],'#e0b22f',.16)
+    p.line([ru-rw/2+.3,rv0],[ru-rw/2+.3,rv1],'#efeee6',.12)
+    p.line([ru+rw/2-.3,rv0],[ru+rw/2-.3,rv1],'#efeee6',.12)
+   }})
+   // 터널 입구 어두운 개구부(지하 진입 암부)
+   const [botX,botZ]=k.edge(16).at(ru,rv0)
+   part(botX,-.5,botZ,rw-.4,4.2,2.2,0x16191b,r)
+   // 양측 경사 콘크리트 옹벽(로드뷰 50 확인)
+   for(const side of [-1,1]){
+    const [sx,sz]=k.edge(16).at(ru+side*(rw/2+.22),rMid)
+    part(sx,-.4,sz,.48,2.55,rLen+.6,0xc5c4bc,r)
+    part(sx,2.15,sz,.58,.12,rLen+.7,0xd8d7cf,r)
+    // 아치 지지 강재 기둥(5쌍)
+    for(let i=0;i<=5;i++){
+     const [px,pz]=k.edge(16).at(ru+side*(rw/2+.1),lerp(rv0,rv1,i/5))
+     part(px,2.1,pz,.14,1.55,.14,0x5a6566,r)
+    }
+   }
+   // 반투명 청록색 폴리카보네이트 아치 캐노피 + 강재 아치 리브(동일 매개변수 곡면으로 정밀 일치)
+   const R=rw*.62,rArcY0=3.65-R*Math.cos(Math.PI*.32)+1.15
+   const rPt=(a,v)=>{const [x,z]=k.edge(16).at(ru+Math.sin(a)*R,v);return [x,rArcY0+Math.cos(a)*R,z]}
+   {
+    const rv=[],segN=14
+    for(let seg=0;seg<segN;seg++){
+     const a0=lerp(-Math.PI*.32,Math.PI*.32,seg/segN),a1=lerp(-Math.PI*.32,Math.PI*.32,(seg+1)/segN)
+     const A=rPt(a0,rv0-.5),B=rPt(a0,rv1+.5),C=rPt(a1,rv1+.5),D0=rPt(a1,rv0-.5)
+     rv.push(...A,...B,...C,...A,...C,...D0)
+    }
+    const gR=new T.BufferGeometry();gR.setAttribute('position',new T.Float32BufferAttribute(rv,3));gR.computeVertexNormals()
+    const arcMesh=new T.Mesh(gR,new T.MeshStandardMaterial({color:0x368875,transparent:true,opacity:.78,side:T.DoubleSide,roughness:.26,metalness:.12}))
+    arcMesh.castShadow=true;model.add(arcMesh)
+   }
+   for(let i=0;i<=6;i++){
+    const v=lerp(rv0-.4,rv1+.4,i/6)
+    for(let seg=0;seg<10;seg++){
+     const a0=lerp(-Math.PI*.32,Math.PI*.32,seg/10),a1=lerp(-Math.PI*.32,Math.PI*.32,(seg+1)/10)
+     beam(rPt(a0,v),rPt(a1,v),.07,0x4d5a5b)
+    }
+   }
+   // 진입구 상단 노란 '지하주차장' 안내 띠(로드뷰 50) & 우측 파란 'P' 주차 표지 기둥(g16.y0 보정)
+   const [gx,gz]=k.edge(16).at(ru,rv1+.52)
+   part(gx,3.42,gz,rw-.8,.54,.12,0xd8c636,r)
+   g16.label(ru,rv1+.6,3.69-g16.y0,rw-1.8,.42,'지하주차장',{mode:'channel',color:'#20262a',mainPx:150,depth:.015,noShadow:true})
+   const [px,pz]=k.edge(16).at(ru+rw/2+1.2,rv1+2.2),py=level(px,pz)
+   part(px,py,pz,.48,2.25,.22,0x1d4f91,r)
+   g16.label(ru+rw/2+1.2,rv1+2.33,py+1.72-g16.y0,.36,.52,'P',{mode:'channel',color:'#f4f6f8',mainPx:210,depth:.015,noShadow:true})
+   // 진입로 앞 흰색 횡단보도(v=28..31)
+   g16.apron({u:[-5.2,4.2],v:[26.5,31.2],roads:[],side:'#5c5e60',tile:[1,1],draw:p=>{
+    p.zebra(-4.5,3.5,27.2,30.4,'#f0eee6')
+   }})
+   // 램프 좌우 녹지 수목
+   for(const [u,v] of [[-7.2,16],[-7.5,23],[7.4,15],[8.5,22],[11.5,14]])trees.push(k.edge(16).at(u,v))
+  }
+
+  // 5) 남서쪽 후면 12면 주차장(로드뷰·브이월드 back/top 대조, road 251 중심 u=-22.0, 좌우 각 6면 + 전면 장애인 구획 각 1면 + 바퀴 멈춤턱 + 횡단보도 + 자전거 쉘터)
+  {
+   g12.apron({u:[-31.2,-12.8],v:[11.5,36.2],roads:[],side:'#626466',tile:[18,24],draw:({c})=>{
+    // 좌측 6면(u=-30.4..-25.2), 우측 6면(u=-18.8..-13.6), v=14.2..30.1(피치 2.65m)
+    const pitch=2.65
+    for(let i=0;i<6;i++){
+     const v=14.2+i*pitch,isDis=i===5 // 도로쪽 첫 면은 장애인 주차구역
+     for(const [a,b] of [[-30.4,-25.2],[-18.8,-13.6]]){
+      if(isDis){
+       c.fillStyle='#356c96';c.fillRect(a,v,b-a,pitch)
+       c.fillStyle='#f4f4f0';c.font='1.7px sans-serif';c.textAlign='center';c.fillText('♿︎',(a+b)/2,v+1.85)
+      }
+      c.strokeStyle='#efeee6';c.lineWidth=.12;c.strokeRect(a,v,b-a,pitch)
+     }
+    }
+    // 주차장 진입구 횡단보도(v=32.5..35.4)
+    c.fillStyle='#f0efe7'
+    for(let u=-25.5;u<=-18.5;u+=.92)c.fillRect(u,32.5,.48,2.9)
+   }})
+   // 12개 주차면 바퀴 멈춤턱(주차 블록)
+   for(let i=0;i<6;i++){
+    const v=14.2+(i+.5)*2.65
+    for(const u of [-29.5,-14.5]){
+     for(const dv of [-.55,.55]){
+      const [bx,bz]=at(u,v+dv),by=level(bx,bz)+.23
+      part(bx,by,bz,.16,.12,.52,0x3a3b38,e12.r)
+      part(bx,by+.12,bz,.165,.014,.24,0xdfb03a,e12.r)
+     }
+    }
+   }
+   // 주차장 오른쪽 경계 파란 'P' 표지판 및 관목 띠
+   const [px,pz]=at(-12.2,30.5);part(px,level(px,pz),pz,.42,2.1,.2,0x1d4f91,e12.r)
+   for(let v=12.5;v<31;v+=1.05)bushes.push([...at(-11.8,v),.78,1.02])
+   // 남서쪽 자전거 보관대 쉘터(학산도서관 쪽 경계, 브이월드 SE-mesh 확인)
+   {
+    const [sx,sz]=at(-35.2,24.5),sy=level(sx,sz),r=e12.r
+    part(sx,sy,sz,2.4,.12,6.8,0x9e9d97,r)
+    for(const dv of [-3.0,0,3.0]){
+     const [px,pz]=at(-36.1,24.5+dv)
+     part(px,sy+.1,pz,.1,2.25,.1,0x575f63,r)
+    }
+    part(sx,sy+2.35,sz,2.6,.14,7.0,0x6e787b,r)
+   }
+   // 도로 6 위 험프형 횡단보도(대계단 정면, 로드뷰 29·브이월드 back-mesh)
+   const [hx,hz]=at(.5,38.4),hr=e12.r+Math.PI/2
+   const hg=gateFrame(hx,hz,hr)
+   hg.apron({u:[-3.4,3.4],v:[-2.8,2.8],roads:[],side:'#925944',tile:[.5,.5],draw:p=>{
+    for(let u=-3.2;u<3.2;u+=.92)p.fill(u,u+.46,-1.8,1.8,'#f0eee6')
+    for(const sv of [-2.4,2.4])p.fill(-3.2,3.2,sv-.22,sv+.22,'#e5b334')
+   }})
+  }
+
+  // 6) 중앙 중정 조경(e5·e6·e7 사이): 중앙 벽돌 보행로(도로 314) + 양측 화강석 화단 + 울창한 수목 + 벤치 + 정원등
+  {
+   g12.apron({u:[-12.6,13.2],v:[-73.6,-16.8],roads:[],side:'#a55e4d',tile:[.36,.18],draw:({c})=>{
+    // 중앙 보행로 양측 화강석 띠
+    c.fillStyle='#c4c1b8';c.fillRect(-1.8,-73.6,4.8,56.8)
+    c.fillStyle='#9e5b4b';c.fillRect(-1.3,-73.6,3.8,56.8)
+    // 횡단 화강석 띠(6m 간격)
+    c.fillStyle='#c4c1b8'
+    for(let v=-70;v<=-20;v+=8)c.fillRect(-12.6,v,25.8,.55)
+    // 양측 직사각 녹지 화단 바닥(연결복도 뒤편 v=-54..-22)
+    for(const [a,b] of [[-11.2,-2.8],[4.0,11.8]]){
+     c.fillStyle='#b8b2a6';c.fillRect(a-.25,-54.25,b-a+.5,31.5)
+     c.fillStyle='#677d40';c.fillRect(a,-54,b-a,31)
+    }
+   }})
+   // 중정 화단 경계석·관목·수목·벤치·정원등
+   for(const [a,b] of [[-11.2,-2.8],[4.0,11.8]]){
+    const cu=(a+b)/2,cw=b-a
+    for(const v of [-54,-23])g12.put(cu,v,0,cw+.4,.3,.24,0xb8b3a8)
+    for(const u of [a,b])g12.put(u,-38.5,0,.24,.3,31.2,0xb8b3a8)
+    for(let v=-52.8;v<=-24;v+=1.25){
+     bushes.push([...at(a+.65,v),.82,1.08])
+     bushes.push([...at(b-.65,v),.82,1.08])
+    }
+    for(const v of [-49,-40,-31,-26])trees.push(at(cu,v))
+   }
+   // 중정 벤치 4개 & 낮은 정원등 4기
+   for(const v of [-46,-32]){
+    bench(...at(-2.3,v),e12.r-Math.PI/2)
+    bench(...at(3.5,v),e12.r+Math.PI/2)
+   }
+   for(const [lu,lv] of [[-2.4,-56],[3.6,-56],[-2.4,-21],[3.6,-21]]){
+    const [lx,lz]=at(lu,lv),ly=level(lx,lz)
+    part(lx,ly,lz,.18,1.15,.18,0x495054,0,pole)
+    part(lx,ly+1.05,lz,.22,.22,.22,0xf4eedc,0,pole)
+   }
+  }
+
+  // 7) 북서쪽 중앙광장 접면(화강석 보행 띠 + NE 끝동 앞 화단·표지판 + 북동쪽 광장 '∞' 흰돌 모자이크 + 별동 앞 정원)
+  {
+   // 건물 북서 전면 화강석 보행 띠(e4~중정~e8, 중앙광장 mall 붉은 바닥과 겹치지 않게 경계 정렬)
+   g12.apron({u:[-32.0,34.5],v:[-77.2,-73.7],roads:[],side:'#bab8b1',tile:[.6,.6],draw:({c})=>{
+    c.fillStyle='rgba(55,55,55,.12)'
+    for(let u=-32;u<34.5;u+=1.2)c.fillRect(u,-77.2,.04,3.5)
+   }})
+   // NE 끝동(e4) 정면 화단(중앙광장 mall 화단과 겹치지 않는 NE 영역, 브이월드 front-mesh 대조)
+   g4.put(2.6,6.8,0,12.4,.32,3.4,0xb7b1a5)
+   g4.put(2.6,6.8,.32,12.0,.06,3.0,0x677c40)
+   for(let i=-5;i<=5;i++)for(const a of [-.95,.95])bushes.push([...k.edge(4).at(2.6+i*1.05,6.8+a),.82,1.02])
+   for(const s of [-1.2,2.8,6.5])trees.push(k.edge(4).at(s,6.8))
+   // 화단 앞 흰 가로 안내판(브이월드 front-mesh 확인)
+   g4.put(4.2,8.8,0,2.2,.95,.18,0xdad9d3)
+
+   // 북동쪽 광장 붉은 벽돌 마당 + 상징적인 흰 돌 '∞'(8자) 분절 모자이크(브이월드 top/front/NE-mesh 대조!)
+   g12.apron({u:[33.5,58.0],v:[-76.0,-44.0],roads:[],side:'#a55e4e',tile:[.36,.18],draw:({c})=>{
+    c.fillStyle='#c9937a'
+    for(let x=34.5;x<57.5;x+=3.2)for(let y=-75;y<-45;y+=3.2)c.fillRect(x,y,.36,.36)
+    // 흰 사각 판석을 이어 붙인 8자(∞) 바닥 모자이크(u≈44.5, v≈-61 중심)
+    c.fillStyle='#dfddd5'
+    for(let i=0;i<44;i++){
+     const t=i/44*Math.PI*2,denom=1+Math.sin(t)**2
+     const mx=44.5+5.8*Math.cos(t)/denom,my=-61.0+4.6*Math.sin(t)*Math.cos(t)/denom
+     const t2=(i+.5)/44*Math.PI*2,d2=1+Math.sin(t2)**2
+     const dx=5.8*Math.cos(t2)/d2-5.8*Math.cos(t)/denom,dy=4.6*Math.sin(t2)*Math.cos(t2)/d2-4.6*Math.sin(t)*Math.cos(t)/denom
+     c.save();c.translate(mx,my);c.rotate(Math.atan2(dy,dx));c.fillRect(-.28,-.36,.56,.72);c.restore()
+    }
+   }})
+   // NE 담쟁이 벽(e3)과 동측 별동(e2·e0) 사이 포켓 정원(수목·관목·곡선 보행로)
+   for(const [u,v] of [[36.5,-55],[37.5,-44],[36.0,-32],[42.5,-24],[49.5,-28],[55.0,-34],[62.0,-30],[69.0,-24],[75.0,-15]])trees.push(at(u,v))
+   for(let v=-56;v<=-22;v+=1.6)bushes.push([...at(34.8,v),.95,1.25])
+   for(let u=36;u<=58;u+=1.8)bushes.push([...at(u,-18.8),.88,1.15])
+   // 동측 별동(e0) 북측 잔디 화단
+   for(let s=-12;s<=4;s+=2.2)bushes.push([...k.edge(0).at(s,2.6),.78,1.05])
+  }
+
+  // 8) 남서쪽(학산도서관 사이 통로) 보조 화단(도서관 측 수목과 간섭 없게 벽 가까이 배치)
+  for(let v=-60;v<=-12;v+=12)bushes.push([...at(-33.4,v),.85,1.1])
+
+  plantTrees(trees)
+ })
 }
 // 6 학산도서관. 브이월드 29번과 학교 캠퍼스맵, 카카오 로드뷰 29 대조.
 // s는 북서쪽 정면에서 오른쪽, d는 도로 쪽 깊이. 패널 간격과 높이는 사진 비례 추정.
@@ -9546,6 +10357,13 @@ land.paved.push((x,z)=>{
 {
  const eastPoint=(u,v)=>[154+.8*v-.6*u,-315+.6*v+.8*u]
  D.areas.push(['parking',[eastPoint(-8.5,0),eastPoint(-8.5,18.6),eastPoint(3.1,18.6),eastPoint(3.1,0)],''])
+ // 자연과학대(19) 남서쪽 12면 후면 주차장 구역(평탄화 및 자동 옹벽 간섭 방지용, 기존 29번 이후 끝에 추가)
+ {
+  const p12=D.buildings[19][2][12],p13=D.buildings[19][2][13],L=Math.hypot(p13[0]-p12[0],p13[1]-p12[1])
+  const ux=(p13[0]-p12[0])/L,uz=(p13[1]-p12[1])/L,nx=-uz,nz=ux,mx=(p12[0]+p13[0])/2,mz=(p12[1]+p13[1])/2
+  const pt=(s,o)=>[mx+ux*s+nx*o,mz+uz*s+nz*o]
+  D.areas.push(['parking',[pt(-31.8,11.0),pt(-12.2,11.0),pt(-12.2,37.0),pt(-31.8,37.0)],''])
+ }
  function lot(id,x,z,s,c,rows){
   const poly=D.areas[id][1]
   const local=(a,b)=>[(a-x)*c-(b-z)*s,(a-x)*s+(b-z)*c]
