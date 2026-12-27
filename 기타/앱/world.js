@@ -1,14 +1,16 @@
 'use strict'
 const T=THREE,S=D.size,half=S/2,scene=new T.Scene(),model=new T.Group()
 scene.add(model)
-const R=new T.WebGLRenderer({alpha:true,antialias:true}),el=R.domElement
+// 모바일 Safari의 GPU 메모리 한도를 고려해 렌더 버퍼와 텍스처 해상도를 제한한다.
+const mobileGraphics=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod/.test(navigator.userAgent)
+const R=new T.WebGLRenderer({alpha:true,antialias:!mobileGraphics}),el=R.domElement
 document.body.append(el)
-R.setPixelRatio(Math.min(devicePixelRatio,1.75))
+R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1.25:1.75))
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xfff1da,2.64)
 sun.position.set(-S,S*1.45,S*.64);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-S*.72,right:S*.72,top:S*.72,bottom:-S*.72,near:1,far:S*4})
-sun.shadow.mapSize.set(4096,4096);sun.shadow.normalBias=.14
+sun.shadow.mapSize.set(mobileGraphics?2048:4096,mobileGraphics?2048:4096);sun.shadow.normalBias=.14
 const ambient=new T.HemisphereLight(0xe5f0ff,0xd6cabb,1.36)
 scene.add(sun,ambient)
 let seed=412
@@ -23,7 +25,7 @@ function surface(w,h=w){
 function texture(g){
  const t=new T.CanvasTexture(g.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
-const res=4096
+const res=mobileGraphics?2048:4096
 function groundCanvas(){
  const g=surface(res);g.scale(res/S,res/S);g.translate(half,half);g.lineJoin='round';g.lineCap='round';return g
 }

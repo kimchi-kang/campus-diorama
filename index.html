@@ -2011,7 +2011,7 @@ function gateFrame(x,z,r){
  // 정문 앞뒤의 차도·보도 바닥. 도로 데이터가 끊긴 큰길 쪽까지 실제 폭으로 이어 그린다. 캠퍼스 밖 부분은 걸을 때만 보인다.
  const apron=({u=[-20,20],v=[-10,16],roads=[[-7,7]],side='#b9b5ac',tile=[.6,.3],band,draw})=>{
   land.paved.push((p,q)=>{const dx=p-x,dz=q-z,a=dx*c0-dz*s0,b=dx*s0+dz*c0;return roads.some(([m,n,e=v[0],f=v[1]])=>a>m-.7&&a<n+.7&&b>e-.5&&b<f+.5)})
-  const W=u[1]-u[0],L=v[1]-v[0],k=Math.min(46,2048/Math.max(W,L)),c=surface(8);c.canvas.width=Math.round(W*k);c.canvas.height=Math.round(L*k);c.scale(k,k);c.translate(-u[0],-v[0])
+  const W=u[1]-u[0],L=v[1]-v[0],k=Math.min(46,(mobileGraphics?1024:2048)/Math.max(W,L)),c=surface(8);c.canvas.width=Math.round(W*k);c.canvas.height=Math.round(L*k);c.scale(k,k);c.translate(-u[0],-v[0])
   c.fillStyle=side;c.fillRect(u[0],v[0],W,L)
   for(let i=0;i<W*L*5;i++){c.fillStyle=rand()<.5?'rgba(0,0,0,.055)':'rgba(255,255,255,.075)';const a=u[0]+Math.floor(rand()*W/tile[0])*tile[0],b=v[0]+Math.floor(rand()*L/tile[1])*tile[1];c.fillRect(a,b,tile[0],tile[1])}
   c.fillStyle='rgba(40,36,32,.2)';for(let a=u[0];a<u[1];a+=tile[0])c.fillRect(a,v[0],.018,L);for(let b=v[0];b<v[1];b+=tile[1])c.fillRect(u[0],b,W,.018)
@@ -2084,7 +2084,8 @@ function gateFrame(x,z,r){
    }
   }
   const makeFace=(tint,isShadow=false)=>{
-   const cv=surface(pw,ph)
+   const cv=surface(mobileGraphics?Math.ceil(pw/2):pw,mobileGraphics?Math.ceil(ph/2):ph)
+   if(mobileGraphics)cv.scale(cv.canvas.width/pw,cv.canvas.height/ph)
    const padX=pw*(opt.padX??(mode==='plaque'||mode==='led'?.11:.06))
    const maxW=pw-padX*2
    if(!isShadow&&(mode==='plaque'||mode==='led')){
@@ -2659,7 +2660,8 @@ function blueprint(name,n,p,ref,id,make){
  // 건물 아래 걸어서 지나갈 수 있는 곳
  open(...polys){(passages[id]??=[]).push(...polys)},
  sign(j,s,o,y,text,size=2,color='#f3f1e8',poly=p,width=size*clamp([...text].length*.74,2,5.8)){
- const pixels=Math.min(2048,Math.round(256*width/size)),c=surface(pixels,256)
+ const pixels=Math.min(2048,Math.round(256*width/size)),c=surface(mobileGraphics?Math.ceil(pixels/2):pixels,mobileGraphics?128:256)
+ if(mobileGraphics)c.scale(c.canvas.width/pixels,.5)
  c.fillStyle=color;c.font='600 190px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,pixels/2,136,pixels-12)
  const e=edgeOf(poly,j),m=new T.Mesh(new T.PlaneGeometry(width,size),new T.MeshStandardMaterial({map:texture(c),transparent:true,alphaTest:.3,roughness:.5})),[u,v]=e.at(s,o)
  m.position.set(u,y0+y,v);m.rotation.y=e.r+(e.sign<0?Math.PI:0);model.add(m)
@@ -2757,14 +2759,16 @@ Object.assign(kit,{
 'use strict'
 const T=THREE,S=D.size,half=S/2,scene=new T.Scene(),model=new T.Group()
 scene.add(model)
-const R=new T.WebGLRenderer({alpha:true,antialias:true}),el=R.domElement
+// 모바일 Safari의 GPU 메모리 한도를 고려해 렌더 버퍼와 텍스처 해상도를 제한한다.
+const mobileGraphics=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|iPod/.test(navigator.userAgent)
+const R=new T.WebGLRenderer({alpha:true,antialias:!mobileGraphics}),el=R.domElement
 document.body.append(el)
-R.setPixelRatio(Math.min(devicePixelRatio,1.75))
+R.setPixelRatio(Math.min(devicePixelRatio,mobileGraphics?1.25:1.75))
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xfff1da,2.64)
 sun.position.set(-S,S*1.45,S*.64);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-S*.72,right:S*.72,top:S*.72,bottom:-S*.72,near:1,far:S*4})
-sun.shadow.mapSize.set(4096,4096);sun.shadow.normalBias=.14
+sun.shadow.mapSize.set(mobileGraphics?2048:4096,mobileGraphics?2048:4096);sun.shadow.normalBias=.14
 const ambient=new T.HemisphereLight(0xe5f0ff,0xd6cabb,1.36)
 scene.add(sun,ambient)
 let seed=412
@@ -2779,7 +2783,7 @@ function surface(w,h=w){
 function texture(g){
  const t=new T.CanvasTexture(g.canvas);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
-const res=4096
+const res=mobileGraphics?2048:4096
 function groundCanvas(){
  const g=surface(res);g.scale(res/S,res/S);g.translate(half,half);g.lineJoin='round';g.lineCap='round';return g
 }

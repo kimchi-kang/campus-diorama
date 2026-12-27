@@ -669,7 +669,7 @@ function gateFrame(x,z,r){
  // 정문 앞뒤의 차도·보도 바닥. 도로 데이터가 끊긴 큰길 쪽까지 실제 폭으로 이어 그린다. 캠퍼스 밖 부분은 걸을 때만 보인다.
  const apron=({u=[-20,20],v=[-10,16],roads=[[-7,7]],side='#b9b5ac',tile=[.6,.3],band,draw})=>{
   land.paved.push((p,q)=>{const dx=p-x,dz=q-z,a=dx*c0-dz*s0,b=dx*s0+dz*c0;return roads.some(([m,n,e=v[0],f=v[1]])=>a>m-.7&&a<n+.7&&b>e-.5&&b<f+.5)})
-  const W=u[1]-u[0],L=v[1]-v[0],k=Math.min(46,2048/Math.max(W,L)),c=surface(8);c.canvas.width=Math.round(W*k);c.canvas.height=Math.round(L*k);c.scale(k,k);c.translate(-u[0],-v[0])
+  const W=u[1]-u[0],L=v[1]-v[0],k=Math.min(46,(mobileGraphics?1024:2048)/Math.max(W,L)),c=surface(8);c.canvas.width=Math.round(W*k);c.canvas.height=Math.round(L*k);c.scale(k,k);c.translate(-u[0],-v[0])
   c.fillStyle=side;c.fillRect(u[0],v[0],W,L)
   for(let i=0;i<W*L*5;i++){c.fillStyle=rand()<.5?'rgba(0,0,0,.055)':'rgba(255,255,255,.075)';const a=u[0]+Math.floor(rand()*W/tile[0])*tile[0],b=v[0]+Math.floor(rand()*L/tile[1])*tile[1];c.fillRect(a,b,tile[0],tile[1])}
   c.fillStyle='rgba(40,36,32,.2)';for(let a=u[0];a<u[1];a+=tile[0])c.fillRect(a,v[0],.018,L);for(let b=v[0];b<v[1];b+=tile[1])c.fillRect(u[0],b,W,.018)
@@ -742,7 +742,8 @@ function gateFrame(x,z,r){
    }
   }
   const makeFace=(tint,isShadow=false)=>{
-   const cv=surface(pw,ph)
+   const cv=surface(mobileGraphics?Math.ceil(pw/2):pw,mobileGraphics?Math.ceil(ph/2):ph)
+   if(mobileGraphics)cv.scale(cv.canvas.width/pw,cv.canvas.height/ph)
    const padX=pw*(opt.padX??(mode==='plaque'||mode==='led'?.11:.06))
    const maxW=pw-padX*2
    if(!isShadow&&(mode==='plaque'||mode==='led')){

@@ -270,7 +270,8 @@ function blueprint(name,n,p,ref,id,make){
  // 건물 아래 걸어서 지나갈 수 있는 곳
  open(...polys){(passages[id]??=[]).push(...polys)},
  sign(j,s,o,y,text,size=2,color='#f3f1e8',poly=p,width=size*clamp([...text].length*.74,2,5.8)){
- const pixels=Math.min(2048,Math.round(256*width/size)),c=surface(pixels,256)
+ const pixels=Math.min(2048,Math.round(256*width/size)),c=surface(mobileGraphics?Math.ceil(pixels/2):pixels,mobileGraphics?128:256)
+ if(mobileGraphics)c.scale(c.canvas.width/pixels,.5)
  c.fillStyle=color;c.font='600 190px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(text,pixels/2,136,pixels-12)
  const e=edgeOf(poly,j),m=new T.Mesh(new T.PlaneGeometry(width,size),new T.MeshStandardMaterial({map:texture(c),transparent:true,alphaTest:.3,roughness:.5})),[u,v]=e.at(s,o)
  m.position.set(u,y0+y,v);m.rotation.y=e.r+(e.sign<0?Math.PI:0);model.add(m)
