@@ -1,9 +1,12 @@
-// 카메라, 조작, 화면 표시. 조감도·평면·걷기 세 가지 보기를 오간다.
+// 카메라, 조작, 화면 표시. 지도에서 땅까지 높이 하나로 이어진다: 끝까지 확대하면 걷기, 걷다가 축소하면 하늘.
 const $=id=>document.getElementById(id)
 const FOV=26,TAN=Math.tan(FOV*Math.PI/360)
 const bird=new T.PerspectiveCamera(FOV,1,1,S*14),eye=new T.PerspectiveCamera(66,1,.12,S*3)
 let camera=bird,angle=.28,pitch=.86,zoom=1,cx=0,cz=0,cy=level(0,0),walking=false,turn=false,mode=0,selection=-1,dirty=true
 let glide=null,goal=null,span=S
+// transit: 하늘과 땅 사이를 오르내리는 짧은 이동, zooming: 부드러운 확대, coast: 손을 뗀 뒤의 관성, drift: 휠로 걸을 남은 거리
+let transit=null,zooming=null,coast=null,drift=0,push=0,pushAt=0,quietUntil=0
+const ZMIN=.8,ZMAX=26,swoop=new T.PerspectiveCamera(FOV,1,.12,S*20)
 const center=D.center,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches
 $('real').href='https://www.google.com/maps/@'+center[1]+','+center[0]+',17z/data=!3m1!1e3'
 let noticeTimer
@@ -47,7 +50,7 @@ function switchMode(m){
 
 function resize(){
  R.setSize(innerWidth,innerHeight)
- for(const c of [eye,bird]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}
+ for(const c of [eye,bird,swoop]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}
  dirty=true
 }
 window.onresize=resize;resize()
@@ -57,19 +60,30 @@ function fit(){
  for(const [x,z] of D.edge)radius=Math.max(radius,Math.abs(x*b-z*a)*innerHeight/innerWidth*1.12,Math.abs((x*a+z*b)*Math.sin(pitch)-(level(x,z)-level(0,0))*Math.cos(pitch))*1.3)
  return radius
 }
-function draw(){
+function place(){
  if(walking){
- if(Math.hypot(sun.target.position.x-cx,sun.target.position.z-cz)>45)updateSun(true)
  camera=eye;eye.position.set(cx,stepHeight(cx,cz)+1.68,cz)
- eye.rotation.set(pitch,angle,0,'YXZ');moveGrass(cx,cz)
+ eye.rotation.set(pitch,angle,0,'YXZ');eye.updateMatrixWorld()
  }else{
  camera=bird;span=fit()/zoom
  const far=span/TAN
  bird.position.set(cx+far*Math.sin(angle)*Math.cos(pitch),cy+far*Math.sin(pitch),cz+far*Math.cos(angle)*Math.cos(pitch))
  bird.rotation.set(-pitch,angle,0,'YXZ');bird.near=Math.max(1,far*.12);bird.far=far+S*3;bird.updateProjectionMatrix();bird.updateMatrixWorld()
  }
+}
+function draw(){
+ if(walking&&Math.hypot(sun.target.position.x-cx,sun.target.position.z-cz)>45)updateSun(true)
+ place();if(walking)moveGrass(cx,cz)
+ if(transit){
+ // 출발 자리의 카메라에서 도착 자리의 카메라로 곡선을 그리며 옮겨 간다.
+ const k=smooth(transit.t),to=camera;swoop.position.lerpVectors(transit.p,to.position,k);swoop.quaternion.slerpQuaternions(transit.q,to.quaternion,k)
+ swoop.fov=lerp(transit.fov,to.fov,k);swoop.near=clamp((swoop.position.y-level(cx,cz))*.1,.12,60);swoop.updateProjectionMatrix();swoop.updateMatrixWorld();camera=swoop
+ }
+ if(scene.fog)scene.fog.density=.0016*(transit?transit.t**4:1)
  R.render(scene,camera);dirty=false;overlay()
 }
+// 지금 화면의 카메라를 기억한다. 검사 스크립트와 움직임 줄이기 설정에서는 바로 옮긴다.
+function snap(){if(calm||!frame.live)return null;place();const c=transit?swoop:camera;return {p:c.position.clone(),q:c.quaternion.clone(),fov:c.fov,t:0}}
 function rotate(v){turn=v;$('spin').setAttribute('aria-pressed',!!v)}
 function updateSun(w){
  const size=w?72:S*.72
@@ -81,7 +95,6 @@ function updateSun(w){
  sun.shadow.normalBias=w?.025:.14
  R.shadowMap.needsUpdate=true
 }
-function mark(name){for(const id of ['all','plan','street'])$(id).setAttribute('aria-pressed',id===name)}
 function sampleStreet(x,y,z){
  streetMix.value=0;streetCube.value=null
  probe.position.set(x,y,z)
@@ -99,13 +112,14 @@ function view(w){
  ambient.intensity=w?.42:.62;sun.intensity=w?3.5:3.1
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=w?1.02:1.12
  updateSun(w)
- rotate(false);walking=w;document.body.classList.toggle('walk',w);mark(w?'street':pitch>1.5?'plan':'all')
+ rotate(false);walking=w;transit=zooming=coast=null;drift=0;$('tip').hidden=true;document.body.classList.toggle('walk',w)
  scene.fog=w?new T.FogExp2(0xc6d3da,.0016):null
- if(w)hint();else $('hint').hidden=true
+ hint(w)
  outline(w?-1:selection);dirty=true
 }
 // 부드럽게 옮겨 가는 카메라. 검사 스크립트나 움직임 줄이기 설정에서는 바로 옮긴다.
 function fly(next){
+ zooming=coast=null
  const now={cx,cy,cz,angle,pitch,zoom}
  next={...now,...next}
  const wrap=v=>Math.atan2(Math.sin(v),Math.cos(v));next.angle=now.angle+wrap(next.angle-now.angle)
@@ -113,19 +127,19 @@ function fly(next){
  glide={now,next,t:0}
 }
 function choose(i,quick=true){
- const was=walking;view(false);selection=i;places.value=i;$('card').hidden=i<0;outline(i)
+ const was=walking;view(false);selection=i;places.value=i;$('card').hidden=i<0;document.body.classList.toggle('picked',i>=0);outline(i)
  const go=was||quick===true?q=>{({cx=cx,cy=cy,cz=cz,angle=angle,pitch=pitch,zoom=zoom}=q);dirty=true}:fly
- if(i<0){go({cx:0,cz:0,cy:level(0,0),angle:.28,pitch:.86,zoom:1});mark('all');return}
+ if(i<0){go({cx:0,cz:0,cy:level(0,0),angle:.28,pitch:.86,zoom:1});return}
  const b=targets[i]
  go({cx:b.x,cz:b.z,cy:(b.top+level(b.x,b.z)+(b.maxFloor?3.85*(b.maxFloor-b.floors):0))/2,
  angle:Math.atan2(b.entry[0]-b.door[0],b.entry[1]-b.door[1]),pitch:.5,zoom:clamp(S/(b.scale*1.6+45+(b.maxFloor||0)*2.7),2,22)})
- mark('all')
  $('meta').textContent=b.title+(b.floors?' · '+(b.maxFloor>b.floors?b.floors+'–'+b.maxFloor:b.floors)+'층'+(b.n&&b.floors===b.n&&b.maxFloor===b.floors?' (지도)':' (추정)'):'')
  recordInfo(i)
 }
 const primary=targets.findIndex(b=>b.hq)
 function walk(){
  if(walking){choose(selection);return}
+ const from=snap()
  if(selection<0){const near=nearest(cx,cz,zoom>1.6?90:0);choose(near<0?Math.max(0,primary):near)}
  if(mode!==0)switchMode(0)
  const b=targets[selection]
@@ -146,13 +160,30 @@ function walk(){
  const base=b.baseY??level(...b.door),low=Math.atan2(Math.min(base,level(...b.door))-height,range)
  const ideal=b.hq&&!['cbnu','pknu','jnu'].includes(D.id)?.16:clamp(Math.atan2(b.top-height,range)*.5,.08,.43)
  pitch=Math.min(ideal,Math.max(-.18,low+eye.fov*Math.PI/180*.31))
- view(true)
- sampleStreet(cx,stepHeight(cx,cz)+2.8,cz)
- glassMaterial.envMap=reflection.texture;glassMaterial.reflectivity=.21;glassMaterial.needsUpdate=true
- R.shadowMap.needsUpdate=true
+ touchDown(from)
  $('meta').textContent=b.title+(b.known?' · 지도 출입구':'')
  recordInfo(selection)
 }
+function touchDown(from){
+ view(true)
+ sampleStreet(cx,stepHeight(cx,cz)+2.8,cz)
+ glassMaterial.envMap=reflection.texture;glassMaterial.reflectivity=.21;glassMaterial.needsUpdate=true
+ R.shadowMap.needsUpdate=true;transit=from;quietUntil=performance.now()+1300
+}
+function clearSpot(x,z){for(const q of [0,3,6,10,16,24])for(let j=0;j<12;j++){const a=x+q*Math.cos(j*.5236),b=z+q*Math.sin(j*.5236);if(free(a,b))return [a,b]}}
+// 고른 자리에 내려앉는다.
+function dropAt(x,z){
+ const spot=clearSpot(x,z);if(!spot){message('캠퍼스 안쪽의 빈 땅을 골라 주세요');return}
+ const from=snap();if(mode!==0)switchMode(0)
+ unpick();[cx,cz]=spot;cy=level(cx,cz);pitch=.05;touchDown(from)
+}
+// 걷던 자리 위로 떠오른다.
+function up(z=9){
+ if(!walking)return
+ const from=snap();unpick();pitch=.6;zoom=z;cy=level(cx,cz);view(false);transit=from;quietUntil=performance.now()+1100
+}
+function descend(){if(walking)return;if(selection>=0||zoom<2)walk();else dropAt(cx,cz)}
+function unpick(){selection=-1;places.value=-1;$('card').hidden=true;document.body.classList.remove('picked');outline(-1)}
 function nearest(x,z,limit){
  let best=-1,d=limit
  targets.forEach((t,i)=>{const q=Math.hypot(t.x-x,t.z-z);if(q<d){d=q;best=i}})
@@ -174,9 +205,9 @@ function outline(i){
  v.push(...A,...B,...C,...A,...C,...E)
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3))
- ringMesh=new T.Mesh(g,new T.MeshBasicMaterial({color:0xf5a524,side:T.DoubleSide,toneMapped:false}));model.add(ringMesh)
+ ringMesh=new T.Mesh(g,new T.MeshBasicMaterial({color:0xd91f5e,side:T.DoubleSide,toneMapped:false}));model.add(ringMesh)
 }
-const marker=new T.Mesh(new T.RingGeometry(.34,.5,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xf5a524,transparent:true,opacity:.95,toneMapped:false}));marker.visible=false;scene.add(marker)
+const marker=new T.Mesh(new T.RingGeometry(.34,.5,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xd91f5e,transparent:true,opacity:.95,toneMapped:false}));marker.visible=false;scene.add(marker)
 
 // 이동 판정. 벽에 비스듬히 부딪히면 벽을 따라 미끄러진다.
 function free(a,b){return inside(D.edge,a,b)&&!solid.some(q=>inside(q[2],a,b)&&!q[3].some(h=>inside(h,a,b))&&!passages[D.buildings.indexOf(q)]?.some(h=>inside(h,a,b)))&&!blueprint.posts?.some(q=>Math.hypot(q[0]-a,q[1]-b)<q[2])}
@@ -185,89 +216,146 @@ function slide(a,b){
  dirty=true;return true
 }
 function move(x,z){return slide(cx+x*Math.cos(angle)-z*Math.sin(angle),cz-x*Math.sin(angle)-z*Math.cos(angle))}
-function magnify(f,at){
- if(walking){goal=null;move(0,f>1?1.6:-1.6);return}
- glide=null
- const before=at&&groundUnder(at),z=zoom;zoom=clamp(zoom*f,.6,55)
- if(before&&z!==zoom){draw();const after=groundUnder(at);if(after){cx+=before.x-after.x;cz+=before.z-after.z}}
+// 화면 가운데가 캠퍼스를 벗어나 허공만 보이는 일이 없게 한다.
+function keep(){
+ if(inside(D.edge,cx,cz))return
+ let best=Infinity,x=cx,z=cz;const e=D.edge
+ e.forEach(([a,b],i)=>{const [c,d]=e[(i+1)%e.length],u=c-a,v=d-b,t=clamp(((cx-a)*u+(cz-b)*v)/(u*u+v*v||1),0,1),q=Math.hypot(a+u*t-cx,b+v*t-cz);if(q<best){best=q;x=a+u*t;z=b+v*t}})
+ const slack=Math.min(span*.3,60);if(best>slack){cx=x+(cx-x)/best*slack;cz=z+(cz-z)/best*slack}
+}
+function zoomAt(z,at){
+ const before=at&&groundUnder(at),was=zoom;zoom=clamp(z,ZMIN,ZMAX)
+ if(before&&was!==zoom){place();const after=groundUnder(at);if(after){cx=clamp(cx+before.x-after.x,-half,half);cz=clamp(cz+before.z-after.z,-half,half);keep()}}
  dirty=true
+}
+// f배 확대한다. 가장 가까운 데서 더 밀면 땅에 내려가고, 걷다가 당기면 하늘로 올라간다.
+function magnify(f,at,soft){
+ const now=performance.now();if(now<quietUntil)return
+ if(now-pushAt>500)push=0;pushAt=now
+ const step=Math.log(f)
+ if(walking){
+ goal=null;marker.visible=false
+ if(step>0){push=0;drift=Math.min(14,drift+step*11)}else if((push-=step)>.3){push=0;up()}
+ dirty=true;return
+ }
+ glide=coast=null
+ const base=zooming?zooming.z:zoom,want=base*f
+ if(want>ZMAX&&step>0){push+=Math.log(want/ZMAX);if(push>.3){push=0;zooming=null;const p=at&&groundUnder(at)||{x:cx,z:cz}
+ // 가장자리 바깥이면 캠퍼스 안쪽으로 당겨서 내려앉는다.
+ for(let q=0;q<=1;q+=.02){const x=lerp(p.x,0,q),z=lerp(p.z,0,q);if(inside(D.edge,x,z)&&clearSpot(x,z)){dropAt(x,z);break}}return}}
+ if(soft&&!calm)zooming={z:clamp(want,ZMIN,ZMAX),at:at&&{clientX:at.clientX,clientY:at.clientY}};else{zooming=null;zoomAt(want,at)}
 }
 const ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,1,0),0)
 const aim=e=>ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
 function groundUnder(e){aim(e);flat.constant=-cy;return ray.ray.intersectPlane(flat,new T.Vector3())}
 function hitBuilding(e){aim(e);const hit=ray.intersectObjects(pickables)[0];return hit?hit.object.userData.idx:-1}
 
-// 마우스·터치: 왼쪽 끌기 = 지도 옮기기(걷기에서는 둘러보기), 오른쪽 끌기 = 돌리기, 두 손가락 = 확대·돌리기
+// 마우스·터치: 왼쪽 끌기 = 옮기기(걷기에서는 둘러보기), 오른쪽 끌기 = 누른 자리를 축으로 돌리기, 두 손가락 = 확대·돌리기
 const fingers=new Map()
-let start,moved=false,pinch=null
+let start,moved=false,pinch=null,pivot=null,trail=null,tapped=null,tagged=-1 // tagged: 누른 이름표의 건물. 이름표 위에서도 지도를 끌 수 있다.
+const turning=e=>e.buttons===2||e.buttons===4||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey
+el.tabIndex=-1
 el.onpointerdown=e=>{
- el.focus?.();fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false}pinch=null;rotate(false);glide=null;$('tip').hidden=true
+ tagged=-1
+ el.focus({preventScroll:true});rotate(false);glide=zooming=coast=trail=null;drift=0;$('tip').hidden=true
+ // 걷기에서 화면 왼쪽 아래를 누른 손가락은 그 자리를 중심으로 한 조이스틱이 된다.
+ if(walking&&e.pointerType!=='mouse'&&stick.id===null&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.35){stick.id=e.pointerId;stick.from=e;stick.moved=false;el.setPointerCapture(e.pointerId);stickHome(e.clientX,e.clientY);return}
+ fingers.set(e.pointerId,e);el.setPointerCapture(e.pointerId);if(fingers.size===1){start=e;moved=false;pivot=walking?null:groundUnder(e)}pinch=null
 }
 el.onpointermove=e=>{
+ if(e.pointerId===stick.id){steer(e);return}
  const last=fingers.get(e.pointerId)
- if(!last){if(!walking&&e.pointerType==='mouse')hover(e);return}
+ if(!last){if(e.pointerType==='mouse')hover(e);return}
  fingers.set(e.pointerId,e)
- if(Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>5)moved=true
+ if(!moved&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)>5){moved=true;document.body.classList.add('drag');if(!walking)$('hint').hidden=true}
  if(fingers.size===2){
- const [a,b]=[...fingers.values()],now={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX),y:(a.clientY+b.clientY)/2}
- if(pinch&&!walking){zoom=clamp(zoom*now.d/pinch.d,.6,55);angle+=Math.atan2(Math.sin(now.r-pinch.r),Math.cos(now.r-pinch.r));pitch=clamp(pitch+(now.y-pinch.y)*.004,.12,1.57079);dirty=true}
- pinch=now;moved=true;return
+ const [a,b]=[...fingers.values()],now={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX),clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}
+ if(pinch){magnify(now.d/pinch.d,now);if(!walking&&!transit)orbit(Math.atan2(Math.sin(now.r-pinch.r),Math.cos(now.r-pinch.r)),(now.clientY-pinch.clientY)*.004,now)}
+ pinch=now;moved=true;trail=null;return
  }
- const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY
- // 로드뷰처럼 화면을 잡아끄는 방향으로 움직인다.
- if(walking)look(dx*.0042,dy*.0036)
- else if(e.buttons===2||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)orbit(-dx*.005,dy*.005)
- else pan(dx,dy)
- dirty=true
+ if(!moved)return
+ const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY,kind=walking?'look':turning(e)?'orbit':'pan'
+ steerView(kind,dx,dy)
+ const dt=Math.max(4,e.timeStamp-last.timeStamp),f=trail&&trail.kind===kind?.6:1
+ trail={kind,x:lerp(trail?.x||0,dx/dt*1000,f),y:lerp(trail?.y||0,dy/dt*1000,f),t:performance.now()}
 }
-const release=e=>{fingers.delete(e.pointerId);pinch=null}
+function steerView(kind,dx,dy){
+ if(kind==='look')look(dx*.0042,dy*.0036);else if(kind==='orbit')orbit(-dx*.005,dy*.005,start,pivot);else pan(dx,dy)
+}
+const release=e=>{
+ fingers.delete(e.pointerId);pinch=null;if(!fingers.size)document.body.classList.remove('drag')
+ if(!calm&&trail&&performance.now()-trail.t<60&&Math.hypot(trail.x,trail.y)>90)coast=trail
+ trail=null
+}
 el.oncontextmenu=e=>e.preventDefault()
-el.onpointercancel=release
+el.onpointercancel=e=>{if(e.pointerId===stick.id)stickEnd();else{release(e);coast=null}}
 el.onpointerup=e=>{
- release(e);if(moved||e.button===2)return
- if(walking){
- // 바닥을 누르면 그 자리로, 건물을 누르면 그 벽 앞까지 걸어간다.
+ if(e.pointerId===stick.id){const tap=!stick.moved;stickEnd();if(tap)strollTo(e);return}
+ release(e);if(moved||e.button===2||transit)return
+ if(walking){strollTo(e);return}
+ const i=tagged>=0?tagged:hitBuilding(e),p=groundUnder(e);tapped={i,p,t:performance.now()}
+ if(i>=0){if(i!==selection)choose(i,false)}else if(selection>=0){unpick();dirty=true}
+}
+// 바닥을 누르면 그 자리로, 건물을 누르면 그 벽 앞까지 걸어간다.
+function strollTo(e){
  aim(e);const ground=ray.intersectObject(lawn)[0],wall=ray.intersectObjects(pickables)[0],hit=wall&&(!ground||wall.distance<ground.distance)?wall:ground
  if(!hit||hit.distance>160)return
  const l=Math.max(.01,Math.hypot(cx-hit.point.x,cz-hit.point.z))
  for(const back of hit===wall?[2.5,4,7,11]:[0,1.5,3]){
  const x=hit.point.x+(cx-hit.point.x)/l*back,z=hit.point.z+(cz-hit.point.z)/l*back
- if(back<l&&free(x,z)){goal=[x,z];marker.position.set(x,level(x,z)+.16,z);marker.visible=true;dirty=true;break}
+ if(back<l&&free(x,z)){goal=[x,z];showMarker(x,z,1);return}
  }
- return
- }
- const i=hitBuilding(e);if(i>=0)choose(i,false);else if(selection>=0){selection=-1;places.value=-1;$('card').hidden=true;outline(-1);dirty=true}
 }
-el.ondblclick=e=>{if(!walking)magnify(1.8,e)}
+function showMarker(x,z,size){marker.position.set(x,level(x,z)+.16,z);marker.scale.setScalar(size);marker.material.depthTest=size===1;marker.renderOrder=size===1?0:9;marker.visible=true;dirty=true}
+// 두 번 누르면 처음 누른 자리에 내려앉는다. 건물이면 그 정문 앞이다.
+el.ondblclick=()=>{
+ if(walking||transit||!tapped||performance.now()-tapped.t>900)return
+ if(tapped.i>=0){if(selection!==tapped.i)choose(tapped.i);walk()}else if(tapped.p)dropAt(tapped.p.x,tapped.p.z)
+}
 // 트랙패드와 마우스 휠을 구분한다. 한 동작(관성 포함)이 끝날 때까지 판단을 바꾸지 않는다.
-let padUntil=0,padKind=false,padTold=false
+let padUntil=0,padKind=false
+// 자동 판별이 맞지 않는 기기를 위해 조작법 창에서 직접 고를 수 있다: auto, pad, mouse
+let device='auto';try{device=localStorage.getItem('campus-device')||'auto'}catch{}
+// 맥은 휠 첫 칸을 아주 작은 값으로 보내므로 한 칸의 최소 크기를 보장한다.
+function notch(e){const d=(e.deltaY||e.deltaX)*(e.deltaMode===1?33:e.deltaMode===2?120:1);return Math.sign(d)*clamp(Math.abs(d),45,130)}
+// 거의 가로나 세로로 민 손짓에서는 다른 축의 떨림을 버린다.
+function straight(x,y){return Math.abs(x)>Math.abs(y)*2.2?[x,0]:Math.abs(y)>Math.abs(x)*2.2?[0,y]:[x,y]}
 function isPad(e){
+ if(device!=='auto')return device==='pad'
  const now=performance.now()
  if(now>padUntil)padKind=e.deltaMode===0&&(e.deltaX!==0||(e.wheelDeltaY===undefined?Math.abs(e.deltaY)<50:Number.isInteger(e.deltaY)&&e.wheelDeltaY===-3*e.deltaY))
  else if(e.deltaMode===0&&e.deltaX!==0&&!e.shiftKey)padKind=true
  padUntil=now+220;return padKind
 }
-function orbit(dx,dy){glide=null;angle+=dx;pitch=clamp(pitch+dy,.12,1.57079);mark(pitch>1.5?'plan':'all');dirty=true}
+// 돌리기. at은 축이 될 화면 위치이고, 그 아래 땅(fixed)이 제자리에 머문다.
+function orbit(dx,dy,at,fixed=at&&groundUnder(at)){
+ glide=null;angle+=dx;pitch=clamp(pitch+dy,.12,1.57079);dirty=true
+ if(!fixed||!at||Math.hypot(fixed.x-cx,fixed.z-cz)>span*3)return
+ place();const p=groundUnder(at);if(!p||Math.hypot(p.x-fixed.x,p.z-fixed.z)>span)return
+ cx=clamp(cx+fixed.x-p.x,-half,half);cz=clamp(cz+fixed.z-p.z,-half,half);keep()
+}
 function pan(dx,dy){
  glide=null;const f=2*span/innerHeight,s=dy/Math.max(.35,Math.sin(pitch))
- cx=clamp(cx-f*(dx*Math.cos(angle)+s*Math.sin(angle)),-half,half);cz=clamp(cz+f*(dx*Math.sin(angle)-s*Math.cos(angle)),-half,half);dirty=true
+ cx=clamp(cx-f*(dx*Math.cos(angle)+s*Math.sin(angle)),-half,half);cz=clamp(cz+f*(dx*Math.sin(angle)-s*Math.cos(angle)),-half,half);keep();dirty=true
 }
 function look(dx,dy){angle+=dx;pitch=clamp(pitch+dy,-1.45,1.45);dirty=true}
 // 두 손가락 밀기: 조감도는 옮기기, 걷기는 둘러보기. 오므리기·벌리기: 확대, 걷기는 앞뒤로 이동.
 addEventListener('wheel',e=>{
  const pinching=e.ctrlKey||e.metaKey
- if(e.target.closest?.('.panel,#help')){if(pinching)e.preventDefault();return}
- e.preventDefault();rotate(false);$('tip').hidden=true
+ if(e.target.closest?.('.panel,#help,#home')){if(pinching)e.preventDefault();return}
+ e.preventDefault();rotate(false);coast=null;$('tip').hidden=true;if(!walking)$('hint').hidden=true
+ if(performance.now()<quietUntil){quietUntil=Math.max(quietUntil,Math.min(performance.now()+160,quietUntil+160));return}
  if(pinching){
  const d=clamp(e.deltaY,-40,40)
- if(walking){goal=null;marker.visible=false;move(0,-d*.09)}else magnify(Math.exp(-d*.011),e)
+ magnify(Math.exp(-d*.011),e)
  return
  }
- if(!isPad(e)){magnify(Math.exp(-clamp(e.deltaY||e.deltaX,-120,120)*.0022),e);return}
- if(walking){look(-e.deltaX*.0026,-e.deltaY*.0022);return}
- if(e.altKey||e.shiftKey)orbit(e.deltaX*.004,-e.deltaY*.004)
+ if(!isPad(e)){magnify(Math.exp(-notch(e)*.0028),e,true);return}
+ if(walking){const [x,y]=straight(e.deltaX,e.deltaY);look(-x*.0024,-y*.0017);return}
+ if(e.altKey||e.shiftKey){const [x,y]=straight(e.deltaX,e.deltaY);orbit(x*.0042,-y*.0036,e)}
  else pan(-e.deltaX,-e.deltaY)
- if(!padTold){padTold=true;message('두 손가락으로 밀면 이동, 벌리면 확대, Option을 누른 채 밀면 회전합니다')}
+ let told=true;try{told=localStorage.getItem('campus-pad');localStorage.setItem('campus-pad','1')}catch{}
+ if(!told)message('두 손가락으로 밀면 이동, 벌리면 확대, Option을 누른 채 밀면 회전합니다')
 },{passive:false})
 // Safari는 벌리기와 비틀기를 따로 알려 준다.
 let twist=null
@@ -275,13 +363,13 @@ addEventListener('gesturestart',e=>{e.preventDefault();twist={s:e.scale,r:e.rota
 addEventListener('gesturechange',e=>{
  e.preventDefault();if(!twist||fingers.size)return
  const s=e.scale/twist.s,r=(e.rotation-twist.r)*Math.PI/180;twist={s:e.scale,r:e.rotation}
- if(walking){goal=null;move(0,(s-1)*7);look(r,0)}else{magnify(s,e);orbit(r,0)}
+ magnify(s,e);if(walking)look(r,0);else orbit(r,0,e)
 },{passive:false})
 addEventListener('gestureend',e=>{e.preventDefault();twist=null},{passive:false})
 let hoverTimer=0
 function hover(e){
- const now=performance.now();if(now-hoverTimer<70)return;hoverTimer=now
- const i=hitBuilding(e),tip=$('tip');el.style.cursor=i>=0?'pointer':'grab';tip.hidden=i<0
+ const now=performance.now();if(now-hoverTimer<(walking?130:70))return;hoverTimer=now
+ const i=hitBuilding(e),tip=$('tip');el.style.cursor=i>=0?'pointer':'';tip.hidden=i<0
  if(i>=0){tip.textContent=targets[i].title;tip.style.transform=`translate(${Math.min(innerWidth-220,e.clientX+14)}px,${e.clientY+16}px)`}
 }
 el.onpointerleave=()=>$('tip').hidden=true
@@ -291,28 +379,79 @@ const keys=new Set()
 const typing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)
 window.onkeydown=e=>{
  if(typing())return
- if(e.key==='Escape'){if(!$('help').hidden)$('help').hidden=true;else if(walking||selection>=0)walking?choose(selection):choose(-1,false)}
+ if(e.key==='Escape'){if(!$('help').hidden)$('help').hidden=true;else if(walking)up();else if(selection>=0)choose(-1,false)}
  if(e.key==='/'){e.preventDefault();$('find').focus()}
  if(e.ctrlKey||e.metaKey||e.altKey)return
- if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
+ if(document.activeElement===$('track')&&e.code.startsWith('Arrow'))return
+ if(e.code==='Space'){if(document.activeElement?.tagName==='BUTTON')return;e.preventDefault();if(!e.repeat&&!transit)walking?up():descend();return}
+ if(e.code.startsWith('Arrow'))e.preventDefault()
+ if(!walking)$('hint').hidden=true
  keys.add(e.code)
 }
 window.onkeyup=e=>keys.delete(e.code)
 window.onblur=()=>keys.clear()
 
 // 화면 버튼
-$('street').onclick=()=>{if(!walking)walk()}
-$('all').onclick=()=>walking?choose(selection):choose(-1,false)
-$('plan').onclick=()=>{if(walking)choose(-1);selection=-1;places.value=-1;$('card').hidden=true;outline(-1);fly({cx:0,cz:0,cy:level(0,0),pitch:1.57079,angle:0,zoom:1});mark('plan')}
-$('spin').onclick=()=>rotate(!turn)
-$('sat').onclick=()=>{if(walking)choose(selection);imagery()}
-$('plus').onclick=()=>magnify(1.35);$('minus').onclick=()=>magnify(.74)
-$('north').onclick=()=>fly({angle:0})
-$('left').onclick=()=>fly({angle:angle-Math.PI/4});$('right').onclick=()=>fly({angle:angle+Math.PI/4})
+const overview=q=>{unpick();const next={cx:0,cz:0,cy:level(0,0),zoom:1,...q};if(walking){const from=snap();({cx,cy,cz,zoom,pitch,angle}={angle,...next});view(false);transit=from}else fly(next)}
+$('street').onclick=descend
+$('all').onclick=()=>overview({pitch:.86})
+$('plan').onclick=()=>overview({pitch:1.57079,angle:0})
+$('near').onclick=()=>{if(walking){up(8);return}const b=targets[selection>=0?selection:Math.max(0,primary)],far=zoom<2;fly({zoom:8,pitch:.55,...(far?{cx:b.x,cz:b.z}:{}),cy:level(far?b.x:cx,far?b.z:cz)})}
+$('rise').onclick=()=>up()
+$('spin').onclick=()=>{if(walking)up(3);rotate(!turn)}
+$('sat').onclick=()=>{if(walking)up(3);imagery()}
+$('north').onclick=()=>{if(!walking){fly({angle:0});return}angle=0;dirty=true}
+
+// 높이 막대. 1은 지도, 0은 걷기이고 그 사이는 확대 정도다.
+const LOW=.16,TOP=.82,RATIO=Math.log(ZMAX/ZMIN)
+const heightNow=()=>walking?0:pitch>1.5&&zoom<1.4?1:LOW+(TOP-LOW)*(1-Math.log(zoom/ZMIN)/RATIO)
+const railY=v=>`calc(20px + (100% - 40px)*${(1-v).toFixed(4)})`
+for(const [id,v] of [['plan',1],['all',LOW+(TOP-LOW)*(1-Math.log(1/ZMIN)/RATIO)],['near',LOW+(TOP-LOW)*(1-Math.log(8/ZMIN)/RATIO)],['street',0]]){$(id).style.top=railY(v);$(id).dataset.v=v}
+let sliding=null
+function setHeight(v){
+ v=clamp(v,0,1);glide=zooming=coast=null
+ if(walking){if(v<.1)return;up(ZMAX);transit=null}
+ const t=clamp((v-LOW)/(TOP-LOW),0,1);zoom=ZMIN*Math.exp((1-t)*RATIO);pitch=v>.9?1.57079:lerp(.42,.86,t);if(v>.9)zoom=1
+ dirty=true
+}
+const railValue=e=>{const b=$('track').getBoundingClientRect();return 1-(e.clientY-b.top-20)/(b.height-40)}
+$('track').onpointerdown=e=>{sliding={y:e.clientY,on:false}}
+addEventListener('pointermove',e=>{
+ if(!sliding)return
+ if(!sliding.on&&Math.abs(e.clientY-sliding.y)<5)return
+ if(!sliding.on){sliding.on=true;$('track').setPointerCapture(e.pointerId);$('hint').hidden=true}
+ sliding.v=clamp(railValue(e),0,1);if(sliding.v>=.1||!walking)setHeight(Math.max(sliding.v,.1));dirty=true
+})
+addEventListener('pointerup',()=>{if(!sliding)return;const q=sliding;sliding=null;if(q.on){slidAt=performance.now();if(q.v<.1&&!walking)selection>=0?walk():dropAt(cx,cz);dirty=true}})
+addEventListener('pointercancel',()=>sliding=null)
+let slidAt=0
+$('track').addEventListener('click',e=>{if(performance.now()-slidAt<80)e.stopPropagation()},true)
+$('track').onkeydown=e=>{
+ const d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!d)return
+ e.preventDefault();const v=heightNow()+d*.06;if(d<0&&v<LOW-.01)descend();else if(walking)up();else setHeight(v)
+}
+
+// 사람을 끌어다 지도에 놓으면 그 자리에서 걷기 시작한다.
+let carry=null
+$('person').onpointerdown=e=>{carry={x:e.clientX,y:e.clientY,on:false};$('person').setPointerCapture(e.pointerId)}
+$('person').onpointermove=e=>{
+ if(!carry)return
+ if(!carry.on&&Math.hypot(e.clientX-carry.x,e.clientY-carry.y)<6)return
+ carry.on=true;$('hint').hidden=true;$('ghost').removeAttribute('hidden');$('ghost').style.transform=`translate(${e.clientX}px,${e.clientY}px)`
+ aim(e);const p=ray.intersectObject(lawn)[0]?.point;carry.p=p&&inside(D.edge,p.x,p.z)?p:null;if(carry.p)showMarker(p.x,p.z,Math.max(3,span*.07));else{marker.visible=false;dirty=true}
+}
+$('person').onpointerup=()=>{const c=carry;carry=null;$('ghost').setAttribute('hidden','');marker.visible=false;dirty=true;if(c?.on){carried=performance.now();if(c.p)dropAt(c.p.x,c.p.z);else message('캠퍼스 땅 위에 내려놓아 주세요')}}
+$('person').onpointercancel=()=>{carry=null;$('ghost').setAttribute('hidden','');marker.visible=false;dirty=true}
+let carried=0
+$('person').onclick=()=>{if(performance.now()-carried>80)descend()}
 $('goWalk').onclick=()=>walk()
 $('closeCard').onclick=()=>choose(-1,false)
 $('names').onclick=()=>{namesOn=!namesOn;$('names').setAttribute('aria-pressed',namesOn);dirty=true}
 $('helpOpen').onclick=()=>{$('help').hidden=false;$('helpClose').focus()}
+document.querySelectorAll('#device button').forEach(b=>{
+ const show=()=>document.querySelectorAll('#device button').forEach(q=>q.setAttribute('aria-pressed',q.value===device))
+ b.onclick=()=>{device=b.value;padUntil=0;try{localStorage.setItem('campus-device',device)}catch{}show()};show()
+})
 $('helpClose').onclick=()=>$('help').hidden=true
 $('help').onclick=e=>{if(e.target===$('help'))$('help').hidden=true}
 
@@ -349,23 +488,38 @@ const tags=[],ranked=targets.map((t,i)=>i).filter(i=>!/^이름 미등록/.test(t
 const spot=new T.Vector3()
 function overlay(){
  let n=0
- if(namesOn&&!walking&&!turn){
- const used=[],limit=innerWidth<720?7+zoom*2:12+zoom*5
- for(const i of selection>=0?[selection,...ranked.filter(q=>q!==selection)]:ranked){
+ if(namesOn&&!walking&&!turn&&!transit){
+ const used=[],blocks=['bar','looks','rail'].map(id=>$(id).getBoundingClientRect()),limit=innerWidth<720?7+zoom*2:12+zoom*5
+ for(const i of ranked){
+ if(i===selection)continue
  if(n>=Math.min(46,limit))break
  const t=targets[i];spot.set(t.x,t.top+3,t.z).project(bird)
  const x=(spot.x+1)/2*innerWidth,y=(1-spot.y)/2*innerHeight,text=t.title.replace(/\s*\(0?(\d+)\)/,' $1'),w=text.length*11.5+18
- if(x<w/2||x>innerWidth-w/2||y<74||y>innerHeight-84)continue
+ if(x<w/2+8||x>innerWidth-w/2-8||y<40||y>innerHeight-40||blocks.some(q=>x+w/2>q.left-6&&x-w/2<q.right+6&&y>q.top-6&&y-38<q.bottom+6))continue
  if(used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<27))continue
  used.push([x,y,w])
- let tag=tags[n];if(!tag){tag=document.createElement('button');tag.tabIndex=-1;$('labels').append(tag);tags.push(tag)}
- if(tag.dataset.i!=i){tag.dataset.i=i;tag.textContent=text;tag.onclick=()=>choose(i,false)}
- tag.className=(i===selection?'now ':'')+(t.hq||t.library?'key':'');tag.hidden=false;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;n++
+ let tag=tags[n];if(!tag){tag=document.createElement('button');tag.tabIndex=-1;tag.onpointerdown=e=>{el.onpointerdown(e);tagged=+e.currentTarget.dataset.i};$('labels').append(tag);tags.push(tag)}
+ if(tag.dataset.i!=i){tag.dataset.i=i;tag.textContent=text;}
+ tag.className=t.hq||t.library?'key':'';tag.hidden=false;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,calc(-100% - 9px))`;n++
  }
  }
  for(;n<tags.length;n++)tags[n].hidden=true
  if(walking)miniMap()
  $('needle').style.transform=`rotate(${angle}rad)`
+ const v=sliding?.on?sliding.v:heightNow();$('grip').style.top=railY(v);$('track').setAttribute('aria-valuenow',Math.round(v*100))
+ let near=null;for(const id of ['plan','all','near','street'])if(!near||Math.abs($(id).dataset.v-v)<Math.abs($(near).dataset.v-v))near=id
+ for(const id of ['plan','all','near','street'])$(id).setAttribute('aria-pressed',id===near)
+ $('track').setAttribute('aria-valuetext',$(near).textContent)
+ if(selection>=0&&!walking)pinCard()
+}
+
+// 고른 건물 옆에 설명을 붙인다. 좁은 화면에서는 CSS가 아래쪽에 고정한다.
+function pinCard(){
+ const c=$('card');if(innerWidth<821)return
+ const t=targets[selection];spot.set(t.x,(t.top+level(t.x,t.z))/2,t.z).project(bird)
+ const x=(spot.x+1)/2*innerWidth,y=(1-spot.y)/2*innerHeight,w=c.offsetWidth,h=c.offsetHeight
+ const reach=clamp(t.scale/span*innerHeight*.3,50,innerWidth*.24),right=x+reach+w<innerWidth-120
+ c.style.transform=`translate(${clamp(right?x+reach:x-reach-w,16,innerWidth-w-120).toFixed(1)}px,${clamp(y-h/2,84,innerHeight-h-44).toFixed(1)}px)`
 }
 
 // 걷기용 작은 지도
@@ -374,20 +528,20 @@ const mini=$('mini').getContext('2d'),MS=2.2,atlasMap=(()=>{
  g.fillStyle='#d9dfc8';g.fillRect(-half,-half,S,S)
  for(const [kind,p] of D.areas){line(g,p);g.fillStyle={water:'#9cc3cc',pitch:'#a9c79a',track:'#d9a48d',parking:'#cfcfc8',sand:'#e2cfa6'}[kind]||'#c6d3ae';g.fill()}
  for(const [w,p] of D.roads){line(g,p);g.lineWidth=Math.max(1.6,w);g.strokeStyle=w<4?'#efece2':'#fff';g.stroke()}
- for(const [,,p,h] of D.buildings){line(g,p);g.closePath();for(const q of h)line2(g,q);g.fillStyle='#24489c';g.fill('evenodd')}
+ for(const [,,p,h] of D.buildings){line(g,p);g.closePath();for(const q of h)line2(g,q);g.fillStyle='#5a6360';g.fill('evenodd')}
  return g.canvas
 })()
 function line2(g,p){p.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath()}
-const MW=184,MR=88
+const MW=200,MR=88
 let placeTimer=0
 function miniMap(){
  const d=2,k=MW*d/(MR*2)
  mini.setTransform(1,0,0,1,0,0);mini.clearRect(0,0,MW*d,MW*d);mini.fillStyle='#cdd4bd';mini.fillRect(0,0,MW*d,MW*d)
  mini.drawImage(atlasMap,(cx-MR+half)*MS,(cz-MR+half)*MS,MR*2*MS,MR*2*MS,0,0,MW*d,MW*d)
- if(goal){mini.fillStyle='#f5a524';mini.beginPath();mini.arc((goal[0]-cx+MR)*k,(goal[1]-cz+MR)*k,7,0,7);mini.fill()}
+ if(goal){mini.fillStyle='#d91f5e';mini.beginPath();mini.arc((goal[0]-cx+MR)*k,(goal[1]-cz+MR)*k,7,0,7);mini.fill()}
  mini.translate(MW,MW);mini.rotate(-angle)
- mini.fillStyle='#f5a52455';mini.beginPath();mini.moveTo(0,0);mini.arc(0,0,78,-Math.PI/2-.55,-Math.PI/2+.55);mini.fill()
- mini.fillStyle='#d92f1c';mini.strokeStyle='#fff';mini.lineWidth=4;mini.beginPath();mini.moveTo(0,-17);mini.lineTo(12,13);mini.lineTo(0,6);mini.lineTo(-12,13);mini.closePath();mini.stroke();mini.fill()
+ mini.fillStyle='#d91f5e40';mini.beginPath();mini.moveTo(0,0);mini.arc(0,0,78,-Math.PI/2-.55,-Math.PI/2+.55);mini.fill()
+ mini.fillStyle='#d91f5e';mini.strokeStyle='#fff';mini.lineWidth=4;mini.beginPath();mini.moveTo(0,-17);mini.lineTo(12,13);mini.lineTo(0,6);mini.lineTo(-12,13);mini.closePath();mini.stroke();mini.fill()
  const now=performance.now();if(now-placeTimer<250)return;placeTimer=now
  let best,b=70
  D.buildings.forEach(([,,p],i)=>{const t=targets[i];if(/^이름 미등록/.test(t.title)||Math.hypot(t.x-cx,t.z-cz)>t.scale+b)return;const q=edgeDistance(p,cx,cz);if(q<b){b=q;best=t}})
@@ -397,21 +551,27 @@ function miniMap(){
 }
 $('mini').onclick=e=>{
  const r=$('mini').getBoundingClientRect(),x=cx+((e.clientX-r.left)/r.width-.5)*MR*2,z=cz+((e.clientY-r.top)/r.height-.5)*MR*2
- for(const q of [0,3,6,10,16,24])for(let j=0;j<12;j++){const a=x+q*Math.cos(j*.5236),b=z+q*Math.sin(j*.5236);if(free(a,b)){cx=a;cz=b;goal=null;marker.visible=false;dirty=true;return}}
+ const p=clearSpot(x,z);if(p){[cx,cz]=p;goal=null;marker.visible=false;dirty=true}
 }
-function hint(){
- $('hint').innerHTML=touch?'<b>왼쪽 원</b>으로 걷고, 화면을 끌어 둘러보세요':'<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 걷기　<kbd>←</kbd><kbd>→</kbd> 돌아보기　<kbd>Shift</kbd> 달리기　두 손가락으로 밀면 둘러보기　바닥 <b>클릭</b>하면 그곳까지'
- $('hint').hidden=false;hint.left=3.5
+function hint(w){
+ const tip=(a,b)=>`<span><b>${a}</b> ${b}</span>`
+ $('hint').innerHTML=w?touch?tip('왼쪽을 누른 채 밀어','걷기')+tip('오른쪽을 끌어','둘러보기')
+ :tip('W A S D','걷기')+tip('끌기','둘러보기')+tip('바닥 클릭','그곳까지')+tip('Space','하늘로')
+ :touch?tip('끌기','이동')+tip('두 손가락','확대, 회전')+tip('두 번 톡','내려가기')
+ :tip('끌기','이동')+tip('오른쪽 끌기','회전')+tip('휠','확대')+tip('땅 두 번 클릭','그 자리에서 걷기')
+ if(w)hint.left=3.5
+ $('hint').hidden=!w&&hint.done;if(w)hint.done=true
 }
-// 터치 조이스틱
+// 터치 조이스틱: 누른 자리가 중심이 된다.
 const stick={x:0,y:0,id:null}
-$('stick').onpointerdown=e=>{stick.id=e.pointerId;$('stick').setPointerCapture(e.pointerId);goal=null}
-$('stick').onpointermove=e=>{
- if(e.pointerId!==stick.id)return
- const r=$('stick').getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),l=Math.max(1,Math.hypot(x,y))
- stick.x=x/l;stick.y=y/l;$('knob').style.transform=`translate(${stick.x*34}px,${stick.y*34}px)`
+function stickHome(x=82,y=innerHeight-96){$('stick').style.transform=`translate(${x}px,${y}px)`}
+function steer(e){
+ const x=(e.clientX-stick.from.clientX)/46,y=(e.clientY-stick.from.clientY)/46,l=Math.max(1,Math.hypot(x,y));if(Math.hypot(x,y)>.15)stick.moved=true
+ if(!stick.moved)return
+ goal=null;stick.x=x/l;stick.y=y/l;$('knob').style.transform=`translate(${stick.x*36}px,${stick.y*36}px)`
 }
-$('stick').onpointerup=$('stick').onpointercancel=()=>{stick.id=null;stick.x=stick.y=0;$('knob').style.transform=''}
+function stickEnd(){stick.id=null;stick.x=stick.y=0;$('knob').style.transform='';stickHome()}
+stickHome();addEventListener('resize',()=>stickHome())
 
 let previous=0,speedX=0,speedZ=0
 function frame(t){
@@ -421,6 +581,9 @@ function frame(t){
  cx=mix('cx');cy=mix('cy');cz=mix('cz');angle=mix('angle');pitch=mix('pitch');zoom=Math.exp(lerp(Math.log(now.zoom),Math.log(next.zoom),k));dirty=true
  if(glide.t===1)glide=null
  }
+ if(transit){transit.t=Math.min(1,transit.t+dt/1.05);dirty=true;if(transit.t===1)transit=null}
+ if(zooming){const z=zooming,k=1-Math.exp(-dt*13);zoomAt(zoom*(z.z/zoom)**k,z.at);if(Math.abs(Math.log(z.z/zoom))<.002)zooming=null}
+ if(coast){const c=coast,k=Math.exp(-dt*5.5);steerView(c.kind,c.x*dt,c.y*dt);c.x*=k;c.y*=k;coast=Math.hypot(c.x,c.y)<12?null:c}
  if(turn){angle+=dt*.17;dirty=true}
  const down=(...a)=>a.some(k=>keys.has(k))?1:0
  if(walking){
@@ -430,17 +593,18 @@ function frame(t){
  const ease=1-Math.exp(-dt*9);speedX+=(x/l*fast-speedX)*ease;speedZ+=(z/l*fast-speedZ)*ease
  if(x||z){goal=null;marker.visible=false;if(hint.left>0&&(hint.left-=dt)<=0)$('hint').hidden=true}
  if(Math.hypot(speedX,speedZ)>.05)move(speedX*dt,speedZ*dt)
+ if(drift>.02){const q=drift*(1-Math.exp(-dt*7));drift-=q;if(!move(0,q))drift=0}
  if(goal){
  const dx=goal[0]-cx,dz=goal[1]-cz,d=Math.hypot(dx,dz),s=Math.min(d,dt*Math.max(5,Math.min(16,d*.9)))
  const was=[cx,cz];if(d>.3)slide(cx+dx/d*s,cz+dz/d*s)
  if(d<=.3||Math.hypot(cx-was[0],cz-was[1])<s*.15){goal=null;marker.visible=false;dirty=true}
  }
- if(!goal&&Math.hypot(speedX,speedZ)<.05&&Math.hypot(cx-probe.position.x,cz-probe.position.z)>34){
+ if(!goal&&!transit&&drift<.05&&Math.hypot(speedX,speedZ)<.05&&Math.hypot(cx-probe.position.x,cz-probe.position.z)>34){
   sampleStreet(cx,stepHeight(cx,cz)+2.8,cz);dirty=true
  }
  }else if(keys.size){
  const x=down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),z=down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),r=down('KeyE')-down('KeyQ'),q=down('Equal','NumpadAdd')-down('Minus','NumpadSubtract')
- if(x||z||r||q){glide=null;const f=span*dt*1.1;cx=clamp(cx+f*(x*Math.cos(angle)+z*Math.sin(angle)),-half,half);cz=clamp(cz+f*(-x*Math.sin(angle)+z*Math.cos(angle)),-half,half);angle+=r*dt*1.4;zoom=clamp(zoom*Math.exp(q*dt*1.6),.6,55);dirty=true}
+ if(x||z||r||q){glide=null;const f=span*dt*1.1;cx=clamp(cx+f*(x*Math.cos(angle)+z*Math.sin(angle)),-half,half);cz=clamp(cz+f*(-x*Math.sin(angle)+z*Math.cos(angle)),-half,half);angle+=r*dt*1.4;zoom=clamp(zoom*Math.exp(q*dt*1.6),ZMIN,ZMAX);dirty=true}
  }
  if(dirty)draw()
  requestAnimationFrame(frame)
