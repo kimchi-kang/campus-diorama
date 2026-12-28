@@ -281,14 +281,14 @@ function blueprint(name,n,p,ref,id,make){
  const L=Math.hypot(b[0]-a[0],b[1]-a[1]),r=-Math.atan2(b[1]-a[1],b[0]-a[0]),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,nx=Math.sin(r),nz=Math.cos(r)
  part(x,y0+y,z,L,1.25,w,0xb9bdbc,r);part(x,y0+y+1.2,z,L,h-1.5,w-.5,0x9fc4bd,r,glassBox)
  for(const s of [-1,1]){part(x+nx*s*w/2,y0+y+1.2,z+nz*s*w/2,L,.1,.1,0x8d9693,r);for(let i=0;i<=L/1.6;i++){const f=i/Math.max(1,Math.floor(L/1.6));part(lerp(a[0],b[0],f)+nx*s*w/2,y0+y+1.2,lerp(a[1],b[1],f)+nz*s*w/2,.08,h-1.4,.08,0x8d9693,r)}}
- const arc=new T.CylinderGeometry(w*.62,w*.62,L,18,1,true,-Math.PI*.3+Math.PI/2,Math.PI*.6).rotateZ(Math.PI/2).rotateX(-Math.PI/2)
+ const arc=new T.CylinderGeometry(w*.62,w*.62,L,18,1,true,-Math.PI*.3+Math.PI/2,Math.PI*.6).rotateZ(Math.PI/2)
  const m=new T.Mesh(arc,new T.MeshStandardMaterial({color,transparent:true,opacity:.78,side:T.DoubleSide,roughness:.25}));m.rotation.y=r;m.position.set(x,y0+y+h-w*.36,z);register(m);top=Math.max(top,y+h)
  },
  // 지하주차장 입구: 옹벽과 반투명 아치 지붕. (x,z)는 가운데, r은 길 방향
  garage(x,z,r,w=9,L=13){
  for(const s of [-1,1])part(x+Math.sin(r)*s*w/2,y0-.3,z+Math.cos(r)*s*w/2,L,1.5,.35,0xc9cbc6,r)
  for(let i=0;i<=5;i++)for(const s of [-1,1])part(x+Math.cos(r)*(i/5-.5)*L+Math.sin(r)*s*w/2,y0+1.2,z-Math.sin(r)*(i/5-.5)*L+Math.cos(r)*s*w/2,.12,1.6,.12,0x6f7d79,r)
- const R=w*.62,arc=new T.CylinderGeometry(R,R,L+1.4,24,1,true,-Math.PI*.3+Math.PI/2,Math.PI*.6).rotateZ(Math.PI/2).rotateX(-Math.PI/2)
+ const R=w*.62,arc=new T.CylinderGeometry(R,R,L+1.4,24,1,true,-Math.PI*.3+Math.PI/2,Math.PI*.6).rotateZ(Math.PI/2)
  const m=new T.Mesh(arc,new T.MeshStandardMaterial({color:0x3f9d84,transparent:true,opacity:.8,side:T.DoubleSide,roughness:.3}));m.rotation.y=r;m.position.set(x,y0+2.8-R*Math.cos(Math.PI*.3),z);register(m)
  },
  // 출입구를 따로 적지 않은 건물: 지도에 등록된 출입구, 없으면 길에 가장 가까운 긴 벽
