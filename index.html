@@ -10974,13 +10974,14 @@ designs[67]=k=>{
    const y=lerp(yP,-2.05,(i+1)/nSt),o=.12+(i+.5)*tr
    const [sx,sz]=at(0,o)
    part(sx,k.y0-2.6,sz,sw,y+2.6,tr+.04,i%2?0xc4bfb6:0xbab5ac,e3.r)
-   part(sx,k.y0+y+.006,sz,sw,.014,.05,0xdcd8cf,e3.r)
+   const [tx,tz]=at(0,o+tr/2-.045)
+   part(tx,k.y0+y+.006,tz,sw,.014,.05,0xdcd8cf,e3.r)
   }
   platforms.push((x,z)=>{
    const dx=x-e3.at(0,0)[0],dz=z-e3.at(0,0)[1]
    const u=dx*Math.cos(e3.r)-dz*Math.sin(e3.r),v=(dx*Math.sin(e3.r)+dz*Math.cos(e3.r))*e3.sign
    if(Math.abs(u)<=sw/2&&v>=0&&v<=nSt*tr+.2){
-    const step=Math.floor(v/tr)
+    const step=Math.floor((v-.12)/tr)
     return k.y0+lerp(yP,-2.05,clamp((step+1)/nSt,0,1))
    }
    if(Math.abs(u)<=11.4&&v>=-8.8&&v<0)return k.y0+yP
@@ -11035,18 +11036,27 @@ designs[67]=k=>{
   // 세로 계단 유리 슬릿 위치(cnu-67 기준: 중앙에서 남쪽으로 치우친 s=+2.2..+4.8 / 동측 거울 대칭)
   const [slA,slB]=isW?[1.8,4.4]:[-4.4,-1.8]
   const leftH=[],rightH=[]
-  // 북쪽 구간(-L..slA on W, slB..L on E): 2열 펀치창(1~5층)
-  const colsA=isW?[-11.5,-4.5]:[4.5,11.5]
-  const colsB=isW?[8.5,14.2]:[-14.2,-8.5]
-  for(const sx of colsA){
-   ;(isW?leftH:rightH).push([sx-.82,sx+.82,.25,2.15,[1.05]])
-   for(const y of [3.5,7.6,11.6,15.6])(isW?leftH:rightH).push([sx-.82,sx+.82,y+.85,y+2.65,[y+1.45]])
+  // cnu-67 로드뷰. 서측은 북쪽 창 한 줄이 안으로 물러나고 중앙 석벽은 창 없이 이어진다.
+  const cols=isW?[-11.5,7.5,14.2]:[-14.2,-8.5,4.5,11.5]
+  for(const sx of cols){
+   const holes=sx<slA?leftH:rightH
+   for(const y of [.25,4.35,8.45,12.45,16.45]){
+    const deep=isW&&sx<0?.91:0
+    holes.push([sx-.82,sx+.82,y,y+1.82,[y+1.36]])
+    if(!isW)continue
+    real.bar(f,sx+.31,-deep-.255,y,.055,1.39,.085,metal)
+    real.bar(f,sx,-deep-.06,y-.085,1.88,.085,.39,0xc2bbb1)
+    if(sx!==14.2){
+     real.bar(f,sx-1.15,-deep+.026,y+1.46,.25,.23,.07,0x3a4040)
+     for(let t=0;t<3;t++)real.bar(f,sx-1.15,-deep+.072,y+1.48+t*.076,.26,.016,.04,metal)
+    }
+   }
   }
-  for(const sx of colsB){
-   ;(isW?rightH:leftH).push([sx-.82,sx+.82,.25,2.15,[1.05]])
-   for(const y of [3.5,7.6,11.6,15.6])(isW?rightH:leftH).push([sx-.82,sx+.82,y+.85,y+2.65,[y+1.45]])
-  }
-  real.wall(f,-L,slA,lo,H+.52,leftH,{skin:pinkStone,inset:.32,floor:4.1})
+  if(isW){
+   real.wall(f,-L,-9.4,lo,H+.52,leftH,{o:-.91,skin:pinkStone,inset:.32,floor:4.1})
+   real.bar(f,-9.43,-.51,lo,.1,H+.52-lo,1.04,0xbda99b)
+   real.wall(f,-9.4,slA,lo,H+.52,[],{skin:pinkStone})
+  }else real.wall(f,-L,slA,lo,H+.52,leftH,{skin:pinkStone,inset:.32,floor:4.1})
   real.wall(f,slB,L,lo,H+.52,rightH,{skin:pinkStone,inset:.32,floor:4.1})
   // 세로 슬릿: 어두운 슬레이트 석재 스팬드럴 + 깊은 청회 유리창(로드뷰 cnu-67의 짙은 회색 세로 띠!)
   real.wall(f,slA,slB,lo,H+.52,[],{o:-.22,skin:slateStone,depth:.25})
@@ -11055,11 +11065,21 @@ designs[67]=k=>{
   }
   // 슬릿 하단 흰색 서비스 출입문(로드뷰 cnu-67 확인!)
   real.bar(f,(slA+slB)/2,-.14,yP,2.0,2.4,.14,0xdcded9)
+  if(isW){
+   const mid=(slA+slB)/2
+   for(const y of [3.5,7.6,11.6,15.6]){
+    real.bar(f,mid,-.055,y+1.21,2.44,.068,.11,metal)
+    real.bar(f,mid,-.05,y+.65,.06,.56,.105,metal)
+   }
+   for(const dx of [-1,0,1])real.bar(f,mid+dx,-.045,yP,.045,2.42,.07,darkFrame)
+   for(const dx of [-.13,.13])real.bar(f,mid+dx,.01,yP+.85,.038,.4,.06,metal)
+   real.bar(f,mid,-.03,yP+2.4,2.1,.065,.12,darkFrame)
+  }
   // 수평 석재 두겁 및 옥상 장식 떠 있는 보
   real.bar(f,0,-.06,H+.52,e.L+.2,.16,.56,copeCol)
   if(isW)k.sign(0,L-1.45,.22,H-1.15,'N1',1.45,'#24467e')
   // 측면 부출입구
-  k.door(j,isW?-14.5:14.5,.06,{w:3.4,h:2.8,canopy:2.2,main:false,trim:darkFrame,color:0xb8b4ac})
+  k.door(j,isW?-14.5:14.5,isW?-.84:.06,{w:3.4,h:2.8,canopy:2.2,main:false,trim:darkFrame,color:0xb8b4ac})
  }
 
  // 3) 북측 후면 외벽(e7~e16, 숲 언덕 쪽) — 분홍 화강석 + 리듬감 있는 펀치창·세로 계단 유리
@@ -11087,11 +11107,17 @@ designs[67]=k=>{
     const s=lerp(s0,s1,(i+.5)/cols),w=(s1-s0)/cols-.14
     const [sx,sz]=at(s,o)
     part(sx,k.y0+H+.04,sz,.14,.42,.14,0x788286,e3.r)
-    part(sx,k.y0+H+.38,sz,w,.1,2.6,0x27405c,e3.r)
+    // 은색 프레임과 모듈 사이 이음. 지지대 단면은 추정.
+    real.bar(F3,s,o,H+.38,w,.08,2.6,0xabb4b3)
+    for(const a of [-1,1])for(const b of [-1,1])
+     real.bar(F3,s+a*w*.244,o+b*.64,H+.46,w*.47,.036,1.23,0x263b54)
    }
   }
   solarRow(-34,34,-18.5,24)      // 중앙 최장열(68m)
-  solarRow(-31,29,-13.8,20)      // 남측 전면열
+  // 상공에서 보이는 남측 3개 묶음과 그 사이 점검 통로
+  solarRow(-32,-9,-13.8,8)
+  solarRow(-6,9,-13.8,5)
+  solarRow(12,32,-13.8,7)
   solarRow(-30,-11,-23.5,7)      // 북서 보조열
   solarRow(15,32,-23.5,6)        // 북동 보조열
  }
@@ -11121,8 +11147,14 @@ designs[67]=k=>{
    const [cx,cz]=at(cs,co)
    part(cx,k.y0+H+.18,cz,6.2,1.55,6.2,0xdadcd7,0,pole)
    part(cx,k.y0+H+1.73,cz,4.2,.18,4.2,0x353c40,0,pole)
-   part(cx,k.y0+H+1.78,cz,4.1,.08,.45,0x7d8588,e3.r)
-   part(cx,k.y0+H+1.78,cz,.45,.08,4.1,0x7d8588,e3.r)
+   part(cx,k.y0+H+1.91,cz,.8,.21,.8,0x9ca3a1,0,pole)
+   for(let i=0;i<8;i++){
+    const t=i*Math.PI/4
+    part(cx+Math.cos(t),k.y0+H+1.92,cz+Math.sin(t),1.82,.055,.34,0x757f82,-t+.18)
+   }
+   for(let i=-4;i<=4;i++)
+    part(cx,k.y0+H+2.14,cz+i*.43,2*Math.sqrt(4.41-(i*.43)**2),.035,.04,0xabb1ad)
+
   }
   // 남서 모서리 소형 기계실
   const [mx,mz]=at(-39.5,-21.5)
@@ -11340,11 +11372,22 @@ designs[67]=k=>{
    part(wx,wy+1.22,wz,19.8,.12,1.88,0xe2e4df,e0.r)
    const [vx,vz]=e0.at(8.2,3.42)
    part(vx,wy+.78,vz,6.2,.36,.08,0x373e41,e0.r)
+   const vent=real.frame(e0,wy)
+   for(let i=0;i<5;i++)real.bar(vent,8.2,3.49,.79+i*.077,6.2,.024,.105,0x80888a)
+   for(let i=0;i<=6;i++)real.bar(vent,5.1+i*1.033,3.5,.78,.04,.36,.1,0x666c6b)
+   for(let i=0;i<=9;i++)real.bar(vent,-6+i*2.1,3.436,0,.018,1.22,.025,0x969995)
+   // 6개 멈춤턱 쌍에 맞춘 백색 주차선. 끊어진 북쪽 끝의 구획 수는 추정.
+   const parking=gateFrame(...e0.at(0,0),e0.r)
+   parking.apron({u:[-5.1,11.35],v:[3.58,8.85],roads:[],side:'#606064',tile:[16.45,5.27],draw:({c})=>{
+    c.fillStyle='#eeeee7'
+    for(let i=0;i<=6;i++)c.fillRect(-4.88+2.65*i,3.63,.11,5.12)
+    c.fillRect(-4.88,3.63,16,.11)
+   }})
    // 로드뷰 cnu-67의 환기 옹벽 바로 앞 주차 바퀴 멈춤턱 열
    for(let i=0;i<6;i++){
     const s=-3.5+i*2.65
     for(const ds of [-.55,.55]){
-     const [px,pz]=e0.at(s+ds,4.4),py=level(px,pz)+.08
+     const [px,pz]=e0.at(s+ds,4.4),py=level(px,pz)+.225
      part(px,py,pz,.5,.12,.16,0x3a3b38,e0.r)
      part(px,py+.12,pz,.22,.014,.165,0xdfb03a,e0.r)
     }
