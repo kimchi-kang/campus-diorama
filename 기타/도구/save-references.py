@@ -1,5 +1,5 @@
 """건물별 비교용 로컬 색인. 브라우저로 확인한 자료는 배포 압축에서 제외한다."""
-import csv, json, os, re, shutil
+import csv, json, os, re
 from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parents[2])
@@ -12,20 +12,7 @@ def local(key):
     return '학교별/'+schools[re.match('[a-z]+', name)[0]]+'/대조자료/'+group+'/'+name
 folder.mkdir(exist_ok=True)
 
-def archive(src, dst):
-    if src.is_file() and not dst.exists():
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dst)
-
-for group in ['walkref', 'nviews', 'field']:
-    for file in Path('/tmp', group).glob('*.json'):
-        if not re.match(r'^(cbnu|cnu|knu|kangwon|seoultech|inu|jbnu|jnu|pnu|pknu)-?\d+b?$',file.stem):
-            continue
-        for f in [file, file.with_suffix('.jpg')]:
-            archive(f, Path(local(group+'/'+f.name)))
-for f in ['kangrefs.json','pusannames']:
-    archive(Path('/tmp',f),folder/('pusannames.json' if f=='pusannames' else f))
-
+# 기존 로컬 자료만 색인한다. 다른 작업의 임시 원본을 보관 폴더로 복사하지 않는다.
 def read(name):
     p=Path(local(name)+'.json')
     return json.loads(p.read_text()) if p.exists() else {}
