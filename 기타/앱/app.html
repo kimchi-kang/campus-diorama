@@ -9,19 +9,24 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;background:var(--flag);color:#fff;font-weight:700;white-space:nowrap}.main:hover{background:#b9154c}
 
-/* 첫 화면: 학교 모형를 벽에 붙이듯 늘어놓고, 가리킨 모형이 넓어진다 */
-#home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#fff}
-#home header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 40px;flex-wrap:wrap;padding:26px 28px 20px}
-#home h1{margin:0;font-size:clamp(32px,4vw,52px);line-height:1.02;letter-spacing:-.055em;font-weight:800}
-#home header p{margin:0;color:var(--soft);text-align:right}
-#schools{flex:1;display:flex;flex-direction:column;gap:3px;min-height:0}
-.row{flex:1;display:flex;gap:3px;min-height:0}
-.tile{position:relative;flex:1 1 0;overflow:hidden;background:#b9cbd6;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}.tile.on{flex-grow:2.5}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 58%}
-.tile .enter{position:absolute;inset:0;width:100%;outline-offset:-6px}
-.plate{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);display:flex;align-items:center;gap:18px;background:#fff;border-radius:8px;padding:10px 14px;pointer-events:none;box-shadow:var(--lift)}
-.plate b{display:block;font-size:17px;line-height:1.25;letter-spacing:-.03em;word-break:keep-all}.plate small{display:block;color:var(--soft);font-size:13px;white-space:nowrap}
-.plate .main{display:none;pointer-events:auto}.tile.on .plate .main{display:inline-flex}
+/* 첫 화면: 왼쪽은 학교 이름만 늘어놓고, 가리킨 학교의 모형 한 장만 오른쪽에 크게 보인다 */
+#home{--row:clamp(34px,calc((100vh - 278px)/17),46px);position:fixed;inset:0;z-index:5;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(320px,25vw) minmax(0,1fr);background:#fff}
+#home header{padding:30px 32px 18px}
+#home h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:-.05em;font-weight:800}
+#home header p{margin:8px 0 0;color:var(--soft);word-break:keep-all}
+#version{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--soft)}#version span{font-weight:400}#version:hover{color:var(--flag)}
+#schools{overflow:auto;padding:0 16px}
+.family{display:flex;align-items:center;height:var(--row);padding-left:16px;font-size:17px;font-weight:600;letter-spacing:-.03em}
+.tile{position:relative;display:flex;align-items:center;height:var(--row);border-radius:8px}.tile.on{background:#eef0ee}
+.tile .enter{display:flex;align-items:center;gap:14px;flex:1;height:100%;padding:0 16px;text-align:left;border-radius:8px;outline-offset:-3px}
+.tile b{display:block;font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.03em;white-space:nowrap}.tile.sub .enter{padding-left:34px}.tile.sub b{font-weight:400}.tile.on b{font-weight:800}
+.tile img,.tile small,.tile i{display:none}
+.tile .main{display:none;min-height:0;height:calc(100% - 8px);margin-right:4px;padding:0 14px;border-radius:6px;font-size:14px}.tile.on .main{display:inline-flex}
+#home footer{padding:14px 32px 22px;color:var(--soft);font-size:13px;word-break:keep-all}
+#stage{grid-area:1/2/4/3;position:relative;overflow:hidden;background:#b9cbd6;text-align:left;outline-offset:-6px}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+#stage span{position:absolute;left:0;bottom:0;padding:16px 26px 18px 24px;background:#fff;border-radius:0 12px 0 0}
+#stage b{display:block;font-size:26px;line-height:1.2;letter-spacing:-.045em;font-weight:800}#stage small{display:block;margin-top:3px;color:var(--soft);font-size:15px}
 
 /* 여는 중 */
 #load{position:fixed;inset:0;z-index:9;background:#b9cbd6 center 58%/cover;transition:opacity .5s}#load.off{opacity:0;pointer-events:none}
@@ -64,9 +69,11 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 
 @media(pointer:coarse){body.walk #stick{display:grid}}
 @media(max-width:1080px){#credits #more{display:none}}
-@media(min-width:821px) and (max-width:1100px){.plate{left:7px;bottom:7px;gap:6px;padding:8px;max-width:calc(100% - 14px)}.plate b{font-size:15px}}
+@media(min-width:821px) and (hover:none){.tile .main{display:inline-flex}}
 @media(max-width:820px){
-#home header{padding:18px 16px 14px}#home header p{text-align:left;font-size:14px}#schools{overflow:auto;display:block}.row{display:block}.tile{height:158px;margin-bottom:3px}.tile img{object-position:50% 52%}.plate small{font-size:13px}.tile .plate .main{display:inline-flex;min-height:44px;padding:0 14px}
+#home{display:block;overflow:auto;--row:68px}#stage{display:none}#home header{padding:24px 16px 12px}#home h1{font-size:30px}#schools{overflow:visible;padding:0 8px}.family{display:none}.tile i{display:inline;font-style:normal}
+.tile.on{background:none}.tile .enter,.tile.sub .enter{padding:0 8px}.tile b,.tile.sub b,.tile.on b{font-weight:600}.tile img{display:block;width:76px;height:54px;border-radius:6px;object-fit:cover;object-position:50% 60%;flex:none}.tile small{display:block;color:var(--soft);font-size:13px}
+.tile .main,.tile.on .main{display:inline-flex;height:44px;margin-right:0;padding:0 12px;background:none;color:var(--flag);font-size:15px}#home footer{padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
 #bar{top:10px;left:10px;width:calc(100vw - 20px)}#menuOpen{padding:0 8px 0 14px;font-size:16px}
 #looks{top:70px;right:auto;left:10px;height:44px;padding:4px}#looks button{padding:0 11px;font-size:14px}#spin{display:none}
 #rail{right:10px;gap:8px}#track{height:min(230px,30vh);width:88px}#north{width:44px;height:44px}#person,#rise{height:48px}
@@ -78,7 +85,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 @media(max-height:520px){#track{height:120px}#track #near{display:none}#north{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#load i::after{animation-duration:3s}}
 </style></head><body>
-<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p><span id="campusCount"></span>를 하늘에서 내려다보고 직접 걸어 보는 3D 모형<br>대학 공식 자료가 아닌 개인 작업입니다 · <a href="buildings.html">건물별 사진 대조 기록</a> · 지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></header><div id="schools"></div></main>
+<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p><span id="campusCount"></span>를 걸어 보세요.</p><a id="version" href="https://github.com/kimchi-kang/campus-diorama/releases/tag/v/*VERSION*/" target="_blank" rel="noopener">버전 /*VERSION*/ <span>(/*DATE*/)</span></a></header><div id="schools"></div><footer>개인 작업이며 대학 공식 자료가 아닙니다.<br><a href="buildings.html">건물별 사진 대조 기록</a><br>지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></footer><button id="stage" tabindex="-1"><img alt=""><span><b></b><small></small></span></button></main>
 <div id="load" hidden><div><b id="loadName"></b><span>건물과 지형을 세우는 중입니다</span><i></i></div></div>
 <div id="campus" hidden>
 <div id="bar"><div class="panel"><button id="menuOpen" aria-haspopup="true" aria-expanded="false"><span id="sName"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-label="건물 찾기" placeholder="건물 찾기" autocomplete="off" spellcheck="false"></label></div><div id="menu" class="panel drop" hidden></div><div id="results" class="panel drop" role="listbox" hidden></div></div>
@@ -104,7 +111,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 <!--SOURCES-->
 <script>
 (()=>{
-const LIST=/*LIST*/[],$=id=>document.getElementById(id),by=code=>LIST.find(s=>s.code===code)
+const LIST=/*LIST*/[].sort((a,b)=>a.name.localeCompare(b.name,'ko')),$=id=>document.getElementById(id),by=code=>LIST.find(s=>s.code===code)
 const current=()=>by(location.hash.slice(1).split('/')[0])
 $('campusCount').textContent='국립대 '+new Set(LIST.map(s=>s.name)).size+'곳의 '+LIST.length+'개 캠퍼스'
 const label=s=>s.name==='강원대학교'?'강원대 '+s.campus:s.name
@@ -132,14 +139,23 @@ function open(code,rest=''){
 addEventListener('popstate',()=>{const s=current();if(s!==booted)location.reload()})
 addEventListener('hashchange',()=>{if(current()!==booted||booted)location.reload()})
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
-const widen=t=>document.querySelectorAll('.tile').forEach(q=>q.classList.toggle('on',q===t))
-let row
+const about=s=>(label(s)===s.name?s.campus+', ':'')+'건물 '+s.count+'동'
+// 목록에서 가리킨 학교를 큰 그림에 띄운다.
+const show=s=>{
+ document.querySelectorAll('.tile').forEach(q=>q.classList.toggle('on',q.dataset.code===s.code))
+ const stage=$('stage'),img=stage.querySelector('img')
+ img.hidden=!s.image;if(s.image)img.src=s.image
+ stage.querySelector('b').textContent=label(s);stage.querySelector('small').textContent=about(s);stage.setAttribute('aria-label',label(s)+' 열기');stage.onclick=()=>open(s.code)
+}
 LIST.forEach((s,i)=>{
- if(i%Math.ceil(LIST.length/Math.ceil(LIST.length/5))===0){row=make('div','row');$('schools').append(row)}
- const tile=make('div','tile'),enter=make('button','enter'),plate=make('div','plate'),text=make('div'),walk=make('button','main','걷기')
- if(s.image){const img=new Image();img.src=s.image;img.alt='';tile.append(img)}
+ // 캠퍼스가 여럿인 대학은 이름을 한 번만 적고 아래에 캠퍼스를 묶는다.
+ const many=LIST.filter(q=>q.name===s.name).length>1
+ if(many&&LIST[i-1]?.name!==s.name)$('schools').append(make('div','family',s.name))
+ const tile=make('div','tile'+(many?' sub':'')),enter=make('button','enter'),text=make('span'),walk=make('button','main','걷기')
+ if(s.image){const img=new Image();img.loading='lazy';img.decoding='async';img.alt='';img.src=s.image;enter.append(img)}
  enter.setAttribute('aria-label',label(s)+' 열기');enter.onclick=()=>open(s.code);walk.setAttribute('aria-label',label(s)+' 본부 앞에서 걷기');walk.onclick=()=>open(s.code,'walk')
- text.append(make('b','',label(s)),make('small','',(s.name==='강원대학교'?'':s.campus+' · ')+s.count+'동'));plate.append(text,walk);tile.append(enter,plate);tile.onpointerenter=()=>widen(tile);tile.addEventListener('focusin',()=>widen(tile));tile.dataset.code=s.code;row.append(tile)
+ const name=make('b','',many?s.campus:s.name);if(many)name.prepend(make('i','',label(s).slice(0,-s.campus.length)))
+ text.append(name,make('small','',about(s)));enter.append(text);tile.append(enter,walk);tile.onpointerenter=()=>show(s);tile.addEventListener('focusin',()=>show(s));tile.dataset.code=s.code;$('schools').append(tile)
  const m=make('button','',s.name);m.append(make('small','',s.campus+(s.name==='강원대학교'?'캠퍼스':'')));m.setAttribute('aria-current',s===current());m.onclick=()=>s===booted?menu(false):open(s.code);$('menu').append(m)
 })
 $('menu').append(document.createElement('hr'));{const m=document.createElement('button');m.textContent='첫 화면으로';m.onclick=()=>open('');$('menu').append(m)}
@@ -148,6 +164,6 @@ $('menuOpen').onclick=()=>menu($('menu').hidden)
 addEventListener('pointerdown',e=>{if(!$('bar').contains(e.target)||e.target.closest('label'))menu(false)},true)
 addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)},true)
 const s=current()
-if(s)boot(s);else{$('home').hidden=false;widen(document.querySelector('[data-code=inu]'))}
+if(s)boot(s);else{$('home').hidden=false;show(by('inu'))}
 })()
 </script></body></html>

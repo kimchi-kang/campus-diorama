@@ -4,7 +4,7 @@
 
 각 대학의 공식 자료가 아니라 개인이 만든 모형입니다.
 
-`index.html` 파일 하나에 국립대 12곳의 3D 캠퍼스 16개가 모두 들어 있습니다. 더블클릭해 열고 학교를 고르면 됩니다. 브라우저에서 WebGL 하드웨어 가속을 켜야 합니다. 외부 자료 링크를 빼면 인터넷 없이 작동합니다.
+`index.html` 파일 하나에 국립대 12곳의 3D 캠퍼스 16개가 모두 들어 있습니다. 더블클릭해 열고 학교를 고르면 됩니다. 첫 화면 제목 아래에서 지금 버전을 확인할 수 있습니다. 브라우저에서 WebGL 하드웨어 가속을 켜야 합니다. 외부 자료 링크를 빼면 인터넷 없이 작동합니다.
 
 [춘천교육대학교](https://kimchi-kang.github.io/campus-diorama/#cnue)에서 [석우관 앞](https://kimchi-kang.github.io/campus-diorama/#cnue/walk)과 [도서관 앞](https://kimchi-kang.github.io/campus-diorama/#cnue/library)을 걸어 볼 수 있습니다.
 

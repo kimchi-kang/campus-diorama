@@ -14,6 +14,9 @@ const write=(name,text)=>{
  renameSync(temp,dest)
 }
 // 학교 코드와 폴더 이름은 기타/자료/학교.json에 있다.
+// 첫 화면에 보이는 버전. 릴리즈할 때 기타/자료/버전.json만 고친다.
+const release=JSON.parse(read('기타/자료/버전.json','utf8'))
+if(!/^\d+\.\d+\.\d+$/.test(release.version)||!/^\d{4}-\d{2}-\d{2}$/.test(release.date))throw Error('버전.json 형식 확인')
 const folders=JSON.parse(read('기타/자료/학교.json','utf8')),app='기타/앱/',own=(code,ext)=>
  job&&target!==code?join(paths.state,'기준',code+'.'+ext):`학교별/${folders[code]}/${code}.${ext}`
 const schools=[
@@ -45,7 +48,7 @@ for(const [code,name,campus] of schools){
  rows.push([name==='강원대학교'?name+' '+campus:name,title||'이름 미등록 건물 '+(i+1),n||'',ref.state,ref.roof,ref.src,'index.html#'+code+'/b'+i,ref.angles||[]])
  })
 }
-write('index.html',read(app+'app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
+write('index.html',read(app+'app.html','utf8').replaceAll('/*VERSION*/',release.version).replaceAll('/*DATE*/',release.date).replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
 write('buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
 body{max-width:1120px;margin:4vw auto;font:15px system-ui;color:#14223d;padding:16px;background:#f8faf9}a{color:#24489c}h1{font-size:30px}p{line-height:1.7}input,select{padding:12px;max-width:90%;font:inherit;border:1px solid #ccc;border-radius:7px;margin:4px 6px 8px 0}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dbe5e2}th{position:sticky;top:0;background:#24489c;color:white}i{display:inline-block;width:22px;height:16px;border-radius:3px;vertical-align:middle}section{overflow:auto;max-height:68vh}small{font-size:13px;color:#3f6a61}</style>
 <a href="index.html">← 캠퍼스 디오라마</a><h1>건물별 대조 기록</h1>

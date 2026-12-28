@@ -21,7 +21,7 @@ const visible=Object.keys(require('../자료/학교.json')).filter(id=>id!=='gnu
 ok('등록된 캠퍼스별 카드 한 장',cards.length===visible.length&&visible.every(id=>cards.includes(id)))
 ok('춘천교대 한 곳',await p.locator('.tile[data-code=cnue]').count()===1)
 ok(hasGnu?'경상대 한 곳':'구축 전 경상대 숨김',await p.locator('.tile[data-code=gnu]').count()===Number(hasGnu))
-if(phone)await p.locator(`[data-code=${code}] .enter`).tap();else await p.locator(`[data-code=${code}] .enter`).click({position:{x:60,y:60}})
+if(phone)await p.locator(`[data-code=${code}] .enter`).tap();else await p.locator(`[data-code=${code}] .enter`).click()
 await p.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live&&document.getElementById('load').hidden,null,{timeout:20000});await idle();await shot('sky')
 let a=await st(),c
 const M=p.mouse
