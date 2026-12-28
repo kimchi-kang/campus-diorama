@@ -12,7 +12,8 @@ const ok=(name,v,info='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',name,v?'':JS
 const shot=n=>out?p.screenshot({path:`${out}/${kind}-${n}.png`}):0
 const far=(a,b)=>Math.hypot(a.cx-b.cx,a.cz-b.cz)
 await p.goto(url);await p.waitForTimeout(500);await shot('home')
-ok('첫 화면에 학교 10곳',await p.locator('.tile').count()===10)
+ok('기존 학교 10곳',await p.locator('.tile:not([data-code=cnue])').count()===10)
+ok('춘천교대 한 곳',await p.locator('.tile[data-code=cnue]').count()===1)
 if(phone)await p.locator(`[data-code=${code}] .enter`).tap();else await p.locator(`[data-code=${code}] .enter`).click({position:{x:60,y:60}})
 await p.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live&&document.getElementById('load').hidden,null,{timeout:20000});await idle();await shot('sky')
 let a=await st(),c

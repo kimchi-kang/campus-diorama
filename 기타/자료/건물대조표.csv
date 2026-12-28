@@ -330,6 +330,26 @@ cnu,172,이름 미등록 건물 173,92,,#414e41,로드뷰 가림,gray (추정),p
 cnu,173,이름 미등록 건물 174,34,,#414f41,로드뷰 가림,gray (추정),panel (추정),https://map.kakao.com/?panoid=1215136334&pan=66.5&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=578992.0&urlY=798120.0,,
 cnu,174,이름 미등록 건물 175,167,,#414541,로드뷰 가림,white (추정),bays (추정),https://map.kakao.com/?panoid=1023801110&pan=322.1&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=579319.0&urlY=798186.0,,
 cnu,175,이름 미등록 건물 176,29,,#d9dbd9,로드뷰 육안 참고,ltile,blank,https://map.kakao.com/?panoid=1215136183&pan=180.8&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=578993.0&urlY=797869.0,,
+cnue,0,대학본부 석우관(석우홀) · 행정본관,2344,5,#829888,공식 사진 참고,glass,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg,"하늘색 유리 띠와 흰 외곽틀, 석우홀 수직 돌출부"
+cnue,1,도서관(학술정보센터),2196,3,#939695,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg,적갈색 수직 차양과 넓은 계단
+cnue,2,경비실(주출입구),45,,#999a94,항공 위치 · 외관 추정,gray (추정),panel (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,3,과학관,1010,3,#dddeda,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg,백색 원형 모서리와 역삼각 지지대
+cnue,4,강의동(소정홀),1279,3,#95544a,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,5,집현관(오남오란홀),1586,3,#478876,공식 사진 참고,gray,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg,"곡면 유리와 회색 탑, 넓은 계단"
+cnue,6,홍익관(일지홀),1438,4,#68a677,공식 사진 참고,terra,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,분홍빛 벽과 저층 밝은 띠
+cnue,7,체육관,1752,2,#dededa,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg,박공지붕과 붉은 벽
+cnue,8,무용관,463,2,#a1b5c2,항공 위치 · 외관 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,9,교육박물관,792,,#939493,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,낮은 수평창과 흰 외벽
+cnue,10,학생지원센터,987,3,#904144,공식 사진 참고,dark,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg,"검은 입면과 푸른 기둥, 차양"
+cnue,11,전산교육관,985,4,#457f72,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg,벽돌과 유리 계단실
+cnue,12,음악관,1138,3,#76a77d,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg,벽돌 아치와 중앙 탑
+cnue,13,실과관,1194,2,#ababac,항공 위치 · 외관 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,14,목련관(여학생기숙사),1590,,#76a488,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg,"옅은 외벽과 유리 계단실, 층수 추정"
+cnue,15,학생회관,898,2,#949999,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,16,미술관,1298,3,#bdc2c1,공식 사진 참고,stone,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap08.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap08.jpg,짙은 테두리와 베이지 수평창
+cnue,17,송백관(남학생기숙사),350,,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,"송백관 사진의 붉은 상부 돌출창, 층수 추정"
+cnue,18,송백관(여학생기숙사),499,,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,"같은 송백관 사진의 쌍둥이 동, 층수 추정"
+cnue,19,골프연습장,160,,#548b75,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
 inu,0,강당 및 공연장 (23),5175,2,#a5a48d,공식 사진 참고,white,hall,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1689138615801100.png,,
 inu,1,게스트하우스 (10),788,5,#959480,공식 사진 참고,beige,bays,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1689137563199100.png,,
 inu,2,공과대학 (08),6716,5,#9c9b85,공식 사진 참고,stone,tower,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1690763740267100.jpg,,

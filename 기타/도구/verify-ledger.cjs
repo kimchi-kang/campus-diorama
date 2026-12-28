@@ -10,8 +10,9 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  const root=require('path').join(__dirname,'../앱/'),shots=require('path').join(__dirname,'../검사화면/');fs.mkdirSync(shots,{recursive:true})
  await page.goto(path(root+'buildings.html').href)
  const count=await page.locator('tbody tr').count()
- if(count!==1177)failures.push('ledger '+count)
- for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22})){
+ const cnue=await page.locator('tbody tr a[href^="index.html#cnue/b"]').count()
+ if(count-cnue!==1177||cnue!==20)failures.push('ledger '+count+' cnue '+cnue)
+ for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22,cnue:0})){
  // 학교를 인수로 주면 그 학교만 검사한다. 여러 개를 동시에 실행할 수 있다.
  if(process.argv.length>2&&!process.argv.includes(id))continue
  await page.goto(path(root+'index.html').href+'#'+id+'/b'+num,{timeout:25000})

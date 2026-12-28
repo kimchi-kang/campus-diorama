@@ -1,5 +1,5 @@
 """배포할 파일만 골라 묶는다. 대조자료와 옛파일은 넣지 않는다.
-python3 기타/도구/bundle.py zip            → 기타/Campus-10.zip (문서 포함)
+python3 기타/도구/bundle.py zip            → 기타/Campus-11.zip (문서 포함)
 python3 기타/도구/bundle.py public <폴더>   → 공개 저장소에 올릴 파일을 그 폴더에 복사 (작업 문서 제외)"""
 import json, os, shutil, sys, tempfile, unicodedata, zipfile
 from pathlib import Path
@@ -27,7 +27,7 @@ if where:
 else:
     files += [APP / n for n in BUILT] + [Path('기타/README.md')] + sorted(Path('전체지침').glob('*.md')) + sorted(Path('학교별').glob('*/이어서하기.md'))
     with tempfile.TemporaryDirectory() as t:
-        made = Path(t, 'Campus-10.zip')
+        made = Path(t, f'Campus-{len(FOLDERS)}.zip')
         with zipfile.ZipFile(made, 'w', zipfile.ZIP_DEFLATED) as z:
             for p in files:                 # 한글 경로는 NFC로 저장한다.
                 z.write(p, unicodedata.normalize('NFC', str(p)))
@@ -35,5 +35,5 @@ else:
             for p in files:
                 if z.read(unicodedata.normalize('NFC', str(p))) != p.read_bytes():
                     raise ValueError(p)
-        shutil.move(made, '기타/Campus-10.zip')
+        shutil.move(made, Path('기타') / made.name)
     print('압축', len(files))

@@ -1376,5 +1376,105 @@
         "note": "2025.09 청아관 앞 원형 수탑. 흰 축과 상부 접시 형태, 두 개의 작은 창, 점검 난간."
       }
     ]
+  },
+  "cnue": {
+    "0": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg",
+        "note": "하늘색 유리 띠와 흰 외곽틀, 석우홀 수직 돌출부"
+      }
+    ],
+    "1": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg",
+        "note": "적갈색 수직 차양과 넓은 계단"
+      }
+    ],
+    "3": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg",
+        "note": "백색 원형 모서리와 역삼각 지지대"
+      }
+    ],
+    "5": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg",
+        "note": "곡면 유리와 회색 탑, 넓은 계단"
+      }
+    ],
+    "6": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg",
+        "note": "분홍빛 벽과 저층 밝은 띠"
+      }
+    ],
+    "7": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg",
+        "note": "박공지붕과 붉은 벽"
+      }
+    ],
+    "9": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg",
+        "note": "낮은 수평창과 흰 외벽"
+      }
+    ],
+    "10": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg",
+        "note": "검은 입면과 푸른 기둥, 차양"
+      }
+    ],
+    "11": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg",
+        "note": "벽돌과 유리 계단실"
+      }
+    ],
+    "12": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg",
+        "note": "벽돌 아치와 중앙 탑"
+      }
+    ],
+    "14": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg",
+        "note": "옅은 외벽과 유리 계단실, 층수 추정"
+      }
+    ],
+    "16": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap08.jpg",
+        "note": "짙은 테두리와 베이지 수평창"
+      }
+    ],
+    "17": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg",
+        "note": "송백관 사진의 붉은 상부 돌출창, 층수 추정"
+      }
+    ],
+    "18": [
+      {
+        "source": "춘천교대 공식 사진",
+        "url": "https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg",
+        "note": "같은 송백관 사진의 쌍둥이 동, 층수 추정"
+      }
+    ]
   }
 }

@@ -9,7 +9,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;backgroun
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;background:var(--flag);color:#fff;font-weight:700;white-space:nowrap}.main:hover{background:#b9154c}
 
-/* 첫 화면: 모형 열 개를 벽에 붙이듯 늘어놓고, 가리킨 모형이 넓어진다 */
+/* 첫 화면: 학교 모형를 벽에 붙이듯 늘어놓고, 가리킨 모형이 넓어진다 */
 #home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#fff}
 #home header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px 40px;flex-wrap:wrap;padding:26px 28px 20px}
 #home h1{margin:0;font-size:clamp(32px,4vw,52px);line-height:1.02;letter-spacing:-.055em;font-weight:800}
@@ -77,7 +77,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 @media(max-height:520px){#track{height:120px}#track #near{display:none}#north{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#load i::after{animation-duration:3s}}
 </style></head><body>
-<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p>국립대 열 곳을 하늘에서 내려다보고 직접 걸어 보는 3D 모형<br>대학 공식 자료가 아닌 개인 작업입니다 · <a href="buildings.html">건물별 사진 대조 기록</a> · 지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></header><div id="schools"></div></main>
+<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p>국립대 11곳을 하늘에서 내려다보고 직접 걸어 보는 3D 모형<br>대학 공식 자료가 아닌 개인 작업입니다 · <a href="buildings.html">건물별 사진 대조 기록</a> · 지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></header><div id="schools"></div></main>
 <div id="load" hidden><div><b id="loadName"></b><span>건물과 지형을 세우는 중입니다</span><i></i></div></div>
 <div id="campus" hidden>
 <div id="bar"><div class="panel"><button id="menuOpen" aria-haspopup="true" aria-expanded="false"><span id="sName"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-label="건물 찾기" placeholder="건물 찾기" autocomplete="off" spellcheck="false"></label></div><div id="menu" class="panel drop" hidden></div><div id="results" class="panel drop" role="listbox" hidden></div></div>
@@ -132,7 +132,7 @@ const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.classNa
 const widen=t=>document.querySelectorAll('.tile').forEach(q=>q.classList.toggle('on',q===t))
 let row
 LIST.forEach((s,i)=>{
- if(i%5===0){row=make('div','row');$('schools').append(row)}
+ if(i%Math.ceil(LIST.length/Math.ceil(LIST.length/5))===0){row=make('div','row');$('schools').append(row)}
  const tile=make('div','tile'),enter=make('button','enter'),plate=make('div','plate'),text=make('div'),walk=make('button','main','걷기')
  if(s.image){const img=new Image();img.src=s.image;img.alt='';tile.append(img)}
  enter.setAttribute('aria-label',s.name+' 열기');enter.onclick=()=>open(s.code);walk.setAttribute('aria-label',s.name+' 본부 앞에서 걷기');walk.onclick=()=>open(s.code,'walk')

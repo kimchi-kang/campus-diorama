@@ -893,3 +893,19 @@ X 98 101 103 111 112 115 118 121 125 128 129 145 163 164 166 167 170 171 172 173
 
 [cbnu]
 145 R brick 1 portal
+
+[cnue]
+0 O glass 0 bays
+1 O brick 0 bays
+3 O white 0 bays
+5 O gray 0 bays
+6 O terra 0 bays
+7 O brick 0 bays
+9 O white 0 bays
+10 O dark 0 bays
+11 O brick 0 bays
+12 O brick 0 bays
+14 O white 0 bays
+16 O stone 0 bays
+17 O white 0 bays
+18 O white 0 bays
