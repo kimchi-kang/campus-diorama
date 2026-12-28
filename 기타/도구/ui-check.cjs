@@ -5,15 +5,22 @@ const [kind='desk',code='inu',out]=process.argv.slice(2),phone=kind==='phone'
 const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']}),errors=[];let bad=0
 const p=await b.newPage(phone?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1440,height:860}})
 p.on('pageerror',e=>{errors.push(e.message);console.log('오류',e.stack.slice(0,400))});p.on('console',m=>m.type()==='error'&&console.log('콘솔',m.text().slice(0,300)))
-const url=require('url').pathToFileURL(__dirname+'/../앱/index.html').href
+const url=require('url').pathToFileURL(require('./build-paths.cjs').indexFile(code)).href
 const st=()=>p.evaluate(()=>({cx,cz,angle,pitch,zoom,walking,selection,busy:!!(transit||glide||zooming||coast)}))
 const idle=async()=>{await p.waitForTimeout(60);await p.waitForFunction(()=>!(transit||glide||zooming||coast||goal)&&performance.now()>quietUntil,null,{timeout:15000});await p.waitForTimeout(80)}
 const ok=(name,v,info='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',name,v?'':JSON.stringify(info))}
 const shot=n=>out?p.screenshot({path:`${out}/${kind}-${n}.png`}):0
 const far=(a,b)=>Math.hypot(a.cx-b.cx,a.cz-b.cz)
 await p.goto(url);await p.waitForTimeout(500);await shot('home')
-ok('기존 학교 10곳',await p.locator('.tile:not([data-code=cnue])').count()===10)
+const cards=await p.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.code))
+const extra=['gangneung','wonju','samcheok','dogye']
+ok('기존 학교 10곳',cards.filter(id=>id!=='cnue'&&id!=='gnu'&&!extra.includes(id)).length===10)
+ok('강원대 다섯 캠퍼스', ['kangwon',...extra].every(id=>cards.filter(c=>c===id).length===1))
+const hasGnu=require(require('./build-paths.cjs').session(code)&&code!=='gnu'?'../병렬/기준/gnu.json':'../../학교별/경상대/gnu.json').buildings.length>0
+const visible=Object.keys(require('../자료/학교.json')).filter(id=>id!=='gnu'||hasGnu)
+ok('등록된 캠퍼스별 카드 한 장',cards.length===visible.length&&visible.every(id=>cards.includes(id)))
 ok('춘천교대 한 곳',await p.locator('.tile[data-code=cnue]').count()===1)
+ok(hasGnu?'경상대 한 곳':'구축 전 경상대 숨김',await p.locator('.tile[data-code=gnu]').count()===Number(hasGnu))
 if(phone)await p.locator(`[data-code=${code}] .enter`).tap();else await p.locator(`[data-code=${code}] .enter`).click({position:{x:60,y:60}})
 await p.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live&&document.getElementById('load').hidden,null,{timeout:20000});await idle();await shot('sky')
 let a=await st(),c

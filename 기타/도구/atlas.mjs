@@ -1,35 +1,56 @@
-import {readFileSync as read,writeFileSync as write,existsSync} from 'node:fs'
+import {readFileSync as read,writeFileSync,existsSync,renameSync,mkdirSync} from 'node:fs'
+import paths from './build-paths.cjs'
+import {join} from 'node:path'
+import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('../..',import.meta.url)))
+paths.guard('atlas')
+const target=process.argv[2],job=target&&paths.session(target)
+if(target&&!job)throw Error('등록되지 않은 학교')
+const output=job?job.dir:'기타/앱'
+const write=(name,text)=>{
+ const dest=join(output,name),temp=dest+'.tmp-'+process.pid
+ writeFileSync(temp,text,{flag:'wx'})
+ renameSync(temp,dest)
+}
 // 학교 코드와 폴더 이름은 기타/자료/학교.json에 있다.
-const folders=JSON.parse(read('기타/자료/학교.json','utf8')),app='기타/앱/',own=(code,ext)=>`학교별/${folders[code]}/${code}.${ext}`
+const folders=JSON.parse(read('기타/자료/학교.json','utf8')),app='기타/앱/',own=(code,ext)=>
+ job&&target!==code?join(paths.state,'기준',code+'.'+ext):`학교별/${folders[code]}/${code}.${ext}`
 const schools=[
-['knu','경북대학교','대구'],['kangwon','강원대학교','춘천'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕'],['cnue','춘천교육대학교','석사동']]
+['kangwon','강원대학교','춘천'],
+['gangneung','강원대학교','강릉'],['wonju','강원대학교','원주'],['samcheok','강원대학교','삼척'],['dogye','강원대학교','도계'],
+['knu','경북대학교','대구'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕'],['cnue','춘천교육대학교','석사동'],['gnu','경상국립대학교','가좌']]
 // 화면(app.html)에 엔진 코드와 모든 학교의 자료를 모두 넣어 index.html 하나로 만든다.
 const safe=t=>t.replaceAll('</script','<\\/script'),block=(id,type,text)=>`<script id="${id}" type="${type}">${safe(text)}</script>\n`
 const engine=['detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(app+f+'.js','utf8')).join('\n')
 let sources=block('lib-three','text/plain',read(app+'three.min.js','utf8'))+block('engine','text/plain','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read(app+'world.js','utf8')+'\n'+read(app+'controls.js','utf8'))
-const list=[]
+const list=[],rows=[]
+if(schools.length!==Object.keys(folders).length||new Set(schools.map(([id])=>id)).size!==schools.length)throw Error('캠퍼스 목록과 폴더 등록 확인')
+if(job){
+ mkdirSync(output,{recursive:true})
+ // 빌드가 실패하면 이전 화면을 새 결과로 검수하지 못하게 한다.
+ write('작업번호','')
+ execFileSync(process.execPath,['--check',own(target,'js')],{stdio:'inherit'})
+}
 for(const [code,name,campus] of schools){
  const data=read(own(code,'json'),'utf8'),design=own(code,'js'),thumb=own(code,'jpg')
+ const d=JSON.parse(data)
+ if(code==='gnu'&&!d.buildings.length)continue
+ if(d.id!==code)throw Error(code+' 자료의 학교 코드 불일치')
  sources+=block('data-'+code,'application/json',data.replaceAll('<','\\u003c'))
  if(existsSync(design))sources+=block('design-'+code,'text/plain',read(design,'utf8'))
- list.push({code,name,campus,count:JSON.parse(data).buildings.length,image:existsSync(thumb)?'data:image/jpeg;base64,'+read(thumb).toString('base64'):''})
-}
-write(app+'index.html',read(app+'app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
-const rows=[]
-for(const [code,name] of schools){
- const d=JSON.parse(read(own(code,'json'),'utf8'))
+ list.push({code,name,campus,count:d.buildings.length,image:existsSync(thumb)?'data:image/jpeg;base64,'+read(thumb).toString('base64'):''})
  d.buildings.forEach(([title,n],i)=>{
  const ref=d.comparison[i]
- rows.push([name,title||'이름 미등록 건물 '+(i+1),n||'',ref.state,ref.roof,ref.src,'index.html#'+code+'/b'+i,ref.angles||[]])
+ rows.push([name==='강원대학교'?name+' '+campus:name,title||'이름 미등록 건물 '+(i+1),n||'',ref.state,ref.roof,ref.src,'index.html#'+code+'/b'+i,ref.angles||[]])
  })
 }
-write(app+'buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
+write('index.html',read(app+'app.html','utf8').replace('<!--SOURCES-->',()=>sources).replace('/*LIST*/[]',()=>JSON.stringify(list)))
+write('buildings.html',`<!DOCTYPE html><html lang="ko"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>건물별 대조 기록</title><style>
 body{max-width:1120px;margin:4vw auto;font:15px system-ui;color:#14223d;padding:16px;background:#f8faf9}a{color:#24489c}h1{font-size:30px}p{line-height:1.7}input,select{padding:12px;max-width:90%;font:inherit;border:1px solid #ccc;border-radius:7px;margin:4px 6px 8px 0}table{width:100%;border-collapse:collapse;background:white}td,th{text-align:left;padding:12px;border-bottom:1px solid #dbe5e2}th{position:sticky;top:0;background:#24489c;color:white}i{display:inline-block;width:22px;height:16px;border-radius:3px;vertical-align:middle}section{overflow:auto;max-height:68vh}small{font-size:13px;color:#3f6a61}</style>
 <a href="index.html">← 캠퍼스 디오라마</a><h1>건물별 대조 기록</h1>
 <p>건물 이름을 선택하면 입구 주변의 3D 모형이 열립니다. 지붕 색은 위성영상 표본 또는 사진에 따른 추정입니다. 사진과 로드뷰는 촬영 당시의 모습이며, 일부 주변 건물과 수목도 포함됩니다.</p>
-<p><small>로드뷰 육안 참고, 네이버 거리뷰 참고, 공식 사진 참고, 외관 사진 참고는 사진을 직접 보고 재질과 입면을 정한 건물입니다. 로드뷰 가림과 지붕 색 표본은 외벽을 확인하지 못해 가까운 확인 건물의 재질로 추정했습니다. 층수는 지도 또는 학교 층별 안내에 등록된 값만 표시합니다. 추가 자료는 사진에서 확인 가능한 면에 한해 기록했습니다. 공식 사진의 촬영일은 불명입니다.</small></p>
+<p><small>로드뷰 육안 참고, 네이버 거리뷰 참고, 공식 사진 참고, 외관 사진 참고는 사진을 직접 보고 재질과 입면을 정한 건물입니다. 로드뷰 가림과 지붕 색 표본은 외벽을 확인하지 못해 가까운 확인 건물의 재질로 추정했습니다. 층수는 지도·공식 안내·주소 건물 자료에서 대조된 값만 표시합니다. 윤곽 대조는 외관을 추정한 건물입니다. 추가 자료는 사진에서 확인 가능한 면에 한해 기록했습니다. 공식 사진의 촬영일은 불명입니다.</small></p>
 <select id="uni" aria-label="대학교"><option value="">전체 대학</option></select><select id="statusFilter" aria-label="참고 자료"><option value="">전체 자료</option></select>
 <input type="search" id="term" placeholder="건물 이름 검색"><b id="amount"></b>
 <section><table><thead><tr><th>대학</th><th>건물 · 걷기</th><th>지도 층수</th><th>지붕</th><th>대조 상태</th><th>자료</th></tr></thead><tbody id="items"></tbody></table></section>
@@ -58,3 +79,7 @@ function refresh(){
 }
 uni.onchange=statusFilter.onchange=term.oninput=refresh;refresh()
 </script></html>`)
+if(job){
+ write('작업번호',job.token)
+ console.log(join(output,'index.html')+'#'+target)
+}

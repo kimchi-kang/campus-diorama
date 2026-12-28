@@ -502,7 +502,7 @@ function overlay(){
  if(x<w/2+8||x>innerWidth-w/2-8||y<40||y>innerHeight-40||blocks.some(q=>x+w/2>q.left-6&&x-w/2<q.right+6&&y>q.top-6&&y-38<q.bottom+6))continue
  if(used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2+4&&Math.abs(q[1]-y)<27))continue
  used.push([x,y,w])
- let tag=tags[n];if(!tag){tag=document.createElement('button');tag.tabIndex=-1;tag.onpointerdown=e=>{el.onpointerdown(e);tagged=+e.currentTarget.dataset.i};$('labels').append(tag);tags.push(tag)}
+ let tag=tags[n];if(!tag){tag=document.createElement('button');tag.tabIndex=-1;tag.onpointerdown=e=>{e.preventDefault();el.onpointerdown(e);tagged=+e.currentTarget.dataset.i};$('labels').append(tag);tags.push(tag)}
  if(tag.dataset.i!=i){tag.dataset.i=i;tag.textContent=text;}
  tag.className=t.hq||t.library?'key':'';tag.hidden=false;tag.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,calc(-100% - 9px))`;n++
  }

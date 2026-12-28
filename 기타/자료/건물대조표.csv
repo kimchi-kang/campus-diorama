@@ -330,26 +330,210 @@ cnu,172,이름 미등록 건물 173,92,,#414e41,로드뷰 가림,gray (추정),p
 cnu,173,이름 미등록 건물 174,34,,#414f41,로드뷰 가림,gray (추정),panel (추정),https://map.kakao.com/?panoid=1215136334&pan=66.5&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=578992.0&urlY=798120.0,,
 cnu,174,이름 미등록 건물 175,167,,#414541,로드뷰 가림,white (추정),bays (추정),https://map.kakao.com/?panoid=1023801110&pan=322.1&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=579319.0&urlY=798186.0,,
 cnu,175,이름 미등록 건물 176,29,,#d9dbd9,로드뷰 육안 참고,ltile,blank,https://map.kakao.com/?panoid=1215136183&pan=180.8&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=578993.0&urlY=797869.0,,
-cnue,0,대학본부 석우관(석우홀) · 행정본관,2344,5,#829888,공식 사진 참고,glass,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg,"하늘색 유리 띠와 흰 외곽틀, 석우홀 수직 돌출부"
-cnue,1,도서관(학술정보센터),2196,3,#939695,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg,적갈색 수직 차양과 넓은 계단
-cnue,2,경비실(주출입구),45,,#999a94,항공 위치 · 외관 추정,gray (추정),panel (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
-cnue,3,과학관,1010,3,#dddeda,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg,백색 원형 모서리와 역삼각 지지대
-cnue,4,강의동(소정홀),1279,3,#95544a,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
-cnue,5,집현관(오남오란홀),1586,3,#478876,공식 사진 참고,gray,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg,"곡면 유리와 회색 탑, 넓은 계단"
-cnue,6,홍익관(일지홀),1438,4,#68a677,공식 사진 참고,terra,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,분홍빛 벽과 저층 밝은 띠
-cnue,7,체육관,1752,2,#dededa,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg,박공지붕과 붉은 벽
-cnue,8,무용관,463,2,#a1b5c2,항공 위치 · 외관 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
-cnue,9,교육박물관,792,,#939493,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,낮은 수평창과 흰 외벽
-cnue,10,학생지원센터,987,3,#904144,공식 사진 참고,dark,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg,"검은 입면과 푸른 기둥, 차양"
-cnue,11,전산교육관,985,4,#457f72,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg,벽돌과 유리 계단실
-cnue,12,음악관,1138,3,#76a77d,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg,벽돌 아치와 중앙 탑
-cnue,13,실과관,1194,2,#ababac,항공 위치 · 외관 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
-cnue,14,목련관(여학생기숙사),1590,,#76a488,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg,"옅은 외벽과 유리 계단실, 층수 추정"
-cnue,15,학생회관,898,2,#949999,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,0,대학본부 석우관(석우홀) · 행정본관,2344,5,#829888,공식 사진 참고,glass,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap05.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127262&pan=351,"하늘색 유리 띠와 흰 외곽틀, 석우홀 수직 돌출부 | 유리띠, 외부 골조, 광장 앞 조경수"
+cnue,1,도서관(학술정보센터),2034,3,#939695,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap19.jpg | 정림건축 준공 사진 https://junglim.com/chuncheon-national-univ-library/ | 정림건축 준공 사진 https://junglim.com/chuncheon-national-univ-library/ | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127174&pan=54,"적갈색 수직 차양과 넓은 계단 | 서측 수직 차양과 기둥 사이 보행 공간, 안뜰 좌석과 굽은 계단. 치수 추정. | 통과 가능한 하부 공간, 꺾인 적갈색 입면, 계단과 후면 마당 | 적갈색 수직 차양과 개방된 저층부, 계단"
+cnue,2,경비실(주출입구),45,1,#d4d4cf,거리뷰 참고 · 일부 추정,gray (추정),panel (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,카카오 로드뷰 https://map.kakao.com/?panoid=1196127107&pan=94,"주출입구 석주와 벽돌 하단, 얕은 곡면창"
+cnue,3,과학관,1010,3,#688067,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap03.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127260&pan=190,"백색 원형 모서리와 역삼각 지지대 | 갈색 외장과 흰 돌출 기둥, 주차면"
+cnue,4,강의동(소정홀),1279,3,#79756e,거리뷰 참고 · 일부 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,5,집현관(오남오란홀),1586,3,#79947f,공식 사진 참고,gray,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap23.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127162&pan=5,"곡면 유리와 회색 탑, 넓은 계단 | 남측 석축과 조경수, 관목 군락"
+cnue,6,홍익관(일지홀),1438,4,#83a382,공식 사진 참고,terra,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap04.jpg,분홍빛 벽과 저층 밝은 띠
+cnue,7,체육관,1752,2,#dededa,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap10.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127302&pan=273,"박공지붕과 붉은 벽 | 밝은 금속 외벽, 수직 띠, 차양과 자전거 거치대"
+cnue,8,무용관,463,1,#7f939f,거리뷰 참고 · 일부 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,카카오 로드뷰 https://map.kakao.com/?panoid=1196127308&pan=272,회색 리브 외벽과 전시대
+cnue,9,교육박물관,792,2,#839080,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap24.jpg,낮은 수평창과 흰 외벽
+cnue,10,학생지원센터,987,3,#798671,공식 사진 참고,dark,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap15.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127125&pan=112,"검은 입면과 푸른 기둥, 차양 | 짙은 외벽, 입구 차양과 가로수"
+cnue,11,전산교육관,985,4,#9e9991,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap20.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127197&pan=349,"벽돌과 유리 계단실 | 유리 계단실과 전면 화단, 진입 계단"
+cnue,12,음악관,1138,3,#76a77d,공식 사진 참고,brick,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap21.jpg | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127217&pan=344,"벽돌 아치와 중앙 탑 | 외부 계단과 벽돌 벽, 옹벽"
+cnue,13,실과관,1194,2,#ababac,거리뷰 참고 · 일부 추정,brick (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,카카오 로드뷰 https://map.kakao.com/?panoid=1196127221&pan=149,"도로 아래로 이어지는 기둥 열과 처마, 가린 면 추정"
+cnue,14,목련관(여학생기숙사),1590,5,#665249,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap16.jpg | 춘천교대 생활관 현황 https://www.cnue.ac.kr/life/guide/status.do | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127426&pan=132,"옅은 외벽과 유리 계단실, 사진에서 높이는 추정 | 5층 기준. 층고와 창 간격은 추정 | 학생회관 뒤로 보이는 외벽과 수목"
+cnue,15,학생회관,898,2,#697e65,거리뷰 참고 · 일부 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,카카오 로드뷰 https://map.kakao.com/?panoid=1196127419&pan=154,벽돌 아치와 전면 주차열
 cnue,16,미술관,1298,3,#bdc2c1,공식 사진 참고,stone,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap08.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap08.jpg,짙은 테두리와 베이지 수평창
-cnue,17,송백관(남학생기숙사),350,,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,"송백관 사진의 붉은 상부 돌출창, 층수 추정"
-cnue,18,송백관(여학생기숙사),499,,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,"같은 송백관 사진의 쌍둥이 동, 층수 추정"
-cnue,19,골프연습장,160,,#548b75,항공 위치 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+cnue,17,송백관(남학생기숙사),350,11,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg | 춘천교대 생활관 현황 https://www.cnue.ac.kr/life/guide/status.do,"송백관 사진의 붉은 상부 돌출창, 사진에서 높이는 추정 | 11층 기준. 층고와 창 간격은 추정"
+cnue,18,송백관(여학생기숙사),499,15,#b7b6ae,공식 사진 참고,white,bays,https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg,춘천교대 공식 사진 https://www.cnue.ac.kr/_res/cnue/cnue/img/campusmap/img-campusmap17.jpg | 춘천교대 생활관 현황 https://www.cnue.ac.kr/life/guide/status.do | 카카오 로드뷰 https://map.kakao.com/?panoid=1196127166&pan=133,"같은 송백관 사진의 쌍둥이 동, 사진에서 높이는 추정 | 15층 기준. 층고와 창 간격은 추정 | 공용 현관, 밝은 상인방과 후퇴한 유리벽"
+cnue,19,골프연습장,160,2,#597aa4,일반 3D 참고 · 외관 추정,white (추정),bays (추정),https://www.cnue.ac.kr/cnue/intro/campus-map.do,,
+dogye,0,대학본부 (대학본관),611,,#a2aba6,공식 사진 참고,brick,strip,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=701794501.jpg&path=/extn/bldng/,,
+dogye,1,도서관,1582,3,#a2aba6,공식 사진 참고,sky,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=106573406.jpg&path=/extn/bldng/,,
+dogye,2,보건과학관,4105,,#a2aba6,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=153547842.jpg&path=/extn/bldng/,,
+dogye,3,창조과학관,2418,,#a2aba6,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=136252773.jpg&path=/extn/bldng/,,
+dogye,4,종합강의동,1128,3,#a2aba6,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=112582157.jpg&path=/extn/bldng/,,
+dogye,5,학생회관/종합복지센터,1876,4,#a2aba6,공식 사진 참고,teal,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=130573085.jpg&path=/extn/bldng/,,
+dogye,6,실내체육관,2634,2,#a2aba6,공식 사진 참고,teal,cw,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=3962081.jpg&path=/extn/bldng/,,
+dogye,7,황조생활관,458,,#414e61,공식 사진 참고,white,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=549702476.jpg&path=/extn/bldng/,,
+dogye,8,황조생활관,343,,#414e61,공식 사진 참고,white,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=549702476.jpg&path=/extn/bldng/,,
+gangneung,0,대학본부,1681,4,#8a998f,공식 사진 참고,white,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494438502100.png&path=/extn/bldng/,,
+gangneung,1,학술정보지원센터 (도서관),3936,4,#75a28b,공식 사진 참고,teal,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494410392100.png&path=/extn/bldng/,,
+gangneung,2,생명과학2호관,2400,,#a7a49c,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494217359100.png&path=/extn/bldng/,,
+gangneung,3,생명과학1호관,1528,4,#75a28b,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494192328100.png&path=/extn/bldng/,,
+gangneung,4,창의융합플라자,695,,#75a28b,윤곽 대조,gray (추정),panel (추정),,,
+gangneung,5,자연과학2호관,884,3,#a7a49c,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494123479100.png&path=/extn/bldng/,,
+gangneung,6,자연과학1호관,2376,3,#a7a49c,공식 사진 참고,white,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494051400100.png&path=/extn/bldng/,,
+gangneung,7,공동실험실습관,998,5,#75a28b,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494246172100.png&path=/extn/bldng/,,
+gangneung,8,공학1호관,1942,4,#9ea6a2,공식 사진 참고,terra,quad,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493976449100.png&path=/extn/bldng/,,
+gangneung,9,공학2호관,1878,5,#8a998f,공식 사진 참고,terra,wide,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494010237100.png&path=/extn/bldng/,,
+gangneung,10,산학협력관,866,,#9ea6a2,공식 사진 참고,aqua,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493946716100.png&path=/extn/bldng/,,
+gangneung,11,창업보육센터,742,,#a7a49c,공식 사진 참고,russet,pair,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493870737100.png&path=/extn/bldng/,,
+gangneung,12,파워플랜트,799,1,#8a998f,윤곽 대조,gray (추정),sparse (추정),,,
+gangneung,13,해람문화관,2792,,#8a998f,공식 사진 참고,white,hall,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493638748100.png&path=/extn/bldng/,,
+gangneung,14,체육관,1918,2,#a7a49c,공식 사진 참고,white,hall,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493671663100.png&path=/extn/bldng/,,
+gangneung,15,무도관,423,1,#8a998f,공식 사진 참고,white,sparse,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645493792214100.png&path=/extn/bldng/,,
+gangneung,16,사회과학관,1534,5,#9ea6a2,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494312552100.png&path=/extn/bldng/,,
+gangneung,17,예술2호관,1254,3,#a7a49c,공식 사진 참고,terra,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494543299100.png&path=/extn/bldng/,,
+gangneung,18,예술1호관,2059,3,#75a28b,공식 사진 참고,terra,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494522533100.png&path=/extn/bldng/,,
+gangneung,19,학군단,534,2,#8a998f,공식 사진 참고,russet,wide,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494584640100.png&path=/extn/bldng/,,
+gangneung,20,교육지원센터,1497,,#9ea6a2,윤곽 대조,sky (추정),cwband (추정),,,
+gangneung,21,학생회관,632,,#9ea6a2,공식 사진 참고,gray,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494361516100.png&path=/extn/bldng/,,
+gangneung,22,학생복지1호관,297,,#a7a49c,윤곽 대조,white (추정),band (추정),,,
+gangneung,23,학생복지2호관,714,,#a7a49c,윤곽 대조,gray (추정),pair (추정),,,
+gangneung,24,이름 미등록 건물 25,314,,#8a998f,윤곽 대조,white (추정),punch (추정),,,
+gangneung,25,명진관,519,,#75a28b,공식 사진 참고,peach,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494757442100.png&path=/extn/bldng/,,
+gangneung,26,국제교류관,1048,,#739b87,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494827138100.png&path=/extn/bldng/,,
+gangneung,27,율곡관,2055,,#739b87,윤곽 대조,beige (추정),dorm (추정),,,
+gangneung,28,사임당관,554,,#8a998f,공식 사진 참고,peach,balcony,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494806184100.png&path=/extn/bldng/,,
+gangneung,29,예문관,1412,,#a7a49c,윤곽 대조,terra (추정),dorm (추정),,,
+gangneung,30,이름 미등록 건물 31,33,,#75a28b,윤곽 대조,metal (추정),blank (추정),,,
+gangneung,31,해송관,983,,#739b87,윤곽 대조,brick (추정),dorm (추정),,,
+gangneung,32,정진관,1221,,#739b87,윤곽 대조,terra (추정),dorm (추정),,,
+gangneung,33,치과병원,1476,6,#739b87,공식 사진 참고,white,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494954298100.png&path=/extn/bldng/,,
+gangneung,34,치학1호관,1418,4,#8a998f,공식 사진 참고,terra,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494888024100.png&path=/extn/bldng/,,
+gangneung,35,이름 미등록 건물 36,189,,#8a998f,윤곽 대조,white (추정),panel (추정),,,
+gangneung,36,이름 미등록 건물 37,55,,#75a28b,윤곽 대조,white (추정),panel (추정),,,
+gangneung,37,치학2호관,1402,5,#a7a49c,공식 사진 참고,terra,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494929816100.png&path=/extn/bldng/,,
+gangneung,38,이름 미등록 건물 39,155,,#8a998f,윤곽 대조,stone (추정),blank (추정),,,
+gangneung,39,솔향관,1003,9,#a7a49c,공식 사진 참고,russet,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494867467100.png&path=/extn/bldng/,,
+gangneung,40,인문관,4190,4,#75a28b,공식 사진 참고,gray,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645494334378100.png&path=/extn/bldng/,,
+gangneung,41,후생관,209,,#a7a49c,윤곽 대조,stone (추정),pair (추정),,,
+gangneung,42,이문관,359,,#739b87,윤곽 대조,terra (추정),dorm (추정),,,
+gangneung,43,공대수리실험동,475,1,#75a28b,윤곽 대조,gray (추정),sparse (추정),,,
+gangneung,44,예체대실습실 A,251,,#9ea6a2,윤곽 대조,brick (추정),bays (추정),,,
+gangneung,45,예체대실습실 B,206,,#75a28b,윤곽 대조,brick (추정),bays (추정),,,
+gangneung,46,박물관수장고,211,,#9ea6a2,윤곽 대조,gray (추정),sparse (추정),,,
+gnu,0,대학본부 (1),1518,5,#93a3a0,공식 사진·거리뷰 참고,cream,cw,https://www.gnu.ac.kr/upload//campus/img_e0351e5c-7be3-46c5-a43d-ec0e214f1a0d1671078305802.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_e0351e5c-7be3-46c5-a43d-ec0e214f1a0d1671078305802.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_fc20f720-fd2d-46c0-9f95-6c0203fb08ce1667881411632.jpg,"화강석 기둥과 녹청색 연속창, 양 끝 2층 별관 · 가려진 면과 세부 치수 추정 | 화강석 기둥과 녹청색 연속창, 양 끝 2층 별관 · 가려진 면과 세부 치수 추정"
+gnu,1,중앙도서관 (2),2777,6,#aeb4b4,공식 사진·거리뷰 참고,brick,band,https://www.gnu.ac.kr/upload//campus/img_62f1878c-9f87-4fd4-bf10-72bf78d6def41667881432461.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_62f1878c-9f87-4fd4-bf10-72bf78d6def41667881432461.jpg,"동쪽의 갈색 벽돌과 가운데 수평창, 진입 석주 · 가려진 면과 세부 치수 추정"
+gnu,2,GNU컨벤션센터·입학처·진로취업지원실 (7),5175,5,#959e96,공식 사진 참고,cobalt,cw,https://www.gnu.ac.kr/upload//campus/img_038d0c28-8453-4c2a-a070-6eecccf3da6e1671078429530.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_038d0c28-8453-4c2a-a070-6eecccf3da6e1671078429530.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_a618e9a2-10e6-4a9b-ac4b-765f3ef3f72e1667881496557.jpg,"파란 유리와 아이보리 띠, 모서리에서 높아지는 처마 · 가려진 면과 세부 치수 추정 | 파란 유리와 아이보리 띠, 모서리에서 높아지는 처마 · 가려진 면과 세부 치수 추정"
+gnu,3,박물관 및 고문헌도서관 (11),3096,,#c0c5bc,공식 사진 참고,conc,panel,https://www.gnu.ac.kr/upload//campus/img_5e58f00f-e6f5-4ff7-9d3c-d3dc0b2d6f461667881537010.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_5e58f00f-e6f5-4ff7-9d3c-d3dc0b2d6f461667881537010.jpg,"노출콘크리트 기둥, 어두운 갈색 패널 · 가려진 면과 세부 치수 추정"
+gnu,4,체육관 (5),2950,,#515b56,공식 사진 참고,white,hall,https://www.gnu.ac.kr/upload//campus/img_fd9559e2-5262-459f-a2e7-4edade9eaa0e1667881475043.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_fd9559e2-5262-459f-a2e7-4edade9eaa0e1667881475043.jpg,"경사진 흰 모서리, 체육관 지붕의 주황 띠 · 가려진 면과 세부 치수 추정"
+gnu,5,중앙도서관 서측 증축부,930,,#a5a69e,증축부 위성 윤곽 · 외관 추정,gray (추정),band (추정),https://www.openstreetmap.org/way/1022229018,,
+gnu,6,학생생활관 - 제3BTL생활관(2동) (63),597,,#485057,공식 사진 참고,cream,dorm,https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,흰색 계열 벽과 짙은 박공지붕 · 가려진 면과 세부 치수 추정
+gnu,7,학생생활관 - 제3BTL생활관(3동) (64),615,,#485057,공식 사진 참고,cream,dorm,https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,흰색 계열 벽과 짙은 박공지붕 · 가려진 면과 세부 치수 추정
+gnu,8,아람관,1532,,#b4b4aa,지도 윤곽 · 외관 추정,white (추정),wide (추정),https://www.openstreetmap.org/way/115461825,,
+gnu,9,학생생활관 - 제3BTL생활관(1동) (62),594,,#485057,공식 사진 참고,cream,dorm,https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,흰색 계열 벽과 짙은 박공지붕 · 가려진 면과 세부 치수 추정
+gnu,10,학생생활관 - 제3BTL생활관(4동) (65),701,,#485057,공식 사진 참고,cream,dorm,https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_d4e0c6d4-5d39-433d-bd01-e2b49ef7d9801667882309390.jpg,흰색 계열 벽과 짙은 박공지붕 · 가려진 면과 세부 치수 추정
+gnu,11,학생생활관-5동 (66),604,,#789b8a,지도 윤곽 · 외관 추정,cream (추정),dorm (추정),https://www.openstreetmap.org/way/115462533,,
+gnu,12,게스트하우스 (68),378,,#959e96,지도 윤곽 · 외관 추정,cream (추정),dorm (추정),https://www.openstreetmap.org/way/115462943,,
+gnu,13,영어캠프강의동 (69),1125,6,#b4b4aa,공식 사진 참고,ochreBrick,bays,https://www.gnu.ac.kr/upload//campus/img_405658bb-8741-47d8-ad9e-a18f127961a41667882139399.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_405658bb-8741-47d8-ad9e-a18f127961a41667882139399.jpg,주황 벽돌과 유리 계단실 · 가려진 면과 세부 치수 추정
+gnu,14,제6영어기숙사,376,,#959e90,지도 윤곽 · 외관 추정,ochreBrick (추정),dorm (추정),https://www.openstreetmap.org/way/115463926,,
+gnu,15,제7영어기숙사,330,,#a5a69e,지도 윤곽 · 외관 추정,ochreBrick (추정),dorm (추정),https://www.openstreetmap.org/way/115463935,,
+gnu,16,학생생활관 - 제1BTL생활관(9동) (72),1098,,#a5aaa3,공식 사진 참고,white,dorm,https://www.gnu.ac.kr/upload//campus/img_35880b7e-8aa8-4110-bddc-2c32b83af4e51667882253404.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_35880b7e-8aa8-4110-bddc-2c32b83af4e51667882253404.jpg,"백색 외벽과 회색 하단, 작은 창의 반복 · 가려진 면과 세부 치수 추정"
+gnu,17,학생생활관 - 제1BTL생활관(8동) (71),1078,,#959e96,공식 사진 참고,white,dorm,https://www.gnu.ac.kr/upload//campus/img_c3bdec74-8530-4cce-a492-aac38e7375aa1667882180927.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_c3bdec74-8530-4cce-a492-aac38e7375aa1667882180927.jpg,"백색 외벽과 회색 하단, 작은 창의 반복 · 가려진 면과 세부 치수 추정"
+gnu,18,과학4호관 (354),1427,,#b4b4aa,공식 사진 참고,peach,band,https://www.gnu.ac.kr/upload//campus/img_88393124-5a33-484d-8adb-2d377e0f668e1667881815863.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_88393124-5a33-484d-8adb-2d377e0f668e1667881815863.jpg,살구색 벽돌과 창 하단 띠 · 가려진 면과 세부 치수 추정
+gnu,19,야외공연장 관람석,1746,,#959e90,지도 윤곽 · 외관 추정,gray (추정),blank (추정),https://www.openstreetmap.org/way/115467023,,
+gnu,20,예술관 (304),2130,,#a5a69e,공식 사진 참고,brick,lab,https://www.gnu.ac.kr/upload//campus/img_d02a88ab-5f49-4ca3-9bc2-da7f4feeca9b1671152233627.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_d02a88ab-5f49-4ca3-9bc2-da7f4feeca9b1671152233627.jpg,유리 현관과 회색 모서리 띠 · 가려진 면과 세부 치수 추정
+gnu,21,교육2호관 (302),800,,#789b8a,공식 사진 참고,beige,bays,https://www.gnu.ac.kr/upload//campus/img_6cceb35f-2867-4c16-b295-2537b0d44f2f1671152204520.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_6cceb35f-2867-4c16-b295-2537b0d44f2f1671152204520.jpg,크림색 단층과 중앙 유리 현관 · 가려진 면과 세부 치수 추정
+gnu,22,GNU국제관 (29),1495,4,#959e96,공식 사진 참고,russet,panel,https://www.gnu.ac.kr/upload//campus/img_25fe315c-a538-49de-a51f-a1de9989b3b21667881680589.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_25fe315c-a538-49de-a51f-a1de9989b3b21667881680589.jpg,적벽돌과 돌출 차양 · 가려진 면과 세부 치수 추정
+gnu,23,과학3호관 (353),1011,,#b4b4aa,공식 사진 참고,russet,bays,https://www.gnu.ac.kr/upload//campus/img_c48d5804-7604-4d42-bb01-bb619516dc291667881798214.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_c48d5804-7604-4d42-bb01-bb619516dc291667881798214.jpg,붉은 벽돌과 흰색 계단실 · 가려진 면과 세부 치수 추정
+gnu,24,교육1호관 (301),1390,4,#959e90,공식 사진 참고,russet,bays,https://www.gnu.ac.kr/upload//campus/img_8e84122d-4f17-4d70-bd10-932351dee5011671152192421.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_8e84122d-4f17-4d70-bd10-932351dee5011671152192421.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_4ca2d35c-c6cb-4f8d-8cca-2ddba6d800fe1667881729609.jpg,진한 붉은 벽돌 장방형 반복창 · 가려진 면과 세부 치수 추정 | 진한 붉은 벽돌 장방형 반복창 · 가려진 면과 세부 치수 추정
+gnu,25,지진관측소,28,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),sparse (추정),https://www.openstreetmap.org/way/115467844,,
+gnu,26,학생회관 (3),1699,6,#a5aaa3,공식 사진 참고,stone,wide,https://www.gnu.ac.kr/upload//campus/img_53597ab5-434e-4bca-bf88-373cd39693361675164218273.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_53597ab5-434e-4bca-bf88-373cd39693361675164218273.jpg,밝은 격자 타일과 적색 출입구 · 가려진 면과 세부 치수 추정
+gnu,27,과학2호관 (352),1536,4,#959e96,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_460b0a9f-93a8-448f-a6b8-2efaad08cd701671240349671.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_460b0a9f-93a8-448f-a6b8-2efaad08cd701671240349671.jpg,짙은 적벽돌과 백색 중앙부 · 가려진 면과 세부 치수 추정
+gnu,28,인문1호관 (101),2015,4,#b4b4aa,공식 사진 참고,russet,bays,https://www.gnu.ac.kr/upload//campus/img_a9d094eb-a63e-4f93-b6a9-282482692f381667881716331.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_a9d094eb-a63e-4f93-b6a9-282482692f381667881716331.jpg,적벽돌 기둥과 길게 이어지는 학교동 · 가려진 면과 세부 치수 추정
+gnu,29,학생생활관 - 관리동 (61),1677,,#789b8a,공식 사진 참고,brick,band,https://www.gnu.ac.kr/upload//campus/img_f0ac86ce-9b8e-4b2f-a49b-6c4c6be50ea41667882156506.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_f0ac86ce-9b8e-4b2f-a49b-6c4c6be50ea41667882156506.jpg,어두운 벽돌과 박공형 입구 · 가려진 면과 세부 치수 추정
+gnu,30,남명학관 (31),1116,3,#a5a69e,공식 사진 참고,granite,panel,https://www.gnu.ac.kr/upload//campus/img_82c45e85-5436-4869-8400-ebf191e86a2d1671435548426.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_82c45e85-5436-4869-8400-ebf191e86a2d1671435548426.jpg,회색 석재와 상부 연결부 · 가려진 면과 세부 치수 추정
+gnu,31,GNU어린이집 (21),1584,,#a5aaa3,공식 사진 참고,beige,wide,https://www.gnu.ac.kr/upload//campus/img_804f58c9-9aa2-4898-a240-e35e271288771671078352137.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_804f58c9-9aa2-4898-a240-e35e271288771671078352137.jpg,연한 황색 벽과 붉은 차양 · 가려진 면과 세부 치수 추정
+gnu,32,사회과학관 (151),1165,,#789b8a,공식 사진 참고,brick,band,https://www.gnu.ac.kr/upload//campus/img_07bf01f2-102b-48bd-8daa-e76822d392311670486159719.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_07bf01f2-102b-48bd-8daa-e76822d392311670486159719.jpg,적벽돌과 흰색 차양 · 가려진 면과 세부 치수 추정
+gnu,33,공학4호관 (404),1679,,#789b8a,공식 사진 참고,brick,wide,https://www.gnu.ac.kr/upload//campus/img_fcbc0603-62bc-470e-8b7a-7f31c750ae0a1675164698135.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_fcbc0603-62bc-470e-8b7a-7f31c750ae0a1675164698135.jpg,갈색 벽돌과 긴 창틀 · 가려진 면과 세부 치수 추정
+gnu,34,학술정보관 (4),2090,,#959e90,공식 사진 참고,teal,cw,https://www.gnu.ac.kr/upload//campus/img_069004ef-7e3d-48fc-a928-f9134defbfd61660713440382.png,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_069004ef-7e3d-48fc-a928-f9134defbfd61660713440382.png,녹색 유리와 어두운 수평 차양 · 가려진 면과 세부 치수 추정
+gnu,35,공동실험실습관 (27),1495,6,#a5a69e,공식 사진 참고,brick,wide,https://www.gnu.ac.kr/upload//campus/img_0282ef9e-6ce0-4e52-90d3-e02f8042dd2a1675164311540.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_0282ef9e-6ce0-4e52-90d3-e02f8042dd2a1675164311540.jpg,벽돌과 중앙 흰색 수직탑 · 가려진 면과 세부 치수 추정
+gnu,36,컴퓨터과학관 (30),1128,4,#a5aaa3,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_7d669aef-ee63-4537-8683-b387f649c0561670805596208.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_7d669aef-ee63-4537-8683-b387f649c0561670805596208.jpg,적갈색 벽과 밝은 인방 · 가려진 면과 세부 치수 추정
+gnu,37,창업보육센터 (25),1267,,#959e96,공식 사진 참고,gray,wide,https://www.gnu.ac.kr/upload//campus/img_a8e3b39a-e912-41e3-85ca-7a5d2346ff791667882330403.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_a8e3b39a-e912-41e3-85ca-7a5d2346ff791667882330403.jpg,회색 입면과 중앙 개구부 · 가려진 면과 세부 치수 추정
+gnu,38,생활관 연결부,390,,#b4b4aa,지도 윤곽 · 외관 추정,white (추정),strip (추정),https://www.openstreetmap.org/way/115699054,,
+gnu,39,대경학술관 (252),901,,#789b8a,공식 사진 참고,russet,band,https://www.gnu.ac.kr/upload//campus/img_7a5935ef-f675-408a-a5a7-60dc4b88a2d91675164640859.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_7a5935ef-f675-408a-a5a7-60dc4b88a2d91675164640859.jpg,수평창과 돌출된 회색 유리 입구 · 가려진 면과 세부 치수 추정
+gnu,40,경영학관 (201),1555,,#a5a69e,공식 사진 참고,russet,bays,https://www.gnu.ac.kr/upload//campus/img_6c26bda5-0bd0-4619-8076-a622124a2d531675164559151.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_6c26bda5-0bd0-4619-8076-a622124a2d531675164559151.jpg,적색 벽돌과 상층 띠창 · 가려진 면과 세부 치수 추정
+gnu,41,농생3호관 (453),674,3,#a5aaa3,공식 사진 참고,sand,panel,https://www.gnu.ac.kr/upload//campus/img_73ea0e98-992d-4e46-901c-4c8dc63257f11670825085651.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_73ea0e98-992d-4e46-901c-4c8dc63257f11670825085651.jpg,황토색 벽과 좁은 수직창 · 가려진 면과 세부 치수 추정
+gnu,42,농생1호관 (451),1894,,#959e96,공식 사진 참고,granite,wide,https://www.gnu.ac.kr/upload//campus/img_9e14324a-c636-4d3e-be4a-e45a2b5d2d071667881928482.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_9e14324a-c636-4d3e-be4a-e45a2b5d2d071667881928482.jpg,회백색 현관 열주와 그늘막 · 가려진 면과 세부 치수 추정
+gnu,43,농생2호관 (452),1868,,#789b8a,공식 사진 참고,stone,bays,https://www.gnu.ac.kr/upload//campus/img_fe3b1568-cf34-4c23-8d0f-aafed66669481675164746117.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_fe3b1568-cf34-4c23-8d0f-aafed66669481675164746117.jpg,연갈색 외장과 수직 줄눈 · 가려진 면과 세부 치수 추정
+gnu,44,이름 미등록 건물 45,860,,#959e90,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/115699597,,
+gnu,45,농생9호관 (459),1026,3,#789b8a,공식 사진 참고,silver,band,https://www.gnu.ac.kr/upload//campus/img_8f7fd763-41f2-4c67-91f2-6b70ccc203cd1671239856809.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_8f7fd763-41f2-4c67-91f2-6b70ccc203cd1671239856809.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_41e006cb-47a6-4e0b-a87e-9969ff51811d1671239856809.jpg,회색 패널과 수평창 · 가려진 면과 세부 치수 추정 | 회색 패널과 수평창 · 가려진 면과 세부 치수 추정
+gnu,46,농생6호관 (456),1243,,#789b8a,공식 사진 참고,taupe,wide,https://www.gnu.ac.kr/upload//campus/img_c90c0d05-cc9b-47b0-a208-690b0fdd313f1675164782107.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_c90c0d05-cc9b-47b0-a208-690b0fdd313f1675164782107.jpg,짙은 갈색 타일과 돌출 계단탑 · 가려진 면과 세부 치수 추정
+gnu,47,교양학관·교육혁신처 (24),5700,,#959e96,공식 사진 참고,brick,wide,https://www.gnu.ac.kr/upload//campus/img_8286ace1-876a-491e-8cc1-14c19672db451675164292005.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_8286ace1-876a-491e-8cc1-14c19672db451675164292005.jpg,비탈을 따라 나뉜 적벽돌 저층부 · 가려진 면과 세부 치수 추정
+gnu,48,공학5호관 (405),1732,,#b4b4aa,공식 사진 참고,terra,wide,https://www.gnu.ac.kr/upload//campus/img_b248ebfd-0880-481f-9095-3c1ee44b52c61675164715059.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_b248ebfd-0880-481f-9095-3c1ee44b52c61675164715059.jpg,갈색 벽돌과 긴 가로창 · 가려진 면과 세부 치수 추정
+gnu,49,공학1호관 (401),1536,4,#959e90,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_8a587d17-257c-4460-a8dd-ca48d1e0708d1667881864339.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_8a587d17-257c-4460-a8dd-ca48d1e0708d1667881864339.jpg,짙은 벽돌과 흰 창틀 · 가려진 면과 세부 치수 추정
+gnu,50,과학1호관 (351),2233,4,#789b8a,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_9ea48eba-8625-4b26-b4a2-71f062259ed71671240423702.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_9ea48eba-8625-4b26-b4a2-71f062259ed71671240423702.jpg,적벽돌 안마당과 반복창 · 가려진 면과 세부 치수 추정
+gnu,51,공학2호관 (402),1167,,#a5aaa3,공식 사진 참고,ivy,bays,https://www.gnu.ac.kr/upload//campus/img_fa619757-8107-4ff0-91a2-4e2945e4cdbd1667887022838.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_fa619757-8107-4ff0-91a2-4e2945e4cdbd1667887022838.jpg,측벽을 덮는 담쟁이 · 가려진 면과 세부 치수 추정
+gnu,52,이름 미등록 건물 53,569,,#959e96,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/115699818,,
+gnu,53,공학3호관 (403),1197,,#b4b4aa,공식 사진 참고,brick,wide,https://www.gnu.ac.kr/upload//campus/img_4be10c2a-3be5-446a-a6d7-90a51ab9f9c41675164683188.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_4be10c2a-3be5-446a-a6d7-90a51ab9f9c41675164683188.jpg,갈색 벽돌과 수평 인방 · 가려진 면과 세부 치수 추정
+gnu,54,교육문화센터·평생교육원(연구동) (303),1592,8,#789b8a,공식 사진 참고,russet,grid,https://www.gnu.ac.kr/upload//campus/img_ab0f2cc0-6981-4323-b6da-d6dee7ecc0581671152218098.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_ab0f2cc0-6981-4323-b6da-d6dee7ecc0581671152218098.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_815ce126-4421-4e10-b82c-c9c83fa84ade1667881780423.jpg,높은 적벽돌 창 사이의 밝은 띠 · 가려진 면과 세부 치수 추정 | 높은 적벽돌 창 사이의 밝은 띠 · 가려진 면과 세부 치수 추정
+gnu,55,이름 미등록 건물 56,1147,,#a5a69e,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/115856258,,
+gnu,56,부속공장 (416),1766,,#a5aaa3,지도 윤곽 · 외관 추정,metal (추정),hall (추정),https://www.openstreetmap.org/way/115856261,,
+gnu,57,이름 미등록 건물 58,518,,#959e96,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/115857173,,
+gnu,58,126학생군사교육단 (32),577,,#b4b4aa,공식 사진 참고,white,wide,https://www.gnu.ac.kr/upload//campus/img_1ef16824-3d98-43e3-a84f-fc287575ca101675815802498.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_1ef16824-3d98-43e3-a84f-fc287575ca101675815802498.jpg,흰색 저층과 중앙 유리문 · 가려진 면과 세부 치수 추정
+gnu,59,이름 미등록 건물 60,324,,#959e90,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/115857176,,
+gnu,60,이름 미등록 건물 61,1342,,#a5a69e,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/115857253,,
+gnu,61,이름 미등록 건물 62,255,,#a5aaa3,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/115857255,,
+gnu,62,공학6호관 (406),1544,,#959e96,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_c3f26218-a35c-4a73-95cf-b02603f14c941667881894213.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_c3f26218-a35c-4a73-95cf-b02603f14c941667881894213.jpg,상층 흰 띠와 붉은 세로 벽 · 가려진 면과 세부 치수 추정
+gnu,63,이름 미등록 건물 64,370,,#b4b4aa,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064034,,
+gnu,64,이름 미등록 건물 65,281,,#959e90,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064035,,
+gnu,65,이름 미등록 건물 66,209,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064037,,
+gnu,66,이름 미등록 건물 67,135,,#a5aaa3,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064038,,
+gnu,67,이름 미등록 건물 68,707,,#959e96,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064039,,
+gnu,68,이름 미등록 건물 69,439,,#b4b4aa,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064040,,
+gnu,69,이름 미등록 건물 70,217,,#959e90,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064041,,
+gnu,70,수의1호관 (501),947,4,#a5a69e,공식 사진 참고,russet,bays,https://www.gnu.ac.kr/upload//campus/img_a8bb5b2b-7602-4481-b453-06c7f74a5fde1667882093043.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_a8bb5b2b-7602-4481-b453-06c7f74a5fde1667882093043.jpg,적벽돌과 흰색 줄눈 · 가려진 면과 세부 치수 추정
+gnu,71,이름 미등록 건물 72,490,,#a5aaa3,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064043,,
+gnu,72,이름 미등록 건물 73,709,,#959e96,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064044,,
+gnu,73,이름 미등록 건물 74,382,,#b4b4aa,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116064045,,
+gnu,74,이름 미등록 건물 75,626,,#959e90,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064047,,
+gnu,75,LG개척관 (70),217,,#a5a69e,지도 윤곽 · 외관 추정,brick (추정),band (추정),https://www.openstreetmap.org/way/116064048,,
+gnu,76,경남야생동물센터 (507),349,,#a5aaa3,공식 사진 참고,amber,panel,https://www.gnu.ac.kr/upload//campus/img_78f1aa5d-abd7-4018-8e5b-1fb9a883906a1671065200403.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_78f1aa5d-abd7-4018-8e5b-1fb9a883906a1671065200403.jpg,목재 단층 박공 · 가려진 면과 세부 치수 추정
+gnu,77,농대식당 (500),543,,#959e96,지도 윤곽 · 외관 추정,brick (추정),bays (추정),https://www.openstreetmap.org/way/116064050,,
+gnu,78,경상국립대학교 부속 동물의료원 (505),740,,#b4b4aa,지도 윤곽 · 외관 추정,white (추정),band (추정),https://www.openstreetmap.org/way/116064051,,
+gnu,79,이름 미등록 건물 80,573,,#959e90,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/116064052,,
+gnu,80,"부설중고 체육관, 급식소",1632,,#a5a69e,지도 윤곽 · 외관 추정,beige (추정),hall (추정),https://www.openstreetmap.org/way/116587008,,
+gnu,81,정보나눔터 (41),75,,#a5aaa3,지도 윤곽 · 외관 추정,gray (추정),shop (추정),https://www.openstreetmap.org/way/116587712,,
+gnu,82,이름 미등록 건물 83,202,,#959e96,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116588331,,
+gnu,83,야외공연장,493,,#b4b4aa,지도 윤곽 · 외관 추정,white (추정),hall (추정),https://www.openstreetmap.org/way/116588332,,
+gnu,84,이름 미등록 건물 85,164,,#959e90,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116588534,,
+gnu,85,이름 미등록 건물 86,169,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/116588535,,
+gnu,86,공학7호관 (407),2339,,#a5aaa3,공식 사진 참고,silver,slit,https://www.gnu.ac.kr/upload//campus/img_04294230-7a46-4a03-ba02-76c36295c16f1667887004039.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_04294230-7a46-4a03-ba02-76c36295c16f1667887004039.jpg,밝은 석재와 수직 창 · 가려진 면과 세부 치수 추정
+gnu,87,예절교육관 (34),288,,#485057,공식 사진 참고,cream,panel,https://www.gnu.ac.kr/upload//campus/img_b55f70a4-b77a-4e55-901d-d12ed42754871675815820896.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_b55f70a4-b77a-4e55-901d-d12ed42754871675815820896.jpg,회색 기와와 목재 기둥 · 가려진 면과 세부 치수 추정
+gnu,88,이름 미등록 건물 89,217,,#b4b4aa,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1021649449,,
+gnu,89,GNU 스포츠센터 (6),3774,,#959e90,공식 사진 참고,white,hall,https://www.gnu.ac.kr/upload//campus/img_febcd2d3-f271-4060-8dc3-d993ab375c651671068705164.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_febcd2d3-f271-4060-8dc3-d993ab375c651671068705164.jpg,흰색 외장과 낮은 긴 체육관 · 가려진 면과 세부 치수 추정
+gnu,90,이름 미등록 건물 91,259,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1021649478,,
+gnu,91,이름 미등록 건물 92,497,,#a5aaa3,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/1021649479,,
+gnu,92,BNIT R&D 산학협력센터 (28),3105,8,#959e96,공식 사진 참고,azure,cw,https://www.gnu.ac.kr/upload//campus/img_16b70787-4ef1-4102-8a25-1398355033131671069387490.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_16b70787-4ef1-4102-8a25-1398355033131671069387490.jpg | 경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_4dbc4d7b-7706-44c9-9cb1-cb3d622fcfea1667882120495.jpg,청회색 커튼월과 주황색 기단 · 가려진 면과 세부 치수 추정 | 청회색 커튼월과 주황색 기단 · 가려진 면과 세부 치수 추정
+gnu,93,학생회관 연결동,1471,,#b4b4aa,지도 윤곽 · 외관 추정,brick (추정),wide (추정),https://www.openstreetmap.org/way/1021680223,,
+gnu,94,학생회관 남측 별동,584,,#959e90,지도 윤곽 · 외관 추정,brick (추정),wide (추정),https://www.openstreetmap.org/way/1021680224,,
+gnu,95,이름 미등록 건물 96,489,,#a5a69e,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/1021680227,,
+gnu,96,온실 96,1170,,#a5aaa3,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680228,,
+gnu,97,온실 97,2420,,#959e96,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680229,,
+gnu,98,온실 98,1174,,#b4b4aa,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680230,,
+gnu,99,온실 99,1172,,#959e90,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680231,,
+gnu,100,온실 100,1172,,#a5a69e,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680232,,
+gnu,101,온실 101,594,,#a5aaa3,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680233,,
+gnu,102,온실 102,171,,#959e96,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680234,,
+gnu,103,온실 103,220,,#b4b4aa,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680235,,
+gnu,104,온실 104,221,,#959e90,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680236,,
+gnu,105,온실 105,131,,#a5a69e,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680237,,
+gnu,106,온실 106,221,,#a5aaa3,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680238,,
+gnu,107,온실 107,223,,#959e96,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680239,,
+gnu,108,이름 미등록 건물 109,600,,#b4b4aa,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/1021680244,,
+gnu,109,이름 미등록 건물 110,202,,#959e90,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1021680245,,
+gnu,110,이름 미등록 건물 111,360,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1021680246,,
+gnu,111,온실 111,111,,#a5aaa3,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680250,,
+gnu,112,온실 112,111,,#959e96,지도 윤곽 · 외관 추정,clear (추정),cw (추정),https://www.openstreetmap.org/way/1021680251,,
+gnu,113,이름 미등록 건물 114,329,,#b4b4aa,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1022229005,,
+gnu,114,이름 미등록 건물 115,698,,#959e90,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/1022229006,,
+gnu,115,이름 미등록 건물 116,119,,#a5a69e,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1022272657,,
+gnu,116,이름 미등록 건물 117,111,,#a5aaa3,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1022272658,,
+gnu,117,학생생활관 - 제2BTL생활관(11동) (74),463,,#959e96,공식 사진 참고,white,dorm,https://www.gnu.ac.kr/upload//campus/img_965b2abc-fdd3-4839-b6f7-e65dccee15991667882286750.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_965b2abc-fdd3-4839-b6f7-e65dccee15991667882286750.jpg,수직으로 정렬된 작은 창과 상부 동 번호 · 가려진 면과 세부 치수 추정
+gnu,118,이름 미등록 건물 119,121,,#b4b4aa,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1040566551,,
+gnu,119,법학관 (251),1148,,#959e90,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_45d72002-710d-4309-8a66-df6676ff300a1675164593172.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_45d72002-710d-4309-8a66-df6676ff300a1675164593172.jpg,적벽돌과 기둥 사이의 열린 입구 · 가려진 면과 세부 치수 추정
+gnu,120,인문2호관 (102),1344,,#a5a69e,공식 사진 참고,brick,bays,https://www.gnu.ac.kr/upload//campus/img_2ad1e6f3-d14d-445a-ae1b-d1daf0484c8d1671064744197.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_2ad1e6f3-d14d-445a-ae1b-d1daf0484c8d1671064744197.jpg,붉은 벽돌과 백색 현관 · 가려진 면과 세부 치수 추정
+gnu,121,이름 미등록 건물 122,146,,#a5aaa3,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1040566589,,
+gnu,122,이름 미등록 건물 123,299,,#959e96,지도 윤곽 · 외관 추정,gray (추정),panel (추정),https://www.openstreetmap.org/way/1040566605,,
+gnu,123,학생생활관 - 제2BTL생활관(10동) (73),1241,,#b4b4aa,공식 사진 참고,white,dorm,https://www.gnu.ac.kr/upload//campus/img_5a3b0cc5-82cc-47e9-b6c9-184726b0ede51667882272088.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_5a3b0cc5-82cc-47e9-b6c9-184726b0ede51667882272088.jpg,수직으로 정렬된 작은 창과 상부 동 번호 · 가려진 면과 세부 치수 추정
+gnu,124,경상국립대 행복주택,1156,13,#959e90,지도 윤곽 · 외관 추정,white (추정),dorm (추정),https://www.openstreetmap.org/way/1412483768,,
+gnu,125,부설중학교 (81),2585,,#a5a69e,공식 사진 참고,white,wide,https://www.gnu.ac.kr/upload//campus/img_4df8f44d-b4ea-4345-a893-ace3900d07201675164527752.jpg,경상국립대 캠퍼스맵 https://www.gnu.ac.kr/upload//campus/img_4df8f44d-b4ea-4345-a893-ace3900d07201675164527752.jpg,"밝은 외벽과 하늘색 기둥, 적색 현관탑 · 가려진 면과 세부 치수 추정"
+gnu,126,부설고등학교 (82),2668,,#a5aaa3,지도 윤곽 · 외관 추정,white (추정),wide (추정),https://www.openstreetmap.org/way/1560648071,,
+gnu,127,이름 미등록 건물 128,744,,#959e96,지도 윤곽 · 외관 추정,brick (추정),panel (추정),https://www.openstreetmap.org/way/1560648072,,
 inu,0,강당 및 공연장 (23),5175,2,#a5a48d,공식 사진 참고,white,hall,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1689138615801100.png,,
 inu,1,게스트하우스 (10),788,5,#959480,공식 사진 참고,beige,bays,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1689137563199100.png,,
 inu,2,공과대학 (08),6716,5,#9c9b85,공식 사진 참고,stone,tower,https://www.inu.ac.kr/sites/inu/atchmnfl/campusMap/temp_1690763740267100.jpg,,
@@ -1156,6 +1340,31 @@ pnu,84,이름 미등록 건물 85,929,,#7d7e6c,로드뷰 육안 참고,white,cur
 pnu,85,이름 미등록 건물 86,189,,#896d5e,로드뷰 가림,gray (추정),bays (추정),https://map.kakao.com/?panoid=1202693745&pan=239.7&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=973802.0&urlY=487752.0,,
 pnu,86,이름 미등록 건물 87,97,,#cbcdb7,로드뷰 육안 참고,terra,low,https://map.kakao.com/?panoid=1202693902&pan=260.7&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=972803.0&urlY=488614.0,,
 pnu,87,이름 미등록 건물 88,945,,#8d9488,로드뷰 육안 참고,white,cap,https://map.kakao.com/?panoid=1202693889&pan=36.1&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=972780.0&urlY=488467.0,,
+samcheok,0,대학본부,724,,#739b87,공식 사진 참고,gray,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=18761527.jpg&path=/extn/bldng/,,
+samcheok,1,삼척도서관,1429,,#739b87,공식 사진 참고,stone,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=665655246.jpg&path=/extn/bldng/,,
+samcheok,2,조형관,1637,,#739b87,공식 사진 참고,white,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=35339405.jpg&path=/extn/bldng/,,
+samcheok,3,두타관,430,,#75a28b,공식 사진 참고,paint,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=138394996.jpg&path=/extn/bldng/,,
+samcheok,4,해솔관,1262,,#75a28b,공식 사진 참고,white,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=95263122.jpg&path=/extn/bldng/,,
+samcheok,5,전산정보원,644,,#a7a49c,공식 사진 참고,cream,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=130104748.jpg&path=/extn/bldng/,,
+samcheok,6,강의동,2650,,#a7a49c,공식 사진 참고,white,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=282737963.jpg&path=/extn/bldng/,,
+samcheok,7,제3공학관,2219,,#8a998f,공식 사진 참고,ochreBrick,wide,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=462613607.jpg&path=/extn/bldng/,,
+samcheok,8,언장관,1290,,#9ea6a2,공식 사진 참고,tan,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=256473773.jpg&path=/extn/bldng/,,
+samcheok,9,제4공학관,2239,,#9ea6a2,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=331224953.jpg&path=/extn/bldng/,,
+samcheok,10,인문사회과학관,1260,,#9ea6a2,공식 사진 참고,stone,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=109644972.jpg&path=/extn/bldng/,,
+samcheok,11,제5공학관,2423,,#8a998f,공식 사진 참고,stone,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=47512087.jpg&path=/extn/bldng/,,
+samcheok,12,공동실험실습관,1327,,#9ea6a2,공식 사진 참고,granite,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=209978936.jpg&path=/extn/bldng/,,
+samcheok,13,자원과동,446,,#739b87,윤곽 대조,gray (추정),bays (추정),,,
+samcheok,14,제2공학관,1779,,#8a998f,공식 사진 참고,brick,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=75799698.jpg&path=/extn/bldng/,,
+samcheok,15,제1공학관,1788,,#739b87,공식 사진 참고,ochreBrick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=151049433.jpg&path=/extn/bldng/,,
+samcheok,16,우편취급국,537,,#8a998f,윤곽 대조,brick (추정),bays (추정),,,
+samcheok,17,학생회관,1528,,#739b87,공식 사진 참고,russet,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=166545844.jpg&path=/extn/bldng/,,
+samcheok,18,생활체육관,391,,#405b74,공식 사진 참고,white,hall,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=52321467.jpg&path=/extn/bldng/,,
+samcheok,19,체육관,1240,,#405b74,공식 사진 참고,russet,hall,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=311136464.jpg&path=/extn/bldng/,,
+samcheok,20,제2학생회관,762,,#739b87,공식 사진 참고,brick,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=66183592.jpg&path=/extn/bldng/,,
+samcheok,21,이름 미등록 건물 22,115,,#75a28b,윤곽 대조,gray (추정),panel (추정),,,
+samcheok,22,창업보육센터,441,,#75a28b,공식 사진 참고,terra,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=490729739.jpg&path=/extn/bldng/,,
+samcheok,23,그린에너지 연구관,1963,,#8a998f,공식 사진 참고,sky,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=20260313015346887.jpg&path=/extn/bldng/,,
+samcheok,24,복합스포츠센터,3418,,#8a998f,윤곽 대조,azure (추정),cwband (추정),,,
 seoultech,0,100주년기념관,3046,4,#ced0c2,네이버 거리뷰 참고,azure,cw,https://map.kakao.com/?panoid=1211957432&pan=182.2&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=517326.0&urlY=1147668.0,"네이버 거리뷰 2026년 05월 https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EA%B3%BC%ED%95%99%EA%B8%B0%EC%88%A0%EB%8C%80%ED%95%99%EA%B5%90%20100%EC%A3%BC%EB%85%84%EA%B8%B0%EB%85%90%EA%B4%80?c=15.00,0,0,0,adh&p=azzqUz6JiWIiER7ZDmteHw,-172,10,80,Float","수목에 가렸던 북쪽 석판 기단, 환기 그릴과 반사 유리"
 seoultech,1,KB학사,1011,,#dbdbdb,로드뷰 육안 참고,white,balcony,https://map.kakao.com/?panoid=1211957574&pan=20.7&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=516776.0&urlY=1148923.0,,
 seoultech,2,SeoulTech인재원,246,,#414141,외관 사진 참고,wtile,portal,https://map.kakao.com/?panoid=1211957952&pan=322.2&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=517694.0&urlY=1148831.0,외관 사진 검색 https://search.naver.com/search.naver?where=image&query=%EC%84%9C%EC%9A%B8%EA%B3%BC%EA%B8%B0%EB%8C%80%20%EC%9D%B8%EC%9E%AC%EC%9B%90%20%EA%B1%B4%EB%AC%BC%20%EC%A0%84%EA%B2%BD,"개원 뒤 사진의 47 표기와 파란 사각 틀, 벽걸이 실외기와 유리 계단실. 출입면 방향은 추정"
@@ -1196,3 +1405,21 @@ seoultech,36,테크노큐브,1588,14,#c4c7b6,로드뷰 육안 참고,gray,band,h
 seoultech,37,프론티어관,1780,10,#d6d5c7,로드뷰 육안 참고,blue,band,https://map.kakao.com/?panoid=1211957670&pan=288.5&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=516918.0&urlY=1147680.0,,
 seoultech,38,혜성관,2085,5,#b4b9a8,로드뷰 육안 참고,white,balcony,https://map.kakao.com/?panoid=1211957973&pan=5.7&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=518064.0&urlY=1147719.0,,
 seoultech,39,이름 미등록 건물 40,385,4,#8a9689,로드뷰 육안 참고,beige,portal,https://map.kakao.com/?panoid=1211958021&pan=88.5&zoom=0&map_type=TYPE_MAP&map_attribute=ROADVIEW&urlX=517721.0&urlY=1147494.0,,
+wonju,0,대학본부,2233,5,#75a28b,공식 사진 참고,ochreBrick,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645495585974100.png&path=/extn/bldng/,,
+wonju,1,도서관,1132,,#645459,공식 사진 참고,brick,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645495339481100.png&path=/extn/bldng/,,
+wonju,2,산학2호관,1030,,#75a28b,공식 사진 참고,cream,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496390100100.png&path=/extn/bldng/,,
+wonju,3,보건복지대학1호관,1167,,#9ea6a2,공식 사진 참고,granite,grid,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496420585100.png&path=/extn/bldng/,,
+wonju,4,예솔관,604,,#75a28b,공식 사진 참고,brick,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645497035317100.png&path=/extn/bldng/,,
+wonju,5,산학1호관,363,,#8a998f,윤곽 대조,cream (추정),bays (추정),,,
+wonju,6,파워플랜트,137,,#75a28b,윤곽 대조,gray (추정),sparse (추정),,,
+wonju,7,보건복지대학2호관,637,,#a7a49c,공식 사진 참고,cocoa,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496499799100.png&path=/extn/bldng/,,
+wonju,8,과학기술대학1호관,2165,,#8a998f,공식 사진 참고,brick,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496997488100.png&path=/extn/bldng/,,
+wonju,9,과학기술대학3호관,861,,#75a28b,공식 사진 참고,white,bays,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645500177525100.png&path=/extn/bldng/,,
+wonju,10,보건복지대학3호관,2045,,#a7a49c,윤곽 대조,gray (추정),bays (추정),,,
+wonju,11,과학기술대학2호관,1379,,#9ea6a2,공식 사진 참고,sky,cwband,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496934879100.png&path=/extn/bldng/,,
+wonju,12,청송관,1418,,#9ea6a2,공식 사진 참고,white,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645495364640100.png&path=/extn/bldng/,,
+wonju,13,해솔관,450,5,#a7a49c,윤곽 대조,terra (추정),dorm (추정),,,
+wonju,14,해솔관,448,5,#75a28b,공식 사진 참고,terra,dorm,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645495383693100.png&path=/extn/bldng/,,
+wonju,15,학생복지관,3090,,#75a28b,공식 사진 참고,white,band,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645496975539100.png&path=/extn/bldng/,,
+wonju,16,부설유치원,963,,#9ea6a2,공식 사진 참고,cyellow,panel,https://www.kangwon.ac.kr/neibis/cmmn/imgfile.do?dn=temp_1645500207768100.png&path=/extn/bldng/,,
+wonju,17,체육관,2605,,#739b87,윤곽 대조,white (추정),hall (추정),,,

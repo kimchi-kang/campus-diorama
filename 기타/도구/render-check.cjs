@@ -10,7 +10,7 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  if(!/^[a-z]+$/.test(code)||!ids.length||ids.some(n=>!/^\d+$/.test(n)))throw Error('예시: node 기타/도구/render-check.cjs inu:5:7')
  const folder=require('../자료/학교.json')[code];if(!folder)throw Error('학교 코드 확인 '+code)
  const out=__dirname+'/../../학교별/'+folder+'/대조자료/render/';fs.mkdirSync(out,{recursive:true})
- await page.goto(path(__dirname+'/../앱/index.html').href+'#'+code+'/b'+ids[0])
+ await page.goto(path(require('./build-paths.cjs').indexFile(code)).href+'#'+code+'/b'+ids[0])
  await page.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live,null,{timeout:55000})
  for(let n of ids){
  let i=parseInt(n)

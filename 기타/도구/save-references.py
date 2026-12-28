@@ -3,6 +3,8 @@ import csv, json, os, re
 from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parents[2])
+from work import global_guard
+guard = global_guard()
 folder = Path('기타/대조자료')
 schools = json.loads(Path('기타/자료/학교.json').read_text())
 

@@ -7,12 +7,28 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  let failures=[]
  page.on('pageerror',e=>failures.push(e.message))
  page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(-150))})
- const root=require('path').join(__dirname,'../앱/'),shots=require('path').join(__dirname,'../검사화면/');fs.mkdirSync(shots,{recursive:true})
+ const {appDir,session}=require('./build-paths.cjs')
+ const codes=process.argv.slice(2)
+ if(codes.length>1&&codes.some(session))throw Error('병렬 검사는 학교별로 따로 실행하세요.')
+ const root=appDir(codes[0])+'/',shots=codes[0]&&session(codes[0])?root+'검사화면/':require('path').join(__dirname,'../검사화면/')
+ fs.mkdirSync(shots,{recursive:true})
  await page.goto(path(root+'buildings.html').href)
  const count=await page.locator('tbody tr').count()
  const cnue=await page.locator('tbody tr a[href^="index.html#cnue/b"]').count()
- if(count-cnue!==1177||cnue!==20)failures.push('ledger '+count+' cnue '+cnue)
- for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22,cnue:0})){
+ const gnu=await page.locator('tbody tr a[href^="index.html#gnu/b"]').count()
+ const expected=require(session(codes[0]||'gnu')&&codes[0]!=='gnu'?'../병렬/기준/gnu.json':'../../학교별/경상대/gnu.json').buildings.length
+ const snapshot=codes.length&&session(codes[0])
+ let added=0
+ for(const code of ['gangneung','wonju','samcheok','dogye']){
+  const links=await page.locator('tbody tr a[href^="index.html#'+code+'/b"]').evaluateAll(a=>a.map(n=>n.getAttribute('href')))
+  const folder=require('../자료/학교.json')[code]
+  const file=snapshot&&code!==codes[0]?require('path').join(__dirname,'../병렬/기준',code+'.json'):require('path').join(__dirname,'../../학교별',folder,code+'.json')
+  const rows=JSON.parse(fs.readFileSync(file,'utf8')).buildings
+  if(!rows.length||links.length!==rows.length||links.some((href,i)=>href!=='index.html#'+code+'/b'+i))failures.push('ledger '+code)
+  added+=links.length
+ }
+ if(count-cnue-gnu-added!==1177||cnue!==20||gnu!==expected)failures.push('ledger '+count+' cnue '+cnue+' gnu '+gnu)
+ for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22,cnue:0,gangneung:0,wonju:0,samcheok:0,dogye:0,...(expected?{gnu:0}:{})})){
  // 학교를 인수로 주면 그 학교만 검사한다. 여러 개를 동시에 실행할 수 있다.
  if(process.argv.length>2&&!process.argv.includes(id))continue
  await page.goto(path(root+'index.html').href+'#'+id+'/b'+num,{timeout:25000})

@@ -64,6 +64,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 
 @media(pointer:coarse){body.walk #stick{display:grid}}
 @media(max-width:1080px){#credits #more{display:none}}
+@media(min-width:821px) and (max-width:1100px){.plate{left:7px;bottom:7px;gap:6px;padding:8px;max-width:calc(100% - 14px)}.plate b{font-size:15px}}
 @media(max-width:820px){
 #home header{padding:18px 16px 14px}#home header p{text-align:left;font-size:14px}#schools{overflow:auto;display:block}.row{display:block}.tile{height:158px;margin-bottom:3px}.tile img{object-position:50% 52%}.plate small{font-size:13px}.tile .plate .main{display:inline-flex;min-height:44px;padding:0 14px}
 #bar{top:10px;left:10px;width:calc(100vw - 20px)}#menuOpen{padding:0 8px 0 14px;font-size:16px}
@@ -77,7 +78,7 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 @media(max-height:520px){#track{height:120px}#track #near{display:none}#north{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#load i::after{animation-duration:3s}}
 </style></head><body>
-<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p>국립대 11곳을 하늘에서 내려다보고 직접 걸어 보는 3D 모형<br>대학 공식 자료가 아닌 개인 작업입니다 · <a href="buildings.html">건물별 사진 대조 기록</a> · 지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></header><div id="schools"></div></main>
+<main id="home" hidden><header><h1>캠퍼스 디오라마</h1><p><span id="campusCount"></span>를 하늘에서 내려다보고 직접 걸어 보는 3D 모형<br>대학 공식 자료가 아닌 개인 작업입니다 · <a href="buildings.html">건물별 사진 대조 기록</a> · 지도 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p></header><div id="schools"></div></main>
 <div id="load" hidden><div><b id="loadName"></b><span>건물과 지형을 세우는 중입니다</span><i></i></div></div>
 <div id="campus" hidden>
 <div id="bar"><div class="panel"><button id="menuOpen" aria-haspopup="true" aria-expanded="false"><span id="sName"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><label><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="find" type="text" role="combobox" aria-expanded="false" aria-controls="results" aria-label="건물 찾기" placeholder="건물 찾기" autocomplete="off" spellcheck="false"></label></div><div id="menu" class="panel drop" hidden></div><div id="results" class="panel drop" role="listbox" hidden></div></div>
@@ -105,11 +106,13 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 (()=>{
 const LIST=/*LIST*/[],$=id=>document.getElementById(id),by=code=>LIST.find(s=>s.code===code)
 const current=()=>by(location.hash.slice(1).split('/')[0])
+$('campusCount').textContent='국립대 '+new Set(LIST.map(s=>s.name)).size+'곳의 '+LIST.length+'개 캠퍼스'
+const label=s=>s.name==='강원대학교'?'강원대 '+s.campus:s.name
 let booted=null
 const src=id=>$(id).textContent
 function run(text){const s=document.createElement('script');s.textContent=text;document.body.append(s)}
 function boot(s){
- booted=s;$('sName').textContent=s.name;document.querySelectorAll('#menu button').forEach((b,i)=>b.setAttribute('aria-current',LIST[i]===s));$('home').hidden=true;$('loadName').textContent=s.name;if(s.image)$('load').style.backgroundImage='url('+s.image+')';$('load').hidden=false;document.title=s.name+' · 캠퍼스 디오라마';document.body.classList.add('in')
+ booted=s;$('sName').textContent=label(s);document.querySelectorAll('#menu button').forEach((b,i)=>b.setAttribute('aria-current',LIST[i]===s));$('home').hidden=true;$('loadName').textContent=label(s);if(s.image)$('load').style.backgroundImage='url('+s.image+')';$('load').hidden=false;document.title=label(s)+' · 캠퍼스 디오라마';document.body.classList.add('in')
  const go=()=>{
  try{
  run(src('lib-three'));window.CAMPUS=JSON.parse(src('data-'+s.code));$('campus').hidden=false
@@ -135,9 +138,9 @@ LIST.forEach((s,i)=>{
  if(i%Math.ceil(LIST.length/Math.ceil(LIST.length/5))===0){row=make('div','row');$('schools').append(row)}
  const tile=make('div','tile'),enter=make('button','enter'),plate=make('div','plate'),text=make('div'),walk=make('button','main','걷기')
  if(s.image){const img=new Image();img.src=s.image;img.alt='';tile.append(img)}
- enter.setAttribute('aria-label',s.name+' 열기');enter.onclick=()=>open(s.code);walk.setAttribute('aria-label',s.name+' 본부 앞에서 걷기');walk.onclick=()=>open(s.code,'walk')
- text.append(make('b','',s.name),make('small','',s.campus+' · '+s.count+'동'));plate.append(text,walk);tile.append(enter,plate);tile.onpointerenter=()=>widen(tile);tile.addEventListener('focusin',()=>widen(tile));tile.dataset.code=s.code;row.append(tile)
- const m=make('button','',s.name);m.append(make('small','',s.campus));m.setAttribute('aria-current',s===current());m.onclick=()=>s===booted?menu(false):open(s.code);$('menu').append(m)
+ enter.setAttribute('aria-label',label(s)+' 열기');enter.onclick=()=>open(s.code);walk.setAttribute('aria-label',label(s)+' 본부 앞에서 걷기');walk.onclick=()=>open(s.code,'walk')
+ text.append(make('b','',label(s)),make('small','',(s.name==='강원대학교'?'':s.campus+' · ')+s.count+'동'));plate.append(text,walk);tile.append(enter,plate);tile.onpointerenter=()=>widen(tile);tile.addEventListener('focusin',()=>widen(tile));tile.dataset.code=s.code;row.append(tile)
+ const m=make('button','',s.name);m.append(make('small','',s.campus+(s.name==='강원대학교'?'캠퍼스':'')));m.setAttribute('aria-current',s===current());m.onclick=()=>s===booted?menu(false):open(s.code);$('menu').append(m)
 })
 $('menu').append(document.createElement('hr'));{const m=document.createElement('button');m.textContent='첫 화면으로';m.onclick=()=>open('');$('menu').append(m)}
 const menu=v=>{$('menu').hidden=!v;$('menuOpen').setAttribute('aria-expanded',v)}

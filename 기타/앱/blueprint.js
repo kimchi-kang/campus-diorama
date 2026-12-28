@@ -364,3 +364,39 @@ Object.assign(kit,{
  // 콘크리트 급수탑: 위로 벌어진 버섯 모양
  watertower:(k,H=24,R=9)=>{const [x,z]=k.mid,pts=[[2.4,0],[2.2,H*.45],[2.5,H*.55],[4,H*.66],[R*.8,H*.8],[R,H*.86],[R,H*.94],[R*.5,H],[0,H+.4]].map(q=>new T.Vector2(q[0],q[1]));k.mass(kit.shrink(k.p,.34),0,3,'conc/blank',{cope:null});kit.put(x,k.y0-.3,z,new T.LatheGeometry(pts,32),0xc9c5ba);for(let i=0;i<32;i++){const a=i/32*Math.PI*2;beam([x+Math.cos(a)*2.6,k.y0+H*.56,z+Math.sin(a)*2.6],[x+Math.cos(a)*R*.99,k.y0+H*.85,z+Math.sin(a)*R*.99],.09,0xaaa69b)}k.enter(0,0,0,{path:2})}
 })
+
+// 캠퍼스별로 고른 출입면과 사진 대조표로 기본 동을 짓는다.
+// 본부와 도서관 등은 학교별 설계에서 다시 지정한다.
+function campusBlocks(fronts){
+ const stone=0xd2d1cb
+ fronts.forEach((j,i)=>{
+  const spec=D.comparison[i]
+  designs[i]=k=>{
+   const {mat,form,h:n}=spec,roof=parseInt(spec.roof.slice(1),16)
+   const story=form==='hall'?5.8:form==='dorm'||form==='balcony'?3.24:3.86
+   const height=n*story,W=kit.E(k,j)
+   const faces={all:mat+'/'+form+'/'+story}
+   if(n>2&&W>12&&form!=='cwband')faces[j]=[[story,'granite/shop/'+story],[height,faces.all]]
+   k.mass(k.p,0,height,faces,{roof,holes:D.buildings[i][3]})
+   if(W>9&&n>1){
+    const width=Math.min(5,W*.42)
+    real.curtain(real.frame(k.edge(j),k.y0),-width,width,[[.1,2.8,0],[2.8,story,2]],{o:.13,pitch:1.23,seed:i})
+    real.soft(real.frame(k.edge(j),k.y0),-width,width,3.25,2.68,.23,.36)
+    if(n>2&&form==='band')for(let f=1;f<n;f++)k.box(j,0,.05,f*story-.15,2*W,.22,.45,stone)
+   }
+   k.door(j,0,.08,{w:Math.min(3.7,W*1.45),canopy:W>6?2.4:1.2,path:3.3})
+  }
+ })
+}
+// 주요 입면은 석재판에 창을 파고 안쪽 유리와 창틀을 따로 둔다.
+function campusFront(k,j,n,columns,skin,{story=3.95,ratio=.68,sill=.95,high=2.1}={}){
+ const e=k.edge(j),W=e.L*.5,F=real.frame(e,k.y0),holes=[],bay=(e.L-.86)/columns
+ for(let f=0;f<n;f++)for(let i=0;i<columns;i++){
+  const m=-W+.43+bay*(i+.5),a=f*story+sill
+  if(f===0&&Math.abs(m)<3.1)continue
+  holes.push([m-bay*ratio/2,m+bay*ratio/2,a,a+high,[a+high*.69]])
+ }
+ real.wall(F,-W,W,-.6,n*story,holes,{o:.43,depth:.46,skin:real.granite(skin),floor:story})
+ for(const [a,b,y,t]of holes)real.bar(F,(a+b)/2,.19,y,.065,t-y,.13,0x535e62)
+ real.soft(F,-W,W,.05,.65,.46,.38)
+}
