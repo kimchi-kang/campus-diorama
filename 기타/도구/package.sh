@@ -5,4 +5,5 @@ if [ -z "${CAMPUS_PACKAGE_ROOT:-}" ]; then exec python3 기타/도구/work.py pa
 for f in 기타/앱/*.js 기타/도구/*.cjs 기타/도구/*.mjs 학교별/*/*.js; do node --check "$f"; done
 python3 -B 기타/도구/apply-facades.py --csv-only
 node 기타/도구/atlas.mjs
+node 기타/도구/campus-check.cjs
 python3 -B 기타/도구/bundle.py zip

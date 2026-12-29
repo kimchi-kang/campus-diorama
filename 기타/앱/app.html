@@ -10,7 +10,7 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;background:var(--flag);color:#fff;font-weight:700;white-space:nowrap}.main:hover{background:#b9154c}
 
 /* 첫 화면: 왼쪽은 학교 이름만 늘어놓고, 가리킨 학교의 모형 한 장만 오른쪽에 크게 보인다 */
-#home{--row:clamp(34px,calc((100vh - 278px)/17),46px);position:fixed;inset:0;z-index:5;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(320px,25vw) minmax(0,1fr);background:#fff}
+#home{--row:clamp(34px,calc((100vh - 278px)/var(--rows)),46px);position:fixed;inset:0;z-index:5;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(320px,25vw) minmax(0,1fr);background:#fff}
 #home header{padding:30px 32px 18px}
 #home h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:-.05em;font-weight:800}
 #home header p{margin:8px 0 0;color:var(--soft);word-break:keep-all}
@@ -113,20 +113,28 @@ kbd{display:inline-block;min-width:25px;padding:0 6px;border:1px solid #aeb4b0;b
 (()=>{
 const LIST=/*LIST*/[].sort((a,b)=>a.name.localeCompare(b.name,'ko')),$=id=>document.getElementById(id),by=code=>LIST.find(s=>s.code===code)
 const current=()=>by(location.hash.slice(1).split('/')[0])
-$('campusCount').textContent='국립대 '+new Set(LIST.map(s=>s.name)).size+'곳의 '+LIST.length+'개 캠퍼스'
-const label=s=>s.name==='강원대학교'?'강원대 '+s.campus:s.name
+$('campusCount').textContent='대학교 '+new Set(LIST.map(s=>s.name)).size+'곳의 '+LIST.length+'개 캠퍼스'
+const families=new Set(LIST.filter((s,i)=>s.name===LIST[i-1]?.name).map(s=>s.name))
+$('home').style.setProperty('--rows',LIST.length+families.size)
+const label=s=>families.has(s.name)?s.name.replace(/대학교$/,'대')+' '+s.campus:s.name
 let booted=null
-const src=id=>$(id).textContent
+// 빌드 때 gzip으로 줄인 글자 자료를 푼다.
+const src=async id=>{
+ if(typeof DecompressionStream!=='function')throw Error('old-browser')
+ const raw=Uint8Array.from(atob($(id).textContent),c=>c.charCodeAt(0))
+ return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+}
 function run(text){const s=document.createElement('script');s.textContent=text;document.body.append(s)}
 function boot(s){
  booted=s;$('sName').textContent=label(s);document.querySelectorAll('#menu button').forEach((b,i)=>b.setAttribute('aria-current',LIST[i]===s));$('home').hidden=true;$('loadName').textContent=label(s);if(s.image)$('load').style.backgroundImage='url('+s.image+')';$('load').hidden=false;document.title=label(s)+' · 캠퍼스 디오라마';document.body.classList.add('in')
- const go=()=>{
+ const go=async()=>{
  try{
- run(src('lib-three'));window.CAMPUS=JSON.parse(src('data-'+s.code));$('campus').hidden=false
- run(src('engine').replace('/*DESIGNS*/',()=>$('design-'+s.code)?src('design-'+s.code):''))
+ const [three,data,engine,design]=await Promise.all([src('lib-three'),src('data-'+s.code),src('engine'),$('design-'+s.code)?src('design-'+s.code):''])
+ run(three);window.CAMPUS=JSON.parse(data);$('campus').hidden=false
+ run(engine.replace('/*DESIGNS*/',()=>design))
  if(typeof draw!=='function')throw Error('engine')
  $('load').classList.add('off');setTimeout(()=>$('load').hidden=true,450)
- }catch(e){console.error(e);$('load').innerHTML='<div><b>3D 화면을 열지 못했습니다</b><span>브라우저에서 하드웨어 가속(WebGL)이 켜져 있는지 확인한 뒤 새로 고침해 주세요.</span></div>'}
+ }catch(e){console.error(e);$('load').innerHTML='<div><b>3D 화면을 열지 못했습니다</b><span>'+(e.message==='old-browser'?'브라우저가 오래되어 열 수 없습니다. 최신 버전으로 업데이트해 주세요.':'브라우저에서 하드웨어 가속(WebGL)이 켜져 있는지 확인한 뒤 새로 고침해 주세요.')+'</span></div>'}
  }
  requestAnimationFrame(()=>setTimeout(go,30))
 }
@@ -139,7 +147,7 @@ function open(code,rest=''){
 addEventListener('popstate',()=>{const s=current();if(s!==booted)location.reload()})
 addEventListener('hashchange',()=>{if(current()!==booted||booted)location.reload()})
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n}
-const about=s=>(label(s)===s.name?s.campus+', ':'')+'건물 '+s.count+'동'
+const about=s=>(label(s)===s.name?s.campus+', ':'')+'건물 '+s.count+'동'+(s.code==='korea'?' · 미검수 포함':'')
 // 목록에서 가리킨 학교를 큰 그림에 띄운다.
 const show=s=>{
  document.querySelectorAll('.tile').forEach(q=>q.classList.toggle('on',q.dataset.code===s.code))
@@ -149,14 +157,14 @@ const show=s=>{
 }
 LIST.forEach((s,i)=>{
  // 캠퍼스가 여럿인 대학은 이름을 한 번만 적고 아래에 캠퍼스를 묶는다.
- const many=LIST.filter(q=>q.name===s.name).length>1
+ const many=families.has(s.name)
  if(many&&LIST[i-1]?.name!==s.name)$('schools').append(make('div','family',s.name))
  const tile=make('div','tile'+(many?' sub':'')),enter=make('button','enter'),text=make('span'),walk=make('button','main','걷기')
  if(s.image){const img=new Image();img.loading='lazy';img.decoding='async';img.alt='';img.src=s.image;enter.append(img)}
  enter.setAttribute('aria-label',label(s)+' 열기');enter.onclick=()=>open(s.code);walk.setAttribute('aria-label',label(s)+' 본부 앞에서 걷기');walk.onclick=()=>open(s.code,'walk')
  const name=make('b','',many?s.campus:s.name);if(many)name.prepend(make('i','',label(s).slice(0,-s.campus.length)))
  text.append(name,make('small','',about(s)));enter.append(text);tile.append(enter,walk);tile.onpointerenter=()=>show(s);tile.addEventListener('focusin',()=>show(s));tile.dataset.code=s.code;$('schools').append(tile)
- const m=make('button','',s.name);m.append(make('small','',s.campus+(s.name==='강원대학교'?'캠퍼스':'')));m.setAttribute('aria-current',s===current());m.onclick=()=>s===booted?menu(false):open(s.code);$('menu').append(m)
+ const m=make('button','',s.name);m.append(make('small','',s.campus+(many?'캠퍼스':'')));m.setAttribute('aria-current',s===current());m.onclick=()=>s===booted?menu(false):open(s.code);$('menu').append(m)
 })
 $('menu').append(document.createElement('hr'));{const m=document.createElement('button');m.textContent='첫 화면으로';m.onclick=()=>open('');$('menu').append(m)}
 const menu=v=>{$('menu').hidden=!v;$('menuOpen').setAttribute('aria-expanded',v)}

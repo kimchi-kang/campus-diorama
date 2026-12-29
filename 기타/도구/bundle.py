@@ -28,6 +28,7 @@ if where:
         shutil.copyfile(APP / name, where / name)
     print('공개용 파일', len(files) + 2)
 else:
+    files += sorted(Path('기타/도구/검사').glob('*.test.cjs'))
     files += [APP / n for n in BUILT] + [Path('기타/README.md')] + sorted(Path('전체지침').glob('*.md')) + sorted(Path('학교별').glob('*/이어서하기.md'))
     with tempfile.TemporaryDirectory(dir='기타') as t:
         made = Path(t, f'Campus-{sum(p.suffix == ".jpg" for p in files)}.zip')

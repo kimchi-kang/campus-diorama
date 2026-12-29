@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('url').pathToFileURL
-const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const {launchBrowser}=require('./browser.cjs')
 ;(async()=>{
- const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']})
+ const browser=await launchBrowser()
  try{
  const page=await browser.newPage({viewport:{width:1152,height:760},locale:'ko-KR'});page.on('pageerror',e=>{console.log('빠른중단',e.message);process.exit(1)})
  let failures=[]
@@ -13,26 +13,22 @@ const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-
  const root=appDir(codes[0])+'/',shots=codes[0]&&session(codes[0])?root+'검사화면/':require('path').join(__dirname,'../검사화면/')
  fs.mkdirSync(shots,{recursive:true})
  await page.goto(path(root+'buildings.html').href)
- const count=await page.locator('tbody tr').count()
- const cnue=await page.locator('tbody tr a[href^="index.html#cnue/b"]').count()
- const gnu=await page.locator('tbody tr a[href^="index.html#gnu/b"]').count()
- const expected=require(session(codes[0]||'gnu')&&codes[0]!=='gnu'?'../병렬/기준/gnu.json':'../../학교별/경상대/gnu.json').buildings.length
- const snapshot=codes.length&&session(codes[0])
- let added=0
- for(const code of ['gangneung','wonju','samcheok','dogye']){
-  const links=await page.locator('tbody tr a[href^="index.html#'+code+'/b"]').evaluateAll(a=>a.map(n=>n.getAttribute('href')))
-  const folder=require('../자료/학교.json')[code]
-  const file=snapshot&&code!==codes[0]?require('path').join(__dirname,'../병렬/기준',code+'.json'):require('path').join(__dirname,'../../학교별',folder,code+'.json')
-  const rows=JSON.parse(fs.readFileSync(file,'utf8')).buildings
-  if(!rows.length||links.length!==rows.length||links.some((href,i)=>href!=='index.html#'+code+'/b'+i))failures.push('ledger '+code)
-  added+=links.length
- }
- if(count-cnue-gnu-added!==1177||cnue!==20||gnu!==expected)failures.push('ledger '+count+' cnue '+cnue+' gnu '+gnu)
- for(let [id,num] of Object.entries({pnu:17,knu:1,inu:2,pknu:3,seoultech:5,cnu:4,jnu:6,cbnu:14,kangwon:4,jbnu:22,cnue:0,gangneung:0,wonju:0,samcheok:0,dogye:0,...(expected?{gnu:0}:{})})){
- // 학교를 인수로 주면 그 학교만 검사한다. 여러 개를 동시에 실행할 수 있다.
- if(process.argv.length>2&&!process.argv.includes(id))continue
+ const {verify,ledger}=require('./campus-check.cjs')
+ const entries=verify(codes[0])
+ const links=await page.locator('tbody tr').evaluateAll(rows=>rows.map(row=>{
+  const a=row.cells[1]?.querySelector('a')
+  return [a?.getAttribute('href'),a?.textContent]
+ }))
+ ledger(entries,links)
+ for(const id of codes.length?codes:entries.keys()){
+ if(!entries.has(id))throw Error('미등록 검사 대상 '+id)
+ const num=entries.get(id).sample
+ await page.goto('about:blank')
  await page.goto(path(root+'index.html').href+'#'+id+'/b'+num,{timeout:25000})
- await page.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live,null,{timeout:25000});await page.waitForTimeout(420)
+ await page.waitForFunction(id=>window.CAMPUS?.id===id&&typeof frame==='function'&&frame.live,id,{timeout:25000});await page.waitForTimeout(420)
+ const roads=await page.evaluate(require('./road-check.cjs').scanRoads)
+ fs.writeFileSync(shots+'roads-'+id+'.json',JSON.stringify(roads))
+ console.log(id,'포장 실측·현장 재확인 후보',roads.summary)
  const result=await page.evaluate(()=>{
  const invalid=targets.filter(t=>!Number.isFinite(t.top+t.entry[0]+t.entry[1])).length
  const invalidGeo=pickables.filter(m=>!m.geometry.attributes.position.array.every(Number.isFinite)).length

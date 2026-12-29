@@ -1,8 +1,24 @@
 // 화면과 조작을 실제 입력으로 시험한다. 사용법: node 기타/도구/ui-check.cjs desk|phone [학교] [캡처 폴더]
-const {chromium}=require(process.env.HOME+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const {launchBrowser}=require('./browser.cjs')
 const [kind='desk',code='inu',out]=process.argv.slice(2),phone=kind==='phone'
+if(!['desk','phone'].includes(kind))throw Error('desk 또는 phone 지정')
+if(code==='--all'){
+ const {spawnSync}=require('node:child_process')
+ const entries=require('./campus-check.cjs').verify()
+ const failed=[]
+ for(const id of entries.keys()){
+  require('./build-paths.cjs').appDir()
+  const args=[__filename,kind,id]
+  if(out)args.push(require('node:path').join(out,id))
+  console.log('화면 검사',kind,id)
+  const result=spawnSync(process.execPath,args,{stdio:'inherit'})
+  if(result.status!==0)failed.push(id)
+ }
+ if(failed.length)throw Error('화면 검사 실패 '+failed.join(', '))
+ process.exit(0)
+}
 ;(async()=>{
-const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--enable-gpu']}),errors=[];let bad=0
+const b=await launchBrowser(),errors=[];let bad=0
 const p=await b.newPage(phone?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1440,height:860}})
 p.on('pageerror',e=>{errors.push(e.message);console.log('오류',e.stack.slice(0,400))});p.on('console',m=>m.type()==='error'&&console.log('콘솔',m.text().slice(0,300)))
 const url=require('url').pathToFileURL(require('./build-paths.cjs').indexFile(code)).href
@@ -13,16 +29,11 @@ const shot=n=>out?p.screenshot({path:`${out}/${kind}-${n}.png`}):0
 const far=(a,b)=>Math.hypot(a.cx-b.cx,a.cz-b.cz)
 await p.goto(url);await p.waitForTimeout(500);await shot('home')
 const cards=await p.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.code))
-const extra=['gangneung','wonju','samcheok','dogye']
-ok('기존 학교 10곳',cards.filter(id=>id!=='cnue'&&id!=='gnu'&&!extra.includes(id)).length===10)
-ok('강원대 다섯 캠퍼스', ['kangwon',...extra].every(id=>cards.filter(c=>c===id).length===1))
-const hasGnu=require(require('./build-paths.cjs').session(code)&&code!=='gnu'?'../병렬/기준/gnu.json':'../../학교별/경상대/gnu.json').buildings.length>0
-const visible=Object.keys(require('../자료/학교.json')).filter(id=>id!=='gnu'||hasGnu)
-ok('등록된 캠퍼스별 카드 한 장',cards.length===visible.length&&visible.every(id=>cards.includes(id)))
-ok('춘천교대 한 곳',await p.locator('.tile[data-code=cnue]').count()===1)
-ok(hasGnu?'경상대 한 곳':'구축 전 경상대 숨김',await p.locator('.tile[data-code=gnu]').count()===Number(hasGnu))
+const registry=require('./campus-check.cjs')
+registry.cards(registry.inventory(code),cards)
+ok('등록된 캠퍼스별 카드 한 장',cards.includes(code))
 if(phone)await p.locator(`[data-code=${code}] .enter`).tap();else await p.locator(`[data-code=${code}] .enter`).click()
-await p.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live&&document.getElementById('load').hidden,null,{timeout:20000});await idle();await shot('sky')
+await p.waitForFunction(code=>window.CAMPUS?.id===code&&typeof frame==='function'&&frame.live&&document.getElementById('load').hidden,code,{timeout:20000});await idle();await shot('sky')
 let a=await st(),c
 const M=p.mouse
 if(!phone){
@@ -50,7 +61,9 @@ if(!phone){
  ;[x,y]=await box('person');await M.move(x,y);await M.down();await M.move(700,470,{steps:8});await p.waitForTimeout(150);await shot('carry');await M.up();await p.waitForTimeout(80);await idle();ok('사람을 끌어 놓으면 걷기',(await st()).walking);await shot('dropped')
  await p.keyboard.press('Escape');await p.waitForTimeout(80);await p.click('#all');await p.waitForTimeout(80);await idle()
  a=await st();await M.dblclick(720,560);await p.waitForTimeout(80);await idle();ok('두 번 클릭으로 내려가기',(await st()).walking,await st())
- await p.keyboard.press('Slash');await p.keyboard.type('도서관');await p.waitForTimeout(150);await shot('search');await p.keyboard.press('Enter');await p.waitForTimeout(80);await idle();ok('검색한 건물 앞에서 걷기',await p.evaluate(()=>walking&&/도서관/.test(targets[selection].title)))
+ const query=await p.evaluate(()=>targets.some(t=>t.title.includes('도서관'))?'도서관':targets.find(t=>t.title.trim())?.title.trim())
+ if(!query)throw Error('검색할 건물이 없음')
+ await p.keyboard.press('Slash');await p.keyboard.type(query);await p.waitForTimeout(150);await shot('search');await p.keyboard.press('Enter');await p.waitForTimeout(80);await idle();ok('검색한 건물 앞에서 걷기',await p.evaluate(q=>walking&&targets[selection]?.title.includes(q),query))
  await p.keyboard.press('Space');await p.waitForTimeout(80);await idle();await p.click('#all');await p.waitForTimeout(80);await idle()
  await p.locator('#labels .key:not([hidden])').first().click();await p.waitForTimeout(80);await idle();ok('이름표를 누르면 설명',await p.locator('#card').isVisible());await shot('card')
  await p.click('#goWalk');await p.waitForTimeout(80);await idle();ok('설명에서 바로 내려가기',(await st()).walking);await shot('front')

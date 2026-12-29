@@ -61,7 +61,7 @@ ledger = []
 for path in (Path('학교별', FOLDERS[c], c + '.json') for c in sorted(FOLDERS)):
     d = json.loads(path.read_text(encoding='utf-8'))
     k = d['id']
-    if not csv_only and k not in ('gangneung','wonju','samcheok','dogye'):
+    if not csv_only and k not in ('gangneung','wonju','samcheok','dogye','korea'):
         if k in UNDERGROUND:
             d['areas'] = [a for a in d['areas'] if a[0] != 'parking' or math.dist((sum(q[0] for q in a[1])/len(a[1]), sum(q[1] for q in a[1])/len(a[1])), UNDERGROUND[k]) > 3]
         d['areas'] = [a for a in d['areas'] if a[2:] != ['satellite']] + EXTRA.get(k, [])

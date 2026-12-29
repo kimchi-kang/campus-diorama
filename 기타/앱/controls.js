@@ -38,6 +38,7 @@ function place(){
 let lastSun=null
 function draw(){
  if(walking&&Math.hypot(sun.target.position.x-cx,sun.target.position.z-cz)>45)updateSun(true)
+ useTiles(walking||zoom>2.2)
  place();if(walking)moveGrass(cx,cz)
  else{
   const moving=frame.live&&(transit||glide||zooming||coast||fingers.size||Math.hypot(...lag.orbit)>.2||Math.hypot(...lag.pan)>.2)
@@ -85,7 +86,7 @@ function view(w){
  // 하늘빛은 환경맵이 맡고, 반구광은 그늘을 조금 밝히는 정도만 쓴다.
  ambient.intensity=w?.42:.62;sun.intensity=w?3.5:3.1
  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=w?1.02:1.12
- updateSun(w)
+ updateSun(w);useTiles(w)
  rotate(false);walking=w;still();transit=zooming=coast=null;drift=0;$('tip').hidden=true;document.body.classList.toggle('walk',w)
  scene.fog=w?new T.FogExp2(0xc6d3da,.0016):null
  hint(w)

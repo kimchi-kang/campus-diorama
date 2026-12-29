@@ -269,3 +269,34 @@ for(const [geo,items] of batch){
  mesh.castShadow=mesh.receiveShadow=true;model.add(mesh)
 }
 batch.clear()
+// 캠퍼스 전체를 덮는 반복 부품을 구역별로 나눠 화면과 그림자 범위 밖의 구역은 그리지 않게 한다. 모양·색·배치는 그대로다.
+// 캠퍼스 전체가 보일 때는 호출 수가 적은 원래 한 덩어리를 쓴다.
+const TILE=200,tiled=[]
+function splitByTile(mesh){
+ const {geometry:g,material,count,instanceMatrix:im,instanceColor:ic}=mesh,cells=new Map()
+ for(let i=0;i<count;i++){
+ const key=Math.floor(im.array[i*16+12]/TILE)+','+Math.floor(im.array[i*16+14]/TILE)
+ if(!cells.has(key))cells.set(key,[]);cells.get(key).push(i)
+ }
+ if(cells.size<2)return mesh
+ const whole=new T.Group(),group=new T.Group()
+ for(const ids of cells.values()){
+ const m=new T.InstancedMesh(g,material,ids.length)
+ if(ic)m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(ids.length*3),3)
+ ids.forEach((i,j)=>{
+ m.instanceMatrix.array.set(im.array.subarray(i*16,i*16+16),j*16)
+ if(ic)m.instanceColor.array.set(ic.array.subarray(i*3,i*3+3),j*3)
+ })
+ m.castShadow=mesh.castShadow;m.receiveShadow=mesh.receiveShadow;m.renderOrder=mesh.renderOrder;m.visible=mesh.visible
+ group.add(m)
+ }
+ mesh.parent.add(whole);whole.add(mesh,group);tiled.push([mesh,group])
+ return whole
+}
+const repeated=[]
+model.traverse(m=>{
+ if(!m.isInstancedMesh||!m.frustumCulled||m.children.length||pickables.includes(m)||m.customDepthMaterial||Object.keys(m.userData).length)return
+ if(m.count*(m.geometry.index||m.geometry.attributes.position).count/3>20000)repeated.push(m)
+})
+for(const m of repeated){m.updateMatrix();if(!m.matrix.equals(new T.Matrix4()))continue;const split=splitByTile(m);if(m===glassMesh)glassMesh=split}
+function useTiles(near){for(const [whole,parts] of tiled){whole.visible=!near;parts.visible=near}}
