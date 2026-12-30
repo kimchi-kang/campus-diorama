@@ -74,7 +74,7 @@ const real={bars:[],panes:null,id:0,
  },
  // 모아 둔 유리와 창틀을 한 번에 올린다
  finish(id){
-  const done=m=>{m.userData.idx=id;m.userData.raised=true;m.castShadow=m.receiveShadow=true;model.add(m);return m}
+  const done=m=>{m.userData.windowPart=m.isInstancedMesh?'frame':'pane';m.userData.idx=id;m.userData.raised=true;m.castShadow=m.receiveShadow=true;model.add(m);return m}
   if(real.bars.length){const m=new T.InstancedMesh(cube,real.metal??=new T.MeshStandardMaterial({roughness:.42,metalness:.35}),real.bars.length),c=new T.Color();real.bars.forEach(([q,k],i)=>{m.setMatrixAt(i,q);m.setColorAt(i,c.set(k))});done(m);real.bars=[]}
   if(real.panes){const q=real.panes,g=new T.BufferGeometry();for(const [n,v,k] of [['position',q.p,3],['normal',q.n,3],['aRoom',q.u,2],['aPane',q.a,4],['aWay',q.b,4]])g.setAttribute(n,new T.Float32BufferAttribute(v,k));pickables.push(done(new T.Mesh(g,real.glass())));real.panes=null}
  },

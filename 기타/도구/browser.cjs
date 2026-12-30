@@ -24,6 +24,15 @@ function options(bundled,env=process.env,platform=process.platform,exists=execut
  if(env.CAMPUS_BROWSER_PATH){
   const file=path.resolve(env.CAMPUS_BROWSER_PATH)
   if(!exists(file))throw Error('CAMPUS_BROWSER_PATH 실행 파일과 권한 확인')
+  // 기본 브라우저 실행기와 Safari 경로(별칭 포함)는 자식 프로세스를 만들기 전에 거부한다.
+  const resolved=fs.existsSync(file)?fs.realpathSync(file):file
+  for(const candidate of [file,resolved]){
+   const name=path.basename(candidate)
+   if(/(?:^|\/)safari(?:\.app| technology preview(?:\.app)?)?(?:\/|$)/i.test(candidate)||
+      /^(open|osascript|xdg-open|safaridriver)$/i.test(name)||
+      (mac&&!/^(Google Chrome( for Testing| Beta| Dev| Canary)?|Chromium|chrome|chrome-headless-shell|headless_shell)$/i.test(name)))
+    throw Error('CAMPUS_BROWSER_PATH는 Chrome·Chromium 실행 파일만 지정하세요. Safari·기본 브라우저 자동 실행 금지')
+  }
   return {...config,executablePath:file}
  }
  if(mac&&exists('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'))return {...config,channel:'chrome'}
@@ -44,7 +53,18 @@ async function launchBrowser(){
  try{return await chromium.launch({...config,env})}
  catch(cause){throw Error('브라우저 실행 실패. 설치와 시스템 라이브러리, 실행 권한을 확인하세요. bash 기타/도구/setup-browser.sh',{cause})}
 }
-module.exports={launchBrowser,options,resolvePlaywright}
+// 도구가 직접 연 로컬 장면만 정리한다. 마지막 프레임을 읽은 뒤 GPU 자원을 반납한다.
+async function closeScene(page){
+ try{
+  await page.evaluate(()=>{
+   if(typeof R!=='undefined'&&R?.isWebGLRenderer){
+    R.dispose()
+    R.forceContextLoss()
+   }
+  })
+ }finally{await page.close()}
+}
+module.exports={launchBrowser,options,resolvePlaywright,closeScene}
 
 if(require.main===module){
  ;(async()=>{

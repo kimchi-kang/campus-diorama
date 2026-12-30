@@ -15,7 +15,7 @@ function session(code){
  if(!fs.existsSync(marker))return null
  const token=fs.readFileSync(marker,'utf8')
  if(!/^[a-f0-9]{16}$/.test(token))throw Error('작업번호 확인')
- return {dir:path.join(state,code),token}
+ return {dir:path.join(state,code),token,since:Math.floor(fs.statSync(marker).mtimeMs)}
 }
 function appDir(code){
  const job=code&&session(code)
@@ -30,4 +30,13 @@ function appDir(code){
  return job.dir
 }
 const indexFile=code=>path.join(appDir(code),'index.html')
-module.exports={guard,session,appDir,indexFile,state}
+// 마감과 무관한 진단은 명시적으로 선택해야 한다. 잘못된 호출은 브라우저 시작 전에 중단한다.
+function inspection(codes,diagnose,fromReview=false){
+ if(!codes.length){appDir();return}
+ for(const code of codes){
+  if(session(code)&&!diagnose&&!fromReview)
+   throw Error('제작 중에는 batch 또는 finish로 함께 마감하세요. 별도 진단이 필요한 경우만 --diagnose 추가')
+  appDir(code)
+ }
+}
+module.exports={guard,session,appDir,indexFile,state,inspection}

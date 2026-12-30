@@ -40,7 +40,100 @@ function elevation(x,z){
  const row=k=>D.elev[k][i]+(D.elev[k][i+1]-D.elev[k][i])*(u-i)
  return row(j)+(row(j+1)-row(j))*(v-j)
 }
+// 확인된 지점 또는 종단선 주변만 분할한다. 선 옆의 평탄부부터 기존 지면까지 완만하게 잇는다.
+let localCells=null
+function makeLocalCells(){
+ if(!measured.terrain?.length)return null
+ const size=D.size,cell=size/GN,tiles=new Map()
+ const index=v=>clamp(Math.floor((v+size/2)/cell),0,GN-1)
+ for(const row of measured.terrain){
+  const {radius,points,step}=row
+  const n=Math.max(2,2**Math.ceil(Math.log2(cell/step)))
+  for(let i=1;i<=Math.max(1,points.length-1);i++){
+   const a=points[i-1],b=points[i]||a
+   const range=k=>[index(Math.min(a[k],b[k])-radius),index(Math.max(a[k],b[k])+radius)]
+   const [l,r]=range(0),[t,h]=range(1)
+   for(let z=t;z<=h;z++)for(let x=l;x<=r;x++){
+    const X=(x+.5)*cell-size/2,Z=(z+.5)*cell-size/2
+    const [u,v]=closestPoint(X,Z,a[0],a[1],b[0],b[1])
+    if(Math.hypot(u-X,v-Z)>radius+cell*.71)continue
+    const key=z*GN+x
+    if(!tiles.has(key))tiles.set(key,{x,z,n,lines:[]})
+    const tile=tiles.get(key)
+    tile.n=Math.max(tile.n,n)
+    tile.lines.push({row,a,b})
+   }
+  }
+ }
+ let count=0
+ for(const tile of tiles.values()){
+  count+=(tile.n+1)**2
+  if(count>2000000)throw Error('국소 지형 정점 200만 초과 · 범위와 간격을 확인하세요.')
+ }
+ for(const {x,z,n,lines} of tiles.values()){
+  const tile=tiles.get(z*GN+x)
+  tile.y=new Float32Array((n+1)**2)
+  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+   const X=(x+i/n)*cell-size/2,Z=(z+j/n)*cell-size/2
+   let closest=Infinity,weight=0,height=0
+   for(const {row,a,b} of lines){
+    const dx=b[0]-a[0],dz=b[1]-a[1]
+    const t=clamp(((X-a[0])*dx+(Z-a[1])*dz)/(dx*dx+dz*dz||1),0,1)
+    const d=Math.hypot(X-a[0]-dx*t,Z-a[1]-dz*t)
+    if(d>=row.radius||d>=closest)continue
+    closest=d
+    weight=1-smooth((d-(row.flat||0))/(row.radius-(row.flat||0)))
+    height=lerp(a[2],b[2],t)
+   }
+   tile.y[j*(n+1)+i]=lerp(groundAt(X,Z),height,weight)
+  }
+ }
+ // 분할 수가 다른 이웃의 경계는 성긴 쪽의 선형 보간을 따른다.
+ for(const {x,z,n,y} of tiles.values()){
+  for(const [key,start,stride] of [[x?z*GN+x-1:-1,0,n+1],[x<GN-1?z*GN+x+1:-1,n,n+1],[(z-1)*GN+x,0,1],[(z+1)*GN+x,n*(n+1),1]]){
+   const gap=n/(tiles.get(key)?.n||1)
+   if(gap<=1)continue
+   for(let k=1;k<n;k++)if(k%gap){
+    const a=start+(k-k%gap)*stride
+    y[start+k*stride]=lerp(y[a],y[a+gap*stride],(k%gap)/gap)
+   }
+  }
+  delete tiles.get(z*GN+x).lines
+ }
+ return tiles
+}
+function refineTerrain(geo,l=0,t=0,cols=GN,rows=GN){
+ if(!localCells)return
+ const p=geo.attributes.position,uv=geo.attributes.uv,cell=D.size/GN
+ let extra=0,nidx=0
+ for(const tile of localCells.values())if(tile.x>=l&&tile.x<l+cols&&tile.z>=t&&tile.z<t+rows){
+  extra+=(tile.n+1)**2
+  nidx+=6*(tile.n**2-1)
+ }
+ if(!extra)return
+ const xyz=new Float32Array(3*(p.count+extra)),tex=new Float32Array(2*(p.count+extra)),idx=new Uint32Array(6*rows*cols+nidx)
+ xyz.set(p.array);tex.set(uv.array)
+ let offset=0,next=p.count
+ function quad(a,b,c,d){idx[offset++]=a;idx[offset++]=b;idx[offset++]=d;idx[offset++]=b;idx[offset++]=c;idx[offset++]=d}
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const tile=localCells.get((j+t)*GN+i+l),base=j*(cols+1)+i
+  if(!tile){quad(base,base+cols+1,base+cols+2,base+1);continue}
+  const {x,z,n,y}=tile
+  for(let v=0;v<=n;v++)for(let u=0;u<=n;u++){
+   xyz[next*3]=(x+u/n)*cell-D.size/2;xyz[next*3+1]=y[v*(n+1)+u];xyz[next*3+2]=(z+v/n)*cell-D.size/2
+   tex[next*2]=(i+u/n)/cols;tex[next*2+1]=1-(j+v/n)/rows
+   if(u<n&&v<n)quad(next,next+n+1,next+n+2,next+1)
+   next++
+  }
+ }
+ geo.setAttribute('position',new T.BufferAttribute(xyz,3))
+ geo.setAttribute('uv',new T.BufferAttribute(tex,2))
+ geo.deleteAttribute('normal')
+ geo.setIndex(new T.BufferAttribute(idx,1))
+}
+
 function shapeGround(){
+ localCells=null
  if(Object.keys(land.rise).length||land.plateau.length)GN=480
  heights=new Float32Array((GN+1)**2)
  const n=GN+1,S=D.size,cell=S/GN
@@ -65,7 +158,7 @@ function shapeGround(){
  for(const [id,[H,type]] of Object.entries(land.rise)){
  const p=D.buildings[id][2],xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),R=30,box=[Math.min(...xs)-R,Math.min(...zs)-R,Math.max(...xs)+R,Math.max(...zs)+R]
  const segs=[]
- for(const [w,r,o] of D.roads)if(o?.kind!=='underground'&&w>=4)for(let i=1;i<r.length;i++){const [a,b]=r[i-1],[c,d]=r[i];if(Math.min(a,c)<box[2]+14&&Math.max(a,c)>box[0]-14&&Math.min(b,d)<box[3]+14&&Math.max(b,d)>box[1]-14)segs.push([a,b,c,d,w/2])}
+ for(const [w,r,o] of D.roads)if(campusSpec.vehicle(w,o))for(let i=1;i<r.length;i++){const [a,b]=r[i-1],[c,d]=r[i];if(Math.min(a,c)<box[2]+14&&Math.max(a,c)>box[0]-14&&Math.min(b,d)<box[3]+14&&Math.max(b,d)>box[1]-14)segs.push([a,b,c,d,w/2])}
  const flat=D.areas.filter(a=>['pitch','track','water','parking','sand'].includes(a[0]))
  const ramp=type==='stone'||type==='boulder'?3:type==='concrete'?6:9
  for(let j=Math.max(0,Math.floor((box[1]+S/2)/cell));j<=Math.min(GN,(box[3]+S/2)/cell);j++)for(let i=Math.max(0,Math.floor((box[0]+S/2)/cell));i<=Math.min(GN,(box[2]+S/2)/cell);i++){
@@ -109,13 +202,14 @@ function shapeGround(){
  }
  }
  digPonds()
+ localCells=makeLocalCells()
 }
 // 연못은 바닥을 파고 수면을 평평하게 놓는다. 물가 높이 차이가 큰 하천은 지면을 따라 그린다.
 function digPonds(){
  const n=GN+1,S=D.size,cell=S/GN
  for(const a of D.areas)if(a[0]==='water'){
- const p=a[1],e=p.map(([x,z])=>groundAt(x,z)),low=Math.min(...e);if(Math.max(...e)-low>5)continue
- a.level=low-.12;const xs=p.map(q=>q[0]),zs=p.map(q=>q[1])
+ const p=a[1],e=p.map(([x,z])=>groundAt(x,z)),low=Math.min(...e),fixed=measured.water?.find(w=>D.areas[w.id]===a);if(!fixed&&Math.max(...e)-low>5)continue
+ a.level=fixed?.level??(low-.12);const xs=p.map(q=>q[0]),zs=p.map(q=>q[1])
  for(let j=Math.max(0,Math.floor((Math.min(...zs)+S/2)/cell));j<=Math.min(GN,(Math.max(...zs)+S/2)/cell);j++)for(let i=Math.max(0,Math.floor((Math.min(...xs)+S/2)/cell));i<=Math.min(GN,(Math.max(...xs)+S/2)/cell);i++){
  const x=i*cell-S/2,z=j*cell-S/2;if(inside(p,x,z)){let h=a.level-.25-.8*smooth(edgeDistance(p,x,z)/6);for(const [u,v,r] of land.islet){const q=Math.hypot(x-u,z-v);if(q<r+2.5)h=Math.max(h,lerp(a.level+.75,a.level-.6,smooth((q-r*.55)/(r*.45+1.2))))}heights[j*n+i]=h}}
  }
@@ -209,6 +303,12 @@ function ponds(){
 }
 function groundAt(x,z){
  const n=GN+1,S=D.size,u=Math.min(GN-.0001,Math.max(0,(x/S+.5)*GN)),v=Math.min(GN-.0001,Math.max(0,(z/S+.5)*GN)),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j
+ const tile=localCells?.get(j*GN+i)
+ if(tile){
+  const s=tile.n+1,U=f*tile.n,V=g*tile.n,k=Math.floor(U),l=Math.floor(V),q=l*s+k
+  const F=U-k,G=V-l,a=tile.y[q],b=tile.y[q+s],c=tile.y[q+s+1],d=tile.y[q+1]
+  return F+G<=1?a+F*(d-a)+G*(b-a):c+(1-F)*(b-c)+(1-G)*(d-c)
+ }
  const a=heights[j*n+i],d=heights[j*n+i+1],b=heights[(j+1)*n+i],c=heights[(j+1)*n+i+1]
  return f+g<=1?a+f*(d-a)+g*(b-a):c+(1-f)*(b-c)+(1-g)*(d-c)
 }
@@ -220,16 +320,38 @@ function mapTurf(){
  c.fillStyle='#fff';c.fillRect(0,0,TN,TN);c.scale(s,s);c.translate(D.size/2,D.size/2);c.lineJoin=c.lineCap='round'
  c.strokeStyle=c.fillStyle='#000'
  const trace=p=>{c.beginPath();for(const [x,z] of p)c.lineTo(x,z)}
- for(const [w,p,o] of D.roads){if(o?.kind==='underground'||p.length<2)continue;trace(p);const lw=o?.left??1.46,rw=o?.right??1.46;c.lineWidth=w<4?w+.5:w+Math.max(lw,rw)*2+.5;c.stroke()}
+ for(const [w,p,o] of D.roads){if(campusSpec.hidden(o)||p.length<2)continue;const lw=o?.left??1.46,rw=o?.right??1.46;campusSpec.stroke(c,p,w,o,campusSpec.vehicle(w,o)?Math.max(lw,rw)*2+.5:.5)}
  for(const [,,p] of D.buildings){trace(p);c.closePath();c.fill();c.lineWidth=1.3;c.stroke()}
  for(const [kind,p] of D.areas)if(['pitch','track','water','parking','sand'].includes(kind)){trace(p);c.closePath();c.fill();c.lineWidth=1;c.stroke()}
  for(const t of targets)if(t.front){const wide=t.hq||t.library,[a,b]=t.door,[u,v]=wide?t.entry:t.at(0,8);c.lineCap='butt';c.lineWidth=wide?Math.max(10,t.front.W*1.4)+2:t.front.W+1;c.beginPath();c.moveTo(a,b);c.lineTo(u,v);c.stroke()}
  c.fillStyle='#fff';for(const [x,z,r] of land.islet){c.beginPath();c.arc(x,z,r*.8,0,7);c.fill()}
  const q=c.getImageData(0,0,TN,TN).data;turf=new Uint8Array(TN*TN);for(let i=0;i<turf.length;i++)turf[i]=q[i*4]>200?1:0
 }
+// 같은 경계를 수천 번 조회할 때 해당 높이의 변만 살핀다. 교점과 꼭짓점 판정은 inside와 같다.
+function boundaryRows(points){
+ const bands=new Map(),band=z=>Math.floor(z/24)
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const [a,b]=points[i],[c,d]=points[j]
+  if(b===d)continue
+  const lo=band(Math.min(b,d)),hi=band(Math.max(b,d))
+  if(!Number.isSafeInteger(lo)||!Number.isSafeInteger(hi)||hi-lo>2048)return (x,z)=>inside(points,x,z)
+  const edge=[a,b,c,d]
+  for(let k=lo;k<=hi;k++){
+   if(!bands.has(k))bands.set(k,[])
+   bands.get(k).push(edge)
+  }
+ }
+ return (x,z)=>{
+  let hit=false
+  const row=bands.get(band(z))
+  if(row)for(const [a,b,c,d] of row)if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)hit=!hit
+  return hit
+ }
+}
+let grassBoundary
 function grassy(x,z){
  const i=Math.floor((x/D.size+.5)*TN),j=Math.floor((z/D.size+.5)*TN)
- return i>=0&&j>=0&&i<TN&&j<TN&&turf[j*TN+i]===1&&inside(D.edge,x,z)
+ return i>=0&&j>=0&&i<TN&&j<TN&&turf[j*TN+i]===1&&(grassBoundary??=boundaryRows(D.edge))(x,z)
 }
 // 두 점을 잇는 막대
 function beam(a,b,t,color,w=t){
@@ -277,13 +399,29 @@ function moveGrass(x,z){
  const m=meadow.mesh,color=new T.Color(),h=(i,j,k)=>{const v=Math.sin(i*127.1+j*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};let n=0
  for(const [step,from,to,size] of [[.4,0,11,1],[.85,11,30,1.75]]){
  const R=Math.ceil(to/step),ci=Math.round(x/step),cj=Math.round(z/step)
+ // 움직여도 바뀌지 않는 격자별 속성만 보관한다. 두 거리대 각각 현재 창 크기를 넘지 않는다.
+ const side=2*R+1,cache=meadow[step]??=new Array(side*side)
  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){
- const u=(ci+i)*step+(h(ci+i,cj+j,1)-.5)*step,v=(cj+j)*step+(h(ci+i,cj+j,2)-.5)*step,d=Math.hypot(u-x,v-z)
- if(d<from||d>to||n>=meadow.max||!grassy(u,v))continue
- const s=size*(.7+.6*h(ci+i,cj+j,3))*(to>20?1-smooth((d-22)/8):1)
+ const a=ci+i,b=cj+j,index=((b%side+side)%side)*side+(a%side+side)%side
+ let cell=cache[index]
+ if(!cell||cell.a!==a||cell.b!==b){
+  const u=a*step+(h(a,b,1)-.5)*step,v=b*step+(h(a,b,2)-.5)*step
+  cell=cache[index]={a,b,u,v}
+ }
+ const {u,v}=cell,d=Math.hypot(u-x,v-z)
+ if(d<from||d>to||n>=meadow.max)continue
+ if(cell.grass===undefined){
+  cell.grass=grassy(u,v)
+  if(cell.grass){
+   cell.size=size*(.7+.6*h(a,b,3));cell.y=groundAt(u,v)
+   cell.turn=h(a,b,4)*6.283;cell.color=h(a,b,5)
+  }
+ }
+ if(!cell.grass)continue
+ const s=cell.size*(to>20?1-smooth((d-22)/8):1)
  if(s<.1)continue
- dummy.position.set(u,groundAt(u,v),v);dummy.rotation.set(0,h(ci+i,cj+j,4)*6.283,0);dummy.scale.set(s*1.25,s,s*1.25);dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix)
- const q=h(ci+i,cj+j,5);m.setColorAt(n++,color.setRGB(.22+.1*q,.3+.08*q,.1+.04*q))
+ dummy.position.set(u,cell.y,v);dummy.rotation.set(0,cell.turn,0);dummy.scale.set(s*1.25,s,s*1.25);dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix)
+ const q=cell.color;m.setColorAt(n++,color.setRGB(.22+.1*q,.3+.08*q,.1+.04*q))
  }
  }
  m.count=n;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true
@@ -351,7 +489,7 @@ function retaining(){
  const kind=(x,z)=>{let best,d=34;for(const [id,[H,type]] of Object.entries(land.rise)){const q=edgeDistance(D.buildings[id][2],x,z);if(q<d){d=q;best=[H,type]}}return best}
  if(!Object.keys(land.rise).length)return
  for(const [w,p,o] of D.roads){
- if(o?.kind==='underground'||w<4||p.length<2)continue
+ if(!campusSpec.vehicle(w,o)||p.length<2)continue
  let walked=0
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L
@@ -386,13 +524,13 @@ function avenue(){
  const out=[],cells=new Set(D.trees.map(([x,z])=>Math.round(x/6)+','+Math.round(z/6))),busy=(x,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(cells.has((Math.round(x/6)+a)+','+(Math.round(z/6)+b)))return true}
  const gates=targets.map(t=>t.entry&&t.door&&[t.door,t.entry]).filter(Boolean)
  D.roads.forEach(([w,p,o],id)=>{
- if(o?.kind==='underground'||w<5||p.length<2)return
+ if(!campusSpec.vehicle(w,o)||w<5||p.length<2)return
  let left=gap/2
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<.1)continue
  for(;left<L;left+=gap)for(const s of [-1,1]){
  const sw=s<0?(o?.left??1.46):(o?.right??1.46)
- const dist=(w/2+sw+.85)*s,x=a+(c-a)*left/L-(d-b)/L*dist,z=b+(d-b)*left/L+(c-a)/L*dist
+ const dist=(campusSpec.width(w,o,i,left/L)/2+sw+.85)*s,x=a+(c-a)*left/L-(d-b)/L*dist,z=b+(d-b)*left/L+(c-a)/L*dist
  if(out.length>620||!grassy(x,z)||onLane(x,z,id,3.4)||busy(x,z)||rand()<.12)continue
  if(D.buildings.some(q=>{const g=q[2][0];return Math.abs(g[0]-x)<120&&Math.abs(g[1]-z)<120&&edgeDistance(q[2],x,z)<4.2}))continue
  if(gates.some(([[u,v],[e,f]])=>{const t=clamp(((x-u)*(e-u)+(z-v)*(f-v))/((e-u)**2+(f-v)**2||1),0,1);return Math.hypot(x-lerp(u,e,t),z-lerp(v,f,t))<7.5}))continue
@@ -406,13 +544,13 @@ function avenue(){
 // 보행로가 가파른 곳에는 계단과 난간을 놓는다.
 function slopeSteps(){
  for(const [w,p,o] of D.roads){
- if(o?.kind==='underground'||w>=4||p.length<2)continue
+ if(campusSpec.hidden(o)||campusSpec.vehicle(w,o)||p.length<2)continue
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1)continue
  const r=-Math.atan2(d-b,c-a),dx=(c-a)/L,dz=(d-b)/L;let run=0
  for(let s=.18;s<L;s+=.36){
  const x=a+dx*s,z=b+dz*s,rise=level(x+dx*.6,z+dz*.6)-level(x-dx*.6,z-dz*.6),wood=onTrail(p[i-1],p[i])
- if(Math.abs(rise)<.17||onLane(x,z,-1,1.5)){run=0;continue}
+ if(skipGenerated("steps",x,z)||Math.abs(rise)<.17||onLane(x,z,-1,1.5)){run=0;continue}
  const side=[-1,0,1].map(k=>level(x-dz*k*w/2,z+dx*k*w/2)),y=Math.max(...side)+.1,deep=.42+y-.1-Math.min(...side);if(wood){if(run%2===0)part(x,y-deep,z,.24,deep+Math.abs(rise)*.14,w+.2,pick([0x6f5a45,0x7b6650,0x66523f]),r)}else part(x,y-deep,z,.38,deep+Math.abs(rise)*.12,w+.5,run%2?0xb7b3a8:0xc4c0b5,r)
  if(run%4===0)for(const k of wood?[-1]:[-1,1]){
  const u=x-dz*k*(w/2+.2),v=z+dx*k*(w/2+.2);part(u,level(u,v)-.2,v,wood?.1:.05,1.2,wood?.1:.05,wood?0x7a6048:0x8b9396,r)
@@ -426,7 +564,7 @@ function slopeSteps(){
 // 보도 가장자리의 낮은 관목띠. 무리 지어 이어지게 한다.
 function hedges(){
  for(const [w,p,o] of D.roads){
- if(o?.kind==='underground'||w<4||p.length<2)continue
+ if(!campusSpec.vehicle(w,o)||p.length<2)continue
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b),dx=(c-a)/L,dz=(d-b)/L
  for(let s=.4;s<L;s+=.72)for(const side of [-1,1]){
@@ -440,6 +578,7 @@ function hedges(){
  }
 }
 function bench(x,z,r){
+ if(skipGenerated("bench",x,z))return
  const y=level(x,z),c=Math.cos(r),s=Math.sin(r),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
  for(let i=0;i<4;i++){const [u,v]=at(0,-.18+i*.13);part(u,y+.43,v,1.7,.045,.11,0x9a7148,r)}
  for(let i=0;i<3;i++){const [u,v]=at(0,-.27);part(u,y+.56+i*.13,v,1.7,.1,.04,0x9a7148,r)}
@@ -454,7 +593,7 @@ function furniture(){
  for(const s of [-1,1])for(let j=0;j<3;j++){const [x,z]=t.at(s*(W+1.1+j*.95),1.5);if(grassy(x,z))shrub(x,z,.7+rand()*.2,1)}
  const found=land.sign&&D.buildings[i]?.[0]?.match(/\((\d+)\)/)
  if(found){
- const spot=[[-W-3,7.5],[W+3.4,7.5],[-W-5,4.5],[W+5,5]].map(q=>t.at(...q)).find(q=>grassy(...q));if(!spot)continue
+ const spot=[[-W-3,7.5],[W+3.4,7.5],[-W-5,4.5],[W+5,5]].map(q=>t.at(...q)).find(q=>grassy(...q));if(!spot||skipGenerated("sign",...spot))continue
  const c=surface(512,256);c.fillStyle=land.sign;c.fillRect(0,0,512,256);c.fillStyle='#fff';c.font='500 30px sans-serif';c.fillText(D.buildings[i][0].replace(/\s*\(.*/,''),34,62,430);c.font='700 104px sans-serif';c.fillStyle='#f3a83b';c.fillText(+found[1],34,190);const wide=c.measureText(+found[1]).width;c.font='600 50px sans-serif';c.fillText('호관',46+wide,190)
  const face=new T.MeshStandardMaterial({map:texture(c),roughness:.4}),edge=new T.MeshStandardMaterial({color:land.sign,roughness:.5}),m=new T.Mesh(new T.BoxGeometry(2,1,.16),[edge,edge,edge,edge,face,face])
  m.position.set(spot[0],level(...spot)+.62,spot[1]);m.rotation.y=t.r;m.castShadow=m.receiveShadow=true;model.add(m);part(spot[0],level(...spot)-.1,spot[1],2.2,.26,.42,0xa9a59b,t.r)
@@ -554,7 +693,7 @@ function soilMap(){
 // 숲길: 가장자리 통나무, 밧줄 난간, 안내판, 쉼터 긴 의자, 낮은 돌
 function trails(){
  for(const [id,[w,p,o]] of D.roads.entries()){
- if(o?.kind==='underground'||w>=4||p.length<2)continue
+ if(campusSpec.hidden(o)||campusSpec.vehicle(w,o)||p.length<2)continue
  let walked=0,sign=false,lastBench=-30
  for(let i=1;i<p.length;i++){
  const [a,b]=p[i-1],[c,d]=p[i],L=Math.hypot(c-a,d-b);if(L<1||!onTrail(p[i-1],p[i])){walked+=L;continue}

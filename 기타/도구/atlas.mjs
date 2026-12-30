@@ -1,7 +1,8 @@
+import spec from '../앱/precision.js'
 import {readFileSync as read,writeFileSync,existsSync,renameSync,mkdirSync} from 'node:fs'
 import paths from './build-paths.cjs'
 import {join} from 'node:path'
-import {gzipSync} from 'node:zlib'
+import {gzipSync,gunzipSync} from 'node:zlib'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('../..',import.meta.url)))
@@ -11,6 +12,7 @@ if(target&&!job)throw Error('등록되지 않은 학교')
 const output=job?job.dir:'기타/앱'
 const write=(name,text)=>{
  const dest=join(output,name),temp=dest+'.tmp-'+process.pid
+ if(name!=='작업번호'&&existsSync(dest)&&read(dest,'utf8')===text)return
  writeFileSync(temp,text,{flag:'wx'})
  renameSync(temp,dest)
 }
@@ -26,8 +28,26 @@ const schools=[
 ['knu','경북대학교','대구'],['korea','고려대학교','서울'],['seoultech','서울과학기술대학교','서울'],['pnu','부산대학교','부산'],['pknu','국립부경대학교','대연'],['cbnu','충북대학교','개신'],['jbnu','전북대학교','전주'],['jnu','전남대학교','용봉'],['inu','인천대학교','송도'],['cnu','충남대학교','대덕'],['cnue','춘천교육대학교','석사동'],['gnu','경상국립대학교','가좌']]
 // 화면(app.html)에 엔진 코드와 모든 학교의 자료를 모두 넣어 index.html 하나로 만든다.
 // 글자 자료는 무손실 gzip으로 줄여 넣고, 화면을 열 때 고른 학교 것만 푼다.
-const block=(id,text)=>`<script id="${id}" type="application/gzip">${gzipSync(text,{level:9}).toString('base64')}</script>\n`
-const engine=['detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(app+f+'.js','utf8')).join('\n')
+// 학교 전용 연속 빌드만 이전 압축 블록을 재사용한다. 수정 시각 대신 풀어낸 내용으로 검증한다.
+const previous=new Map(),index=join(output,'index.html')
+let reused=0,compressed=0
+if(job&&existsSync(index)){
+ const html=read(index,'utf8')
+ for(const [,id,encoded] of html.matchAll(/<script id="([\w-]+)" type="application\/gzip">([a-zA-Z0-9+/=]+)<\/script>/g))previous.set(id,encoded)
+}
+function block(id,text){
+ let encoded=previous.get(id)
+ if(encoded){
+  try{
+   const bytes=Buffer.from(text)
+   if(!gunzipSync(Buffer.from(encoded,'base64'),{maxOutputLength:bytes.length+1}).equals(bytes))encoded=null
+  }catch{encoded=null}
+ }
+ if(encoded)reused++
+ else{encoded=gzipSync(text,{level:9}).toString('base64');compressed++}
+ return '<script id="'+id+'" type="application/gzip">'+encoded+'</script>\n'
+}
+const engine=['precision','detail','material','facade','scenery','landscape','realism','blueprint'].map(f=>read(app+f+'.js','utf8')).join('\n')
 let sources=block('lib-three',read(app+'three.min.js','utf8'))+block('engine','const D=window.CAMPUS;\n'+engine+'\n/*DESIGNS*/\n'+read(app+'world.js','utf8')+'\n'+read(app+'controls.js','utf8'))
 const list=[],rows=[]
 if(schools.length!==Object.keys(folders).length||new Set(schools.map(([id])=>id)).size!==schools.length||schools.some(([id])=>!Object.hasOwn(folders,id)))throw Error('캠퍼스 목록과 폴더 등록 확인')
@@ -40,6 +60,7 @@ if(job){
 for(const [code,name,campus] of schools){
  const data=read(own(code,'json'),'utf8'),design=own(code,'js'),thumb=own(code,'jpg')
  const d=JSON.parse(data)
+ spec.prepare(d)
  if(code==='gnu'&&!d.buildings.length)continue
  if((!job&&!d.buildings.length)||d.buildings.length!==d.comparison.length)throw Error(code+' 건물과 대조 자료 확인')
  if(d.id!==code)throw Error(code+' 자료의 학교 코드 불일치')
@@ -87,5 +108,6 @@ uni.onchange=statusFilter.onchange=term.oninput=refresh;refresh()
 </script></html>`)
 if(job){
  write('작업번호',job.token)
+ console.log('압축 재사용',reused,'새 압축',compressed)
  console.log(join(output,'index.html')+'#'+target)
 }

@@ -2,8 +2,9 @@
 require('./build-paths.cjs').guard('thumbs')
 const {launchBrowser}=require('./browser.cjs')
 ;(async()=>{const browser=await launchBrowser()
+try{
 const all=Object.keys(require('../자료/학교.json')).filter(id=>process.argv.length>2||id!=='gnu'||require('../../학교별/경상대/gnu.json').buildings.length),list=process.argv.length>2?process.argv.slice(2):all
-for(const id of list){
+for(const id of new Set(list)){
  const page=await browser.newPage({viewport:{width:1400,height:1000}});page.on('pageerror',e=>console.log(id,e.message))
  await page.goto(require('url').pathToFileURL(require('./build-paths.cjs').indexFile(id)).href+'#'+id);await page.waitForFunction(()=>window.CAMPUS&&typeof frame==='function'&&frame.live,null,{timeout:60000})
  await page.addStyleTag({content:'body>*:not(canvas){display:none!important}'})
@@ -15,4 +16,4 @@ for(const id of list){
  }else zoom=D.id==='cnue'?2.05:Math.max(['gangneung','wonju','samcheok','dogye'].includes(D.id)?1.65:0,2.5*S/1500);draw()})
  await page.waitForTimeout(250);await page.screenshot({path:__dirname+'/../../학교별/'+require('../자료/학교.json')[id]+'/'+id+'.jpg',type:'jpeg',quality:74});await page.close()
 }
-await browser.close()})()
+}finally{await browser.close()}})()

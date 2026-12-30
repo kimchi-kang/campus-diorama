@@ -17,8 +17,11 @@ files = [Path('학교별', name, code + ext) for code, name in FOLDERS.items() f
 files += [p for p in sorted(APP.iterdir()) if p.suffix in ('.js', '.html') and p.name not in BUILT]
 files += [p for p in sorted(Path('기타/도구').iterdir()) if p.suffix in ('.cjs', '.mjs', '.py', '.html', '.sh')]
 files += [p for p in sorted(Path('기타/자료').iterdir()) if p.suffix in ('.json', '.txt', '.csv')]
+files.append(Path('기타/도구/palette.js'))
+if not where:
+    files.append(Path('기타/도구/studio-scene.js'))
 if where:
-    files = [p for p in files if not p.name.startswith('vworld-')]    # 지도 캡처 도구는 작업 폴더에서만 쓴다.
+    files = [p for p in files if not p.name.startswith(('vworld-', 'studio', 'geometry-check', 'scene-check', 'palette'))]    # 지도 캡처와 부분 제작 도구는 작업 폴더에서만 쓴다.
     if not where.is_dir():
         sys.exit('폴더가 없습니다: ' + str(where))
     for p in files:

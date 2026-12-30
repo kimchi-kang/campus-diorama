@@ -18,6 +18,7 @@ function blueprint(name,n,p,ref,id,make){
  const register=m=>{m.userData.idx=id;m.userData.raised=true;m.castShadow=m.receiveShadow=true;model.add(m);pickables.push(m);return m}
  const k={
  id,p,mid,y0,
+ windows:(j,w)=>measuredWindows(k,j,w),
  edge:(j,poly=p)=>edgeOf(poly,j),
  // 벽 j에 붙은 직사각형. o0이 바깥쪽, o1이 안쪽
  rect(j,s0,s1,o0,o1,poly=p){const e=edgeOf(poly,j);return [e.at(s0,o0),e.at(s1,o0),e.at(s1,o1),e.at(s0,o1)]},
@@ -40,13 +41,14 @@ function blueprint(name,n,p,ref,id,make){
  const layers=Array.isArray(value)?value:[[peak,value]]
  for(const [until,text] of layers){
  const last=until>=Math.min(H[j],H[(j+1)%count])-.01,t0=last?H[j]:until,t1=last?H[(j+1)%count]:until
- if(!stores.has(text))stores.set(text,wallStore())
- pushFace(stores.get(text),[x,z,a,b,len],y0+from,y0+t0,y0+t1,parseSpec(text),id*3.7+(around?0:j*1.31),around?[walked,around]:undefined)
+ const key=opt.surfaces?.[j]??opt.surfaces?.all??text
+ if(!stores.has(key))stores.set(key,wallStore())
+ pushFace(stores.get(key),[x,z,a,b,len],y0+from,y0+t0,y0+t1,parseSpec(text),id*3.7+(around?0:j*1.31),around?[walked,around]:undefined)
  from=until;if(last)break
  }
  walked+=len
  if(opt.cope!==null&&H[j]===H[(j+1)%count])part((x+a)/2,y0+H[j]-.16,(z+b)/2,len+.2,opt.eave?.3:.56,.34,opt.cope??0xc9cac6,-Math.atan2(b-z,a-x))
- if(lo<=0&&H[j]>6&&len>9&&!opt.round&&claddings[parseSpec(Array.isArray(value)?value.at(-1)[1]:value).mat]?.[1]<5.5&&(id*7+j*5)%3<2){const e=edgeOf(poly,j),[u,v]=e.at(-len/2+.45,.1);if(!inside(p,...e.at(-len/2+.45,1)))part(u,y0+deep,v,.12,H[j]-deep-.2,.12,0xaeb1af,0,pole)}
+ if(!opt.surfaces&&lo<=0&&H[j]>6&&len>9&&!opt.round&&claddings[parseSpec(Array.isArray(value)?value.at(-1)[1]:value).mat]?.[1]<5.5&&(id*7+j*5)%3<2){const e=edgeOf(poly,j),[u,v]=e.at(-len/2+.45,.1);if(!inside(p,...e.at(-len/2+.45,1)))part(u,y0+deep,v,.12,H[j]-deep-.2,.12,0xaeb1af,0,pole)}
  if(opt.eave){const e=edgeOf(poly,j),[u,v]=e.at(0,opt.eave/2-.3);part(u,y0+H[j]-.05,v,len+opt.eave*1.6,opt.thick||.32,opt.eave+.6,opt.eaveColor??0xb9bbb8,e.r)}
  }
  const holes=opt.holes||[]
@@ -301,7 +303,7 @@ function blueprint(name,n,p,ref,id,make){
  found.sort((a,b)=>a[0]-b[0])
  if(found.length){for(const [,j,s] of found.slice(0,6))k.door(j,s,0,{w:Math.min(3.2,edgeOf(p,j).L-1),known:true,...opt});return}
  let best=-1e9,at=0
- const spots=D.roads.filter(r=>r[2]?.kind!=='underground').flatMap(r=>r[1])
+ const spots=D.roads.filter(r=>!campusSpec.hidden(r[2])).flatMap(r=>r[1])
  p.forEach((_,j)=>{const e=edgeOf(p,j);if(e.L<5)return;const [u,v]=e.at(0,6);let d=60;for(const [x,z] of spots)d=Math.min(d,Math.hypot(x-u,z-v));const score=Math.min(e.L,45)-d;if(score>best){best=score;at=j}})
  k.door(at,0,0,{w:Math.min(3.2,edgeOf(p,at).L-1),...opt})
  },
@@ -326,7 +328,7 @@ function blueprint(name,n,p,ref,id,make){
  else{part(x,y0+h,z,1.9,.4,1.9,0x9ea29f);part(x,y0+h+.4,z,1.7,1.7,1.7,0xe0c36a,0,pole)}
  }
  }
- for(const [text,store] of stores)register(wallMesh(store,parseSpec(text)))
+ for(const [text,store] of stores)register(typeof text==='object'?measuredWall(store,text):wallMesh(store,parseSpec(text)))
  if(k.posts)(blueprint.posts??=[]).push(...k.posts)
  if(!main){let best=0,e;p.forEach((_,j)=>{const q=edgeOf(p,j);if(q.L>best){best=q.L;e=q}});main={at:e.at,r:e.r,sign:e.sign,known:false}}
  const door=main.at(0,0),span=top>18?[36,31,26,21,16,11,8]:[25,20,15,10,6,3]
@@ -399,4 +401,50 @@ function campusFront(k,j,n,columns,skin,{story=3.95,ratio=.68,sill=.95,high=2.1}
  real.wall(F,-W,W,-.6,n*story,holes,{o:.43,depth:.46,skin:real.granite(skin),floor:story})
  for(const [a,b,y,t]of holes)real.bar(F,(a+b)/2,.19,y,.065,t-y,.13,0x535e62)
  real.soft(F,-W,W,.05,.65,.46,.38)
+}
+
+// 같은 층의 창을 반복하되 가려진 칸과 문은 배열에서 명시적으로 제외한다.
+function measuredWindows(k,j,w){
+ const omitted=new Set(w.omit),frame=w.frame??'#696968',glass=w.glass??'#688995'
+ const panes=w.panes??2,t=Math.min(.075,w.width/(panes*4),w.height/5),depth=.09+(w.inset??.08)
+ for(let r=0;r<(w.rows??1);r++)for(let i=0;i<w.count;i++){
+  if(omitted.has(r*w.count+i))continue
+  const x=w.s+i*w.pitch,y=w.y+r*(w.rise??0)
+  const box=(s,h,W,H)=>k.box(j,s,depth/2,h,W,H,depth,frame,cube,k.p,false)
+  k.box(j,x,.025,y,w.width,w.height,.05,glass,glassBox,k.p,false)
+  for(const h of [y,y+w.height-t])box(x,h,w.width,t)
+  for(let n=0;n<=panes;n++)box(x+(n/panes-.5)*(w.width-t),y+t,t,w.height-2*t)
+  k.box(j,x,depth*.65,y-.06,w.width+.11,.06,depth*1.45,frame)
+ }
+}
+function measuredHouse(k,b){
+ const surfaces={all:b.wall}
+ for(const f of b.faces)if(f.finish)surfaces[f.edge]=f.finish
+ k.mass(k.p,0,b.height,'stone/blank/3.5',{roof:b.roof,holes:kit.holes(k).holes,autoRoof:false,cope:null,surfaces})
+ for(const face of b.faces)for(const w of face.windows)measuredWindows(k,face.edge,w)
+ b.doors.forEach((d,i)=>k.door(d.edge,d.s,0,{main:!i,w:d.width,h:d.height,canopy:d.canopy??0,known:true}))
+ for(const a of b.parts||[])for(let i=0;i<(a.count??1);i++){
+  const x=a.s+i*(a.pitch||0),[w,h,d]=a.size
+  if(a.kind==='sign')k.sign(a.edge,x,a.out,a.y,a.text,h,a.color,k.p,w)
+  else k.box(a.edge,x,a.out,a.y,w,h,d,a.color,a.kind==='pipe'||a.kind==='column'?pole:cube,k.p,false)
+ }
+}
+// 2m 단위 표면의 줄눈을 그린다. 색상 입력과 지붕·창틀은 따로 유지한다.
+function measuredWall(store,finish){
+ const geo=new T.BufferGeometry(),uv=[]
+ for(let i=0;i<store.wall.length;i+=4)uv.push(store.wall[i]/2,store.xyz[i/4*3+1]/2)
+ geo.setAttribute('position',new T.Float32BufferAttribute(store.xyz,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.computeVertexNormals()
+ const material=new T.MeshStandardMaterial({color:finish.color,roughness:finish.roughness??.82,metalness:finish.metalness??0,side:T.DoubleSide})
+ if(finish.pattern&&finish.pattern!=='plain'){
+  const c=surface(256),brick=finish.pattern==='brick',w=brick?32:finish.pattern==='stone'?64:128,h=brick?8:finish.pattern==='stone'?32:128
+  c.fillStyle='#fff';c.fillRect(0,0,256,256);c.fillStyle='#bdbdbd'
+  for(let y=0;y<256;y+=h){
+   c.fillRect(0,y,256,1)
+   for(let x=brick&&y/h%2?w/2:0;x<256;x+=w)c.fillRect(x,y,1,h)
+  }
+  material.map=texture(c);material.bumpMap=material.map;material.bumpScale=.018
+ }
+ return new T.Mesh(geo,material)
 }

@@ -85,7 +85,12 @@ function crownGeometry(type){
 function plantTrees(list){
  const kinds=[['round',false],['wide',false],['cone',true],['pine',true],['willow',false]],lots=kinds.map(()=>[])
  // 같은 종이 무리 지어 자라도록 20m 격자마다 주로 심는 종을 정한다.
- for(const [x,z,fixed] of list){
+ for(const [x,z,fixed,manual] of list){
+ if(manual?.kind==='tree'){
+  lots[kinds.findIndex(([shape])=>shape===manual.shape)].push([x,z,manual.height,manual])
+  continue
+ }
+ if(skipGenerated('tree',x,z))continue
  const zone=Math.abs(Math.sin(Math.floor(x/38)*12.9898+Math.floor(z/38)*78.233)*43758.5453)%1
  const t=zone<.18?(rand()<.8?2:3):zone<.48?(rand()<.85?3:0):zone<.75?(rand()<.85?0:1):(rand()<.8?1:0)
  if(fixed===4){lots[4].push([x,z,8+rand()*4]);continue}
@@ -101,7 +106,20 @@ function plantTrees(list){
  const crown=new T.InstancedMesh(crownGeometry(shape),material,items.length)
  const stem=new T.InstancedMesh(shape==='pine'?pineTrunk:trunk,new T.MeshStandardMaterial({color:shape==='pine'?0x7b6153:needle?0x6b5545:0x5f5246,roughness:1}),items.length)
  const color=new T.Color()
- items.forEach(([x,z,h],i)=>{
+ items.forEach(([x,z,h,f],i)=>{
+ if(f){
+  const yaw=-(f.angle||0)*Math.PI/180,tilt=(f.lean||0)*Math.PI/180
+  dummy.position.set(x,level(x,z),z)
+  dummy.rotation.set(0,yaw,tilt,'YXZ')
+  const g=crown.geometry
+  if(!g.boundingBox)g.computeBoundingBox()
+  const box=g.boundingBox,wide=f.width/Math.max(.01,box.max.x-box.min.x,box.max.z-box.min.z)
+  dummy.scale.set(wide,h/box.max.y,wide);dummy.updateMatrix()
+  crown.setMatrixAt(i,dummy.matrix);crown.setColorAt(i,color.set(f.color))
+  dummy.scale.set(f.trunk/.048,h,f.trunk/.048);dummy.updateMatrix()
+  stem.setMatrixAt(i,dummy.matrix);dummy.rotation.order='XYZ'
+  return
+ }
  const wide=h*(.85+rand()*.35)
  dummy.position.set(x,level(x,z)-.12,z);dummy.rotation.set(0,rand()*6.283,0);dummy.scale.set(wide,h,wide);dummy.updateMatrix()
  crown.setMatrixAt(i,dummy.matrix);stem.setMatrixAt(i,dummy.matrix)
@@ -122,24 +140,28 @@ function parkingFrame(p){
 // 차도 위치 조회. 교차부에서 보도와 연석이 차도를 덮지 않도록 잘라낼 때 쓴다.
 const lanes=new Map()
 D.roads.forEach(([w,p,o],id)=>{
- if(o?.kind==='underground'||w<4||p.length<2)return
+ if(!campusSpec.vehicle(w,o)||p.length<2)return
  for(let i=1;i<p.length;i++){
- const [a,b]=p[i-1],[c,d]=p[i],pad=w/2+3
+ const [a,b]=p[i-1],[c,d]=p[i],pad=(o?.widths?Math.max(o.widths[i-1],o.widths[i]):w)/2+3
  for(let x=Math.floor((Math.min(a,c)-pad)/24);x<=Math.floor((Math.max(a,c)+pad)/24);x++)for(let z=Math.floor((Math.min(b,d)-pad)/24);z<=Math.floor((Math.max(b,d)+pad)/24);z++){
- const key=x+','+z;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push([a,b,c,d,w/2,id])
+ const key=x+','+z;if(!lanes.has(key))lanes.set(key,[]);lanes.get(key).push([a,b,c,d,w/2,id,i])
  }
  }
 })
+function laneHalf(r,i,a,b,c,d,x,z){
+ if(!r[2]?.widths)return r[0]/2
+ return campusSpec.width(r[0],r[2],i,Math.min(1,Math.hypot(x-a,z-b)/(Math.hypot(c-a,d-b)||1)))/2
+}
 function onLane(x,z,self,extra=0){
- return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,w,id])=>{
+ return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,w,id,i])=>{
  if(id===self)return false
- const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<w+extra
+ const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<laneHalf(D.roads[id],i,a,b,c,d,u,v)+extra
  })
 }
 
 // 차도 위인지
 function onRoad(x,z,extra=0){
- return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,id])=>{const r=D.roads[id];if(!r||r[2]?.kind==='underground'||!(r[0]>=4))return false;const w=r[0];const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<w/2+extra})
+ return (lanes.get(Math.floor(x/24)+','+Math.floor(z/24))||[]).some(([a,b,c,d,,id,i])=>{const r=D.roads[id];if(!r||!campusSpec.vehicle(r[0],r[2]))return false;const w=r[0];const [u,v]=closestPoint(x,z,a,b,c,d);return Math.hypot(x-u,z-v)<laneHalf(r,i,a,b,c,d,u,v)+extra})
 }
 // 지형 위에 다각형을 잘게 나눠 덮는다.
 function drape(p,lift,step,material,uvOf){
@@ -216,4 +238,101 @@ function structure(kind,p,id){
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.computeVertexNormals()
  const shell=add(new T.Mesh(geo,skin));shell.castShadow=false
  return ground+peak
+}
+
+// 각도는 +X에서 +Z 쪽으로 잰 도 단위. 표지판은 글자를 읽는 사람이 있는 방향이다.
+function skipGenerated(kind,x,z){
+ return measured.exclude?.some(a=>a.kind===kind&&Math.hypot(x-a.at[0],z-a.at[1])<=a.radius)||
+  measured.fixtures?.some(f=>f.kind===kind&&Math.hypot(x-f.at[0],z-f.at[1])<.35)
+}
+function fixedObjects(scope){
+ const trees=[]
+ for(const f of measured.fixtures||[]){
+  const [x,z]=f.at,a=(f.angle||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),h=f.height,w=f.width
+  if(scope&&Math.hypot(scope.x-x,scope.z-z)>scope.extent*1.42+(f.length||0)+(w||0)*(f.count||1))continue
+  const at=(u,v)=>[x+c*u-s*v,z+s*u+c*v],y=level(x,z),r=-a
+  const box=(u,v,b,W,H,L,color=f.color,geo=cube)=>{
+   const [X,Z]=at(u,v);part(X,b,Z,W,H,L,color,r,geo)
+  }
+  const label=(u,v,b,W,H,text)=>{
+   const ctx=surface(512,128)
+   ctx.fillStyle=f.color;ctx.fillRect(0,0,512,128)
+   ctx.fillStyle='#ffffff';ctx.font='bold 78px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle'
+   ctx.fillText(text,256,64,490)
+   const m=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshStandardMaterial({map:texture(ctx),side:T.DoubleSide}))
+   const [X,Z]=at(u,v)
+   m.position.set(X,b,Z);m.rotation.y=r+(f.kind==='garage'?-1:1)*Math.PI/2;model.add(m)
+  }
+  if(f.kind==='tree'){trees.push([x,z,null,f]);continue}
+  if(f.kind==='lamp'){
+   box(0,0,y,.16,h,.16,f.color,pole);box(0,0,y,.36,.45,.36,f.color,pole)
+   for(const side of f.heads===2?[1,-1]:[1]){
+    if(f.arm)box(f.arm*side/2,0,y+h-.12,f.arm,.11,.11)
+    box(f.arm*side,0,y+h-.25,.66,.15,.36)
+    box(f.arm*side,0,y+h-.29,.54,.04,.29,'#efe8cc')
+   }
+  }
+  if(f.kind==='bench'){
+   for(const v of [-w*.38,w*.38])box(0,v,y,.5,.42,.08,'#494c4b')
+   for(const u of [-.2,0,.2])box(u,0,y+.42,.18,.065,w)
+   for(const b of [.59,.76])box(-.24,0,y+b,.08,.14,w)
+  }
+  if(f.kind==='sign'){
+   box(0,0,y,.084,h,.084,'#666b68',pole)
+   label(.06,0,y+h,w,Math.min(w*.45,h*.75),f.text)
+  }
+  if(f.kind==='parking'){
+   for(let k=0;k<=f.count;k++){
+    const v=k*w
+    for(let i=0;i<f.length;i++){
+     const span=Math.min(1,f.length-i),u=i+span/2
+     box(u,v,level(...at(u,v))+.095,span,.018,.09)
+    }
+    if(k<f.count)box(f.length-.5,v+w/2,level(...at(f.length-.5,v+w/2))+.1,.18,.14,w*.62,'#434343')
+   }
+  }
+  if(f.kind==='garage'){
+   const end=f.startY-f.drop
+   const xyz=[]
+   for(const [u,v] of [[0,-1],[0,1],[1,-1],[1,-1],[0,1],[1,1]]){
+    const [X,Z]=at(u*f.length,v*w/2)
+    xyz.push(X,f.startY-u*f.drop+.105,Z)
+   }
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.computeVertexNormals()
+   const ramp=new T.Mesh(g,new T.MeshStandardMaterial({color:'#656662',side:T.DoubleSide}))
+   ramp.receiveShadow=true;model.add(ramp)
+   platforms.push((X,Z)=>{
+    const u=(X-x)*c+(Z-z)*s,v=(Z-z)*c-(X-x)*s
+    if(u>=0&&u<=f.length&&Math.abs(v)<=w/2)return f.startY-f.drop*u/f.length+.105
+   })
+   for(const side of [-1,1]){
+    for(let i=0;i<f.length;i+=.5){
+     const L=Math.min(.5,f.length-i),u=i+L/2,b=f.startY-f.drop*u/f.length
+     box(u,side*(w/2+.14),b-.25,L,.94+f.startY-b,.28)
+    }
+    box(f.length,side*(w/2+.14),end,.65,h+.55,.3)
+   }
+   // 입구의 긴 방향은 진행 방향과 직각이다.
+   box(f.length+.22,0,end,.12,h,w,'#20262a')
+   box(f.length,0,end+h,.72,.54,w+.6)
+   box(f.length-.8,0,end+h-.16,.11,.12,w-.16,'#eeb42e')
+   label(f.length-.38,0,end+h+.26,w,.48,f.text)
+  }
+ }
+ if(trees.length)plantTrees(trees)
+}
+const nearFixture=campusSpec.spatial(measured.fixtures||[],f=>{
+ const [x,z]=f.at,r=1+(f.length||0)+(f.width||0)+(f.trunk||0)
+ return [x-r,z-r,x+r,z+r]
+})
+function fixedObstacle(x,z){
+ if(!measured.fixtures?.length)return false
+ return nearFixture(x,z,f=>{
+  const dx=x-f.at[0],dz=z-f.at[1],a=(f.angle||0)*Math.PI/180,u=dx*Math.cos(a)+dz*Math.sin(a),v=dz*Math.cos(a)-dx*Math.sin(a)
+  if(f.kind==='garage')return u>=0&&u<f.length+.3&&Math.abs(v)<f.width/2+.3&&(u>=f.length-.1||Math.abs(v)>f.width/2-.1)
+  if(f.kind==='bench')return Math.abs(u)<.43&&Math.abs(v)<f.width/2+.1
+  if(f.kind==='parking')return false
+  return dx*dx+dz*dz<((f.trunk??.17)/2+.18)**2
+ })
 }

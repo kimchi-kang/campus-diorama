@@ -53,9 +53,9 @@ for(const [kind,p,sport] of D.areas){
 }
 // 3D 도로·보도·주차장 아래의 은은한 접지 음영만 남겨 경계 틈새를 막는다.
 for(const [w,p,o] of D.roads){
- if(o?.kind==='underground'||p.length<2)continue
- const pad=w<4?.5:(o?.left??1.46)+(o?.right??1.46)+.2
- line(g,p);g.strokeStyle=w<4?'#9e978855':'#686a6966';g.lineWidth=w+pad;g.stroke()
+ if(campusSpec.hidden(o)||p.length<2)continue
+ const pad=!campusSpec.vehicle(w,o)?.5:(o?.left??1.46)+(o?.right??1.46)+.2
+ g.strokeStyle=!campusSpec.vehicle(w,o)?'#9e978855':'#686a6966';campusSpec.stroke(g,p,w,o,pad)
 }
 for(const [,,p] of D.buildings){line(g,p);g.closePath();g.lineWidth=3.6;g.strokeStyle='#9e9c92';g.stroke();g.fillStyle='#99968c';g.fill()}
 const groundTex=texture(g),cut=texture(mask)
@@ -63,6 +63,7 @@ cut.colorSpace=T.NoColorSpace
 shapeGround()
 const plane=new T.PlaneGeometry(S,S,GN,GN).rotateX(-Math.PI/2),pos=plane.attributes.position
 for(let i=0;i<pos.count;i++)pos.setY(i,level(pos.getX(i),pos.getZ(i)))
+refineTerrain(plane)
 plane.computeVertexNormals()
 const lawnMat=new T.MeshStandardMaterial({map:groundTex,alphaMap:cut,alphaTest:.5,roughness:.98,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})
 lawnMat.onBeforeCompile=s=>{
@@ -94,11 +95,38 @@ eachEdge(D.edge,(x,z,a,b,len)=>{
 const side=new T.BufferGeometry();side.setAttribute('position',new T.Float32BufferAttribute(rim,3));side.computeVertexNormals()
 scene.add(new T.Mesh(side,new T.MeshStandardMaterial({color:0xab9880,side:T.DoubleSide})))
 const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,1),pole=new T.CylinderGeometry(.5,.5,1,10)
+// 행렬 객체를 부품별로 보관하지 않는다. 학교 전용 코드의 순회·추가도 지원한다.
+class PartList{
+ constructor(){this.blocks=[];this.colors=[]}
+ get length(){return this.colors.length}
+ add(m,c){
+  const offset=this.length%256
+  if(!offset)this.blocks.push(new Float64Array(256*16))
+  m.toArray(this.blocks.at(-1),offset*16)
+  return this.colors.push(c)
+ }
+ push([m,c]){return this.add(m,c)}
+ *[Symbol.iterator](){
+  for(let i=0;i<this.length;i++)yield [new T.Matrix4().fromArray(this.blocks[i>>8],(i%256)*16),this.colors[i]]
+ }
+ write(mesh){
+  const color=new T.Color()
+  for(let i=0;i<this.blocks.length;i++){
+   const start=i*256
+   mesh.instanceMatrix.array.set(this.blocks[i].subarray(0,(this.length-start)*16),start*16)
+  }
+  this.colors.forEach((c,i)=>mesh.setColorAt(i,color.set(0xffffff).set(c)))
+ }
+}
 const batch=new Map(),dummy=new T.Object3D()
 function part(x,y,z,w,h,d,color,rot=0,geo=cube){
+ // 회전을 생략하고 형상만 여덟 번째에 전달하던 기존 설계도 지원한다.
+ if(rot?.isBufferGeometry&&arguments.length===8){geo=rot;rot=0}
  dummy.position.set(x,y+h/2,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,rot,0);dummy.updateMatrix()
- if(!batch.has(geo))batch.set(geo,[])
- batch.get(geo).push([dummy.matrix.clone(),color])
+ if(!batch.has(geo))batch.set(geo,new PartList())
+ const items=batch.get(geo)
+ if(items instanceof PartList)items.add(dummy.matrix,color)
+ else items.push([dummy.matrix.clone(),color])
 }
 const glassBox=new T.BoxGeometry()
 const glassMaterial=windowFinish()
@@ -109,6 +137,8 @@ const shapePoints=p=>p.map(([x,z])=>new T.Vector2(x,-z))
 const roofMats=[0x939994,0xb0b1a9,0x769890,0xa1a29b,0x718e80].map(color=>new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,side:T.DoubleSide}))
 function building([name,n,p,holes,wall,roof,ref],id){
  const spec=D.comparison[id]
+ const recipe=measured.buildings?.find(v=>v.id===id)
+ if(recipe)return blueprint(name,n,p,ref,id,k=>measuredHouse(k,recipe))
  if(designs[id])return blueprint(name,n,p,ref,id,designs[id])
  if(spec.kind)return special(name,p,id,spec.kind)
  const shape=new T.Shape(shapePoints(p))
@@ -244,18 +274,19 @@ const playfields=D.areas.filter(a=>['pitch','track','water','parking','sand'].in
 landscape()
 plantTrees(D.trees.concat(land.trees?land.trees():[],avenue(),willows()).filter(([x,z])=>grassy(x,z)&&(land.islet.some(q=>Math.hypot(x-q[0],z-q[1])<q[2])||!playfields.some(a=>inside(a[1],x,z)))&&!onLane(x,z,-1,.6)&&entranceClear(x,z)))
 for(const [w,p,o] of D.roads){
- if(o?.kind==='underground'||w<5||p.length<2)continue
+ if(!campusSpec.vehicle(w,o)||w<5||p.length<2)continue
  let offset=12
  for(let i=1;i<p.length;i++){
  const [x,z]=p[i-1],[a,b]=p[i],l=Math.hypot(a-x,b-z)
  for(;offset<l;offset+=34){
  const u=lerp(x,a,offset/l)+(b-z)/l*(w/2+.45),v=lerp(z,b,offset/l)-(a-x)/l*(w/2+.45),y=level(u,v)
- if(!entranceClear(u,v,true))continue
+ if(skipGenerated("lamp",u,v)||!entranceClear(u,v,true))continue
  part(u,y,v,.2,.5,.2,0x394243,0,pole);part(u,y,v,.1,4.6,.1,0x394243,0,pole);part(u,y+4.55,v,.42,.1,.42,0x394243,0,pole);part(u,y+4.65,v,.34,.34,.34,0xf3efe4,0,pole)
  }
  offset-=l
  }
 }
+fixedObjects()
 const pavement=streets(),sky=skyTexture()
 const pmrem=new T.PMREMGenerator(R),daylight=pmrem.fromEquirectangular(sky).texture
 pmrem.dispose()
@@ -264,7 +295,8 @@ const probe=new T.CubeCamera(.5,S*2,reflection)
 let glassMesh
 for(const [geo,items] of batch){
  const mesh=new T.InstancedMesh(geo,geo===glassBox?glassMaterial:geo===cube?masonry():geo.stone?stoneMaterial():new T.MeshStandardMaterial(),items.length)
- items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
+ if(items instanceof PartList)items.write(mesh)
+ else items.forEach(([m,c],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,new T.Color(c))})
  if(geo===glassBox)glassMesh=mesh
  mesh.castShadow=mesh.receiveShadow=true;model.add(mesh)
 }
@@ -300,3 +332,6 @@ model.traverse(m=>{
 })
 for(const m of repeated){m.updateMatrix();if(!m.matrix.equals(new T.Matrix4()))continue;const split=splitByTile(m);if(m===glassMesh)glassMesh=split}
 function useTiles(near){for(const [whole,parts] of tiled){whole.visible=!near;parts.visible=near}}
+
+// 고정된 현관 배치를 기준으로 검사와 보행이 같은 후보 목록을 사용한다.
+entrancesAt=makeEntranceIndex(targets)

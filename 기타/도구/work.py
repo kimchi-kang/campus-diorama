@@ -78,7 +78,35 @@ def package(handle):
     run_locked(['bash', TOOLS / 'package.sh'], handle, CAMPUS_PACKAGE_ROOT=str(ROOT))
 
 
+def studio_watch(code):
+    # 한 학교에 감시자 하나만 허용한다. 대기 중에는 학교 잠금을 보유하지 않는다.
+    marker = STATE / (code + '.active')
+    with lock('studio-' + code):
+        with lock('통합'), lock(code):
+            if not marker.exists():
+                sys.exit('해당 학교 등록 필요')
+            token = marker.read_text()
+        print('대기', flush=True)
+        for line in sys.stdin:
+            if line.strip() != '시작':
+                sys.exit('제작 요청 확인')
+            # 이미 실행 중인 atlas 빌드를 기다릴 때 다른 학교를 막지 않는다.
+            with (STATE / (code + '.lock')).open('a') as local:
+                fcntl.flock(local, fcntl.LOCK_EX)
+                if not marker.exists() or marker.read_text() != token:
+                    return
+                print('허용', flush=True)
+                if sys.stdin.readline().strip() != '완료':
+                    return
+            print('대기', flush=True)
+
+
 def main(args):
+    if len(args) == 2 and args[0] == 'studio-watch' and args[1] in SCHOOLS:
+        return studio_watch(args[1])
+    if args[:1] == ['studio'] and args[-1:] == ['--persistent']:
+        sys.exit(subprocess.call(['node', TOOLS / 'studio.cjs', *args[1:]], cwd=ROOT))
+
     if args == ['status']:
         print('진행 중:', ', '.join(active()) or '없음')
         return
@@ -86,11 +114,16 @@ def main(args):
         with lock('통합') as handle:
             package(handle)
         return
-    if args and args[0] in ('atlas', 'thumbs'):
+    if args and args[0] in ('atlas', 'thumbs', 'studio'):
         tool, *codes = args
+        options = []
+        if tool == 'studio':
+            if len(codes) < 2:
+                sys.exit('studio 학교코드 survey | building 동번호 | zone 동번호 [반경m] | full')
+            codes, options = codes[:1], codes[1:]
         if any(c not in SCHOOLS for c in codes) or (tool == 'atlas' and len(codes) > 1):
             sys.exit('학교 코드 확인')
-        cmd = ['node', TOOLS / ('atlas.mjs' if tool == 'atlas' else 'thumbs.cjs'), *codes]
+        cmd = ['node', TOOLS / ('atlas.mjs' if tool == 'atlas' else tool + '.cjs'), *codes, *options]
         handle = lock('통합')
         if codes and active():
             if len(codes) != 1 or codes[0] not in active():
@@ -98,7 +131,7 @@ def main(args):
             local = lock(codes[0])
             handle.close()
             handle = local
-        elif tool == 'atlas' and codes:
+        elif tool in ('atlas', 'studio') and codes:
             sys.exit('먼저 work.py start ' + codes[0] + ' 실행')
         else:
             require_idle()

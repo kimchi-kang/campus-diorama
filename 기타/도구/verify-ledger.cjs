@@ -1,14 +1,12 @@
 const fs=require('fs'),path=require('url').pathToFileURL
-const {launchBrowser}=require('./browser.cjs')
-;(async()=>{
- const browser=await launchBrowser()
+const {launchBrowser,closeScene}=require('./browser.cjs')
+async function ledgerCheck(browser,codes){
+ const page=await browser.newPage({viewport:{width:1152,height:760},locale:'ko-KR'})
  try{
- const page=await browser.newPage({viewport:{width:1152,height:760},locale:'ko-KR'});page.on('pageerror',e=>{console.log('빠른중단',e.message);process.exit(1)})
  let failures=[]
  page.on('pageerror',e=>failures.push(e.message))
  page.on('console',m=>{if(m.type()==='error')failures.push(m.text().slice(-150))})
  const {appDir,session}=require('./build-paths.cjs')
- const codes=process.argv.slice(2)
  if(codes.length>1&&codes.some(session))throw Error('병렬 검사는 학교별로 따로 실행하세요.')
  const root=appDir(codes[0])+'/',shots=codes[0]&&session(codes[0])?root+'검사화면/':require('path').join(__dirname,'../검사화면/')
  fs.mkdirSync(shots,{recursive:true})
@@ -22,12 +20,38 @@ const {launchBrowser}=require('./browser.cjs')
  ledger(entries,links)
  for(const id of codes.length?codes:entries.keys()){
  if(!entries.has(id))throw Error('미등록 검사 대상 '+id)
+ const access=require('./access-cache.cjs'),before=access.snapshot(id,true)
  const num=entries.get(id).sample
- await page.goto('about:blank')
+ // 첫 학교는 원장과 주소가 다르다. 이후에는 해시만 바뀌므로 탭을 초기화한다.
+ if(page.url().split('#')[0]===path(root+'index.html').href)await page.goto('about:blank')
  await page.goto(path(root+'index.html').href+'#'+id+'/b'+num,{timeout:25000})
  await page.waitForFunction(id=>window.CAMPUS?.id===id&&typeof frame==='function'&&frame.live,id,{timeout:25000});await page.waitForTimeout(420)
- const roads=await page.evaluate(require('./road-check.cjs').scanRoads)
- fs.writeFileSync(shots+'roads-'+id+'.json',JSON.stringify(roads))
+ if(before&&!failures.length)access.remember(id,before,await page.evaluate(()=>targets.map(t=>({door:t.door,entry:t.entry}))))
+ const precision=await page.evaluate(()=>{
+  const ramps=[],wrong=[]
+  for(const row of measured.fixtures||[])if(row.kind==='garage'){
+   const [x,z]=row.at,a=(row.angle||0)*Math.PI/180
+   const samples=[]
+   for(let i=0;i<=10;i++){
+    const u=row.length*i/10,X=x+Math.cos(a)*u,Z=z+Math.sin(a)*u
+    const expected=row.startY-row.drop*i/10
+    const delta=level(X,Z)-expected
+    if(!Number.isFinite(delta))throw Error('진입부 높이 오류 '+row.id)
+    samples.push({x:X,z:Z,delta,walk:stepHeight(X,Z),blocked:i<10&&!free(X,Z)})
+   }
+   ramps.push({id:row.id,samples})
+  }
+  for(const [i,[w,,o]] of D.roads.entries()){
+   if(campusSpec.hidden(o))continue
+   if(o?.kind==='road'&&!campusSpec.vehicle(w,o)||['steps','foot','footway','cycleway','pedestrian','path','plaza'].includes(o?.kind)&&campusSpec.vehicle(w,o))wrong.push(i)
+  }
+  return {ramps,wrong}
+ })
+ if(precision.wrong.length)failures.push('길 분류 불일치 '+precision.wrong)
+ if(precision.ramps.some(r=>r.samples.some(s=>s.blocked||Math.abs(s.delta)>.15)))failures.push('진입로 높이 또는 통행 재검토 '+id)
+ fs.writeFileSync(shots+'precision-'+id+'.json',JSON.stringify(precision))
+ const roads=await page.evaluate(require('./road-check.cjs').scanRoads,'json')
+ fs.writeFileSync(shots+'roads-'+id+'.json',roads.json)
  console.log(id,'포장 실측·현장 재확인 후보',roads.summary)
  const result=await page.evaluate(()=>{
  const invalid=targets.filter(t=>!Number.isFinite(t.top+t.entry[0]+t.entry[1])).length
@@ -74,5 +98,39 @@ const {launchBrowser}=require('./browser.cjs')
  await page.waitForTimeout(280)
  }
  if(failures.length)throw Error(JSON.stringify(failures))
- }finally{await browser.close()}
-})()
+ return codes.length?codes:[...entries.keys()]
+ }finally{await closeScene(page)}
+}
+async function runChecks(browser,codes,mode,ledger=ledgerCheck,screen=require('./ui-check.cjs').checkScreen,measure=false){
+ codes=[...new Set(codes)]
+ const ids=await ledger(browser,codes)
+ if(!mode)return
+ // 한 기기의 실패로 다른 학교의 검사가 사라지지 않게 하되 마감은 실패로 유지한다.
+ const failures=[]
+ for(const code of ids){
+  if(!codes.length)require('./build-paths.cjs').appDir()
+  for(const kind of mode==='--with-pc'?['desk']:['desk','phone']){
+   try{await screen(browser,kind,code,undefined,measure)}
+   catch(e){
+    failures.push(code+' '+kind+' '+e.message)
+    if(browser.isConnected?.()===false)throw e
+   }
+  }
+ }
+ if(failures.length)throw Error(failures.join('\n'))
+}
+module.exports={runChecks}
+if(require.main===module)(async()=>{
+ const raw=process.argv.slice(2),args=raw.filter(v=>!v.startsWith('--'))
+ const flags=raw.filter(v=>v.startsWith('--'))
+ const mode=flags.find(v=>v==='--with-ui'||v==='--with-pc')
+ if(flags.some(v=>![mode,'--diagnose','--profile'].includes(v))||new Set(flags).size!==flags.length)
+  throw Error('학교코드 [--with-ui|--with-pc] [--diagnose] [--profile]')
+ const paths=require('./build-paths.cjs'),measure=flags.includes('--profile')
+ const final=!!mode&&args.length===1&&process.env.CAMPUS_REVIEW_FINAL===args[0]
+ paths.inspection(args,flags.includes('--diagnose'),final)
+ if(measure&&(!mode||!process.env.CAMPUS_PROFILE?.trim()||(!final&&args.some(paths.session))))
+  throw Error('성능 측정은 최종 기기 검사에만 --profile과 CAMPUS_PROFILE 경로를 함께 지정하세요.')
+ const browser=await launchBrowser()
+ try{await runChecks(browser,args,mode,undefined,undefined,measure)}finally{await browser.close()}
+})().catch(e=>{console.error(e.message);process.exitCode=1})

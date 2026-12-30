@@ -185,7 +185,13 @@ function outline(i){
 const marker=new T.Mesh(new T.RingGeometry(.34,.5,36).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xd91f5e,transparent:true,opacity:.95,toneMapped:false}));marker.visible=false;scene.add(marker)
 
 // 이동 판정. 벽에 비스듬히 부딪히면 벽을 따라 미끄러진다.
-function free(a,b){return inside(D.edge,a,b)&&!solid.some(q=>inside(q[2],a,b)&&!q[3].some(h=>inside(h,a,b))&&!passages[D.buildings.indexOf(q)]?.some(h=>inside(h,a,b)))&&!blueprint.posts?.some(q=>Math.hypot(q[0]-a,q[1]-b)<q[2])}
+// 보행 중에는 현재 칸에 걸친 윤곽만 검사한다. 열린 통로와 안뜰은 그대로 대조한다.
+const walkBoundary=boundaryRows(D.edge)
+const nearbyWall=campusSpec.spatial(solid,q=>{
+ const x=q[2].map(p=>p[0]),z=q[2].map(p=>p[1])
+ return [Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]
+})
+function free(a,b){return walkBoundary(a,b)&&!fixedObstacle(a,b)&&!nearbyWall(a,b,q=>inside(q[2],a,b)&&!q[3].some(h=>inside(h,a,b))&&!passages[D.buildings.indexOf(q)]?.some(h=>inside(h,a,b)))&&!blueprint.posts?.some(q=>Math.hypot(q[0]-a,q[1]-b)<q[2])}
 function slide(a,b){
  if(free(a,b)){cx=a;cz=b}else if(free(a,cz))cx=a;else if(free(cx,b))cz=b;else return false
  dirty=true;return true
@@ -528,21 +534,48 @@ function pinCard(){
 }
 
 // 걷기용 작은 지도
-const mini=$('mini').getContext('2d'),MS=2.2,atlasMap=(()=>{
- const g=surface(Math.ceil(S*MS));g.scale(MS,MS);g.translate(half,half);g.lineJoin=g.lineCap='round'
+const mini=$('mini').getContext('2d'),MS=2.2
+const mapPixels=Math.ceil(S*MS),mapWindow=Math.min(1024,mapPixels)
+let mapLeft=0,mapTop=0,mapCanvas=null
+// 전역 캔버스에 직접 그리는 학교 설계는 동일한 좌표계와 전체 캔버스를 유지한다.
+function paintMiniBase(size,left,top){
+ const g=surface(size)
+ g.translate(-left,-top);g.scale(MS,MS);g.translate(half,half);g.lineJoin=g.lineCap='round'
  g.fillStyle='#d9dfc8';g.fillRect(-half,-half,S,S)
  for(const [kind,p] of D.areas){line(g,p);g.fillStyle={water:'#9cc3cc',pitch:'#a9c79a',track:'#d9a48d',parking:'#cfcfc8',sand:'#e2cfa6'}[kind]||'#c6d3ae';g.fill()}
- for(const [w,p,o] of D.roads){if(o?.kind==='underground'||p.length<2)continue;line(g,p);g.lineWidth=Math.max(1.6,w);g.strokeStyle=w<4?'#efece2':'#fff';g.stroke()}
+ for(const [w,p,o] of D.roads){if(campusSpec.hidden(o)||p.length<2)continue;g.strokeStyle=!campusSpec.vehicle(w,o)?'#efece2':'#fff';campusSpec.stroke(g,p,w,o,0,1.6)}
  for(const [,,p,h] of D.buildings){line(g,p);g.closePath();for(const q of h)line2(g,q);g.fillStyle='#5a6360';g.fill('evenodd')}
  return g.canvas
-})()
+}
+// 전용 설계가 getContext로 추가 도형을 그리면 첫 접근 때 전체 지도를 준비한다.
+const atlasMap={
+ getContext(...args){
+  if(!mapCanvas||mapCanvas.width!==mapPixels){
+   mapCanvas=paintMiniBase(mapPixels,0,0);mapLeft=mapTop=0
+  }
+  return mapCanvas.getContext(...args)
+ }
+}
+function miniRegion(x,y,width){
+ if(mapCanvas?.width===mapPixels)return mapCanvas
+ const last=mapPixels-mapWindow
+ const outside=(p,start)=>(p<start+2&&start>0)||(p+width>start+mapWindow-2&&start<last)
+ if(!mapCanvas||outside(x,mapLeft)||outside(y,mapTop)){
+  const origin=p=>Math.max(0,Math.min(last,Math.floor(p+(width-mapWindow)/2)))
+  mapLeft=origin(x);mapTop=origin(y)
+  mapCanvas=paintMiniBase(mapWindow,mapLeft,mapTop)
+ }
+ return mapCanvas
+}
 function line2(g,p){p.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath()}
 const MW=200,MR=88
 let placeTimer=0
 function miniMap(){
  const d=2,k=MW*d/(MR*2)
  mini.setTransform(1,0,0,1,0,0);mini.clearRect(0,0,MW*d,MW*d);mini.fillStyle='#cdd4bd';mini.fillRect(0,0,MW*d,MW*d)
- mini.drawImage(atlasMap,(cx-MR+half)*MS,(cz-MR+half)*MS,MR*2*MS,MR*2*MS,0,0,MW*d,MW*d)
+ const x0=(cx-MR+half)*MS,y0=(cz-MR+half)*MS,size=MR*2*MS
+ const localMap=miniRegion(x0,y0,size)
+ mini.drawImage(localMap,x0-mapLeft,y0-mapTop,size,size,0,0,MW*d,MW*d)
  if(goal){mini.fillStyle='#d91f5e';mini.beginPath();mini.arc((goal[0]-cx+MR)*k,(goal[1]-cz+MR)*k,7,0,7);mini.fill()}
  mini.translate(MW,MW);mini.rotate(-angle)
  mini.fillStyle='#d91f5e40';mini.beginPath();mini.moveTo(0,0);mini.arc(0,0,78,-Math.PI/2-.55,-Math.PI/2+.55);mini.fill()
@@ -579,6 +612,20 @@ function stickEnd(){stick.id=null;stick.x=stick.y=0;$('knob').style.transform=''
 stickHome();addEventListener('resize',()=>stickHome())
 
 let previous=0,speedX=0,speedZ=0
+// 정지 시 입력에 즉시 깨어난다. 학교 전용 후처리의 지연 갱신도 놓치지 않는다.
+let frameId=0,restTimer=0
+function requestDraw(){
+ if(restTimer)previous=performance.now()-16
+ clearTimeout(restTimer);restTimer=0
+ if(!frameId&&!document.hidden)frameId=requestAnimationFrame(t=>{frameId=0;frame(t)})
+}
+for(const name of ['pointerdown','pointermove','pointerup','keydown','keyup','wheel','resize','click','input','touchmove']){
+ addEventListener(name,e=>{if(name!=='pointermove'||e.buttons||walking)requestDraw()},{capture:true,passive:true})
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(restTimer);cancelAnimationFrame(frameId);frameId=0}
+ else{previous=performance.now();dirty=true;requestDraw()}
+})
 function frame(t){
  const dt=Math.min(.08,(t-previous)/1000);previous=t
  if(glide){
@@ -612,8 +659,10 @@ function frame(t){
  const x=down('ArrowRight','KeyD')-down('ArrowLeft','KeyA'),z=down('ArrowDown','KeyS')-down('ArrowUp','KeyW'),r=down('KeyE')-down('KeyQ'),q=down('Equal','NumpadAdd')-down('Minus','NumpadSubtract')
  if(x||z||r||q){glide=null;const f=span*dt*1.1;cx=clamp(cx+f*(x*Math.cos(angle)+z*Math.sin(angle)),-half,half);cz=clamp(cz+f*(-x*Math.sin(angle)+z*Math.cos(angle)),-half,half);angle+=r*dt*1.4;zoom=clamp(zoom*Math.exp(q*dt*1.6),ZMIN,ZMAX);dirty=true}
  }
+ const active=dirty||turn||glide||transit||coast||zooming||keys.size||fingers.size||walking&&(goal||drift>.02||stick.id!==null||Math.hypot(speedX,speedZ)>.05)
  if(dirty)draw()
- requestAnimationFrame(frame)
+ if(active)requestDraw()
+ else if(!document.hidden)restTimer=setTimeout(requestDraw,160)
 }
 R.shadowMap.needsUpdate=true
 // 주소: #학교, #학교/walk, #학교/library, #학교/b건물번호
@@ -622,4 +671,4 @@ const route=location.hash.split('/')[1]||''
 if(/^b[0-9]+$/.test(route)){const i=+route.slice(1);if(targets[i]){choose(i);walk()}}
 if(route==='walk')walk()
 if(route==='library'){choose(targets.findIndex(b=>b.library));walk()}
-draw();frame.live=true;requestAnimationFrame(t=>{previous=t;frame(t)})
+draw();frame.live=true;previous=performance.now();requestDraw()
