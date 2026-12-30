@@ -132,6 +132,66 @@ function refineTerrain(geo,l=0,t=0,cols=GN,rows=GN){
  geo.setIndex(new T.BufferAttribute(idx,1))
 }
 
+// 잘게 나눈 지면에서 평평한 칸을 합친다. 높이 3mm와 음영 차이를 넘는 곳은 그대로 두고, 맞닿은 칸의 점을 공유해 틈을 막는다.
+function thinTerrain(geo,eps=.003,bend=.03){
+ if(!localCells)return
+ const P=geo.attributes.position.array,U=geo.attributes.uv.array,N=geo.attributes.normal.array,old=geo.index.array
+ const used=new Set(),leaves=[],unit=5040
+ // n은 5040의 약수가 아니어도 되도록 반올림한 격자 위치를 공통 열쇠로 쓴다.
+ const key=(t,u,v)=>(t.x*unit+Math.round(u*unit/t.n))*(GN*unit+1)+t.z*unit+Math.round(v*unit/t.n)
+ let next=(GN+1)**2
+ for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){
+  const t=localCells.get(j*GN+i)
+  if(!t)continue
+  const n=t.n,at=(u,v)=>next+v*(n+1)+u
+  const flat=(l,r,a,b)=>{
+   const A=at(l,a),B=at(r,a),C=at(l,b),D=at(r,b)
+   for(let v=a;v<=b;v++)for(let u=l;u<=r;u++){
+    // 원래 격자와 같은 대각선으로 나눈 두 삼각형에서 보간한다.
+    const f=(u-l)/(r-l),g=(v-a)/(b-a),low=f+g<=1,q=at(u,v)*3
+    const mix=(Z,k)=>low?Z[A*3+k]*(1-f-g)+Z[B*3+k]*f+Z[C*3+k]*g:Z[D*3+k]*(f+g-1)+Z[C*3+k]*(1-f)+Z[B*3+k]*(1-g)
+    if(Math.abs(P[q+1]-mix(P,1))>eps)return false
+    for(let k=0;k<3;k++)if(Math.abs(N[q+k]-mix(N,k))>bend)return false
+   }
+   return true
+  }
+  const split=(l,r,a,b)=>{
+   if(r-l===1&&b-a===1||flat(l,r,a,b)){
+    leaves.push([t,next,l,r,a,b])
+    for(const [u,v] of [[l,a],[r,a],[l,b],[r,b]])used.add(key(t,u,v))
+    return
+   }
+   const m=r-l>1?l+r>>1:0,h=b-a>1?a+b>>1:0
+   for(const [c,d] of m?[[l,m],[m,r]]:[[l,r]])for(const [e,f] of h?[[a,h],[h,b]]:[[a,b]])split(c,d,e,f)
+  }
+  split(0,n,0,n)
+  next+=(n+1)**2
+ }
+ const idx=[],place=new Int32Array(P.length/3).fill(-1),keep=[]
+ const point=q=>{if(place[q]<0){place[q]=keep.length;keep.push(q)}idx.push(place[q])}
+ // 나누지 않은 바탕 칸은 원래 삼각형을 쓴다.
+ const base=(GN+1)**2
+ for(let i=0;i<old.length;i+=3)if(old[i]<base)for(let k=0;k<3;k++)point(old[i+k])
+ for(const [t,start,l,r,a,b] of leaves){
+  const at=(u,v)=>start+v*(t.n+1)+u
+  // 꼭짓점에서 두 변을 따라 이웃이 쓰는 점을 모으고 대각선까지 지그재그로 잇는다.
+  const leg=(u,v,du,dv,n)=>{const p=[];for(let k=0;k<=n;k++)if(!k||k===n||used.has(key(t,u+du*k,v+dv*k)))p.push([at(u+du*k,v+dv*k),k/n]);return p}
+  for(const [p,q] of [[leg(l,a,1,0,r-l),leg(l,a,0,1,b-a)],[leg(r,b,-1,0,r-l),leg(r,b,0,-1,b-a)]]){
+   let x=1,y=1
+   point(p[0][0]);point(q[1][0]);point(p[1][0])
+   while(x<p.length-1||y<q.length-1){
+    point(p[x][0]);point(q[y][0])
+    if(y===q.length-1||x<p.length-1&&p[x+1][1]<=q[y+1][1])point(p[++x][0])
+    else point(q[++y][0])
+   }
+  }
+ }
+ const xyz=new Float32Array(keep.length*3),nor=new Float32Array(keep.length*3),tex=new Float32Array(keep.length*2)
+ keep.forEach((q,i)=>{for(let k=0;k<3;k++){xyz[i*3+k]=P[q*3+k];nor[i*3+k]=N[q*3+k]}tex[i*2]=U[q*2];tex[i*2+1]=U[q*2+1]})
+ geo.setAttribute('position',new T.BufferAttribute(xyz,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('uv',new T.BufferAttribute(tex,2))
+ geo.setIndex(new T.BufferAttribute(new Uint32Array(idx),1))
+}
+
 function shapeGround(){
  localCells=null
  if(Object.keys(land.rise).length||land.plateau.length)GN=480

@@ -1736,31 +1736,19 @@ function makePavement(group,fields,flags,lower,ramps,aprons){
  // 종단 보정선이 지나는 지형 타일은 같은 분할선과 대각선을 사용한다.
  // 한 평면에 놓인 국소 격자의 내부만 합친다. 경계점 높이는 원래 지면 삼각형에서 다시 읽는다.
  const tileWidth=D.size/GN,origin=-D.size/2,offset=i=>origin+i*tileWidth,index=x=>Math.floor((x-origin)/tileWidth)
- const grids=new Map(),sideTiles=new Set()
+ const sideTiles=new Set()
  for(const sheet of sheets)if(sheet.curb||sheet.finish?.height){
   const [a,b,c,d]=limits(sheet.p)
   for(let j=index(b);j<=index(d);j++)for(let i=index(a);i<=index(c);i++)sideTiles.add(j*GN+i)
  }
- function gridSize(i,j){
-  const k=j*GN+i,tile=localCells?.get(k)
-  if(!tile)return 1
-  if(grids.has(k))return grids.get(k)
-  const {n,y}=tile,s=n+1
-  // 정점별 보간 오차가 0.25mm 이내이면 두 삼각형의 공통 평면을 유지한다.
-  function same(res){
-   const m=n/res
-   for(let b=0;b<n;b+=m)for(let a=0;a<n;a+=m){
-    const u=b*s+a,h=y[u],r=y[u+m],d=y[u+m*s],e=y[u+m*s+m]
-    for(let v=0;v<=m;v++)for(let w=0;w<=m;w++){
-     const t=w+v<=m?h+((r-h)*w+(d-h)*v)/m:e+((d-e)*(m-w)+(r-e)*(m-v))/m
-     if(Math.abs(y[u+v*s+w]-t)>.00025)return false
-    }
-   }
-   return true
+ // 굽은 부분만 더 나눈다. 원래 지면 삼각형과 1mm 안에서 같은 칸은 통째로 쓴다.
+ function flatBlock({n,y},a,b,m){
+  const s=n+1,u=b*s+a,h=y[u],r=y[u+m],d=y[u+m*s],e=y[u+m*s+m]
+  for(let v=0;v<=m;v++)for(let w=0;w<=m;w++){
+   const t=w+v<=m?h+((r-h)*w+(d-h)*v)/m:e+((d-e)*(m-w)+(r-e)*(m-v))/m
+   if(Math.abs(y[u+v*s+w]-t)>.001)return false
   }
-  let r=1
-  while(r<n&&!same(r))r*=2
-  grids.set(k,r);return r
+  return true
  }
  // 지형 격자선에 걸친 부분만 쪼갠다. 길고 비스듬한 대지도 빈 칸을 모두 훑지 않는다.
  function divide(p,axis,start,size,lo,hi,emit){
@@ -1833,13 +1821,21 @@ function makePavement(group,fields,flags,lower,ramps,aprons){
    }
   }
   grid(p,origin,origin,tileWidth,(poly,i,j)=>{
-   const x=offset(i),z=offset(j),n=Math.max(gridSize(i,j),sideTiles.has(j*GN+i)?4:1),size=tileWidth/n
-   const visit=(q,u,v)=>{
-    const [a,b]=split(q,1,1,-x-z-size*(1+u+v))
-    emit(a);emit(b)
+   const x=offset(i),z=offset(j),key=j*GN+i,tile=localCells?.get(key),least=sideTiles.has(key)?4:1
+   const n=Math.max(tile?.n||1,least),size=tileWidth/n,fine=tile?n/tile.n:n
+   function visit(q,u,v,m){
+    if(q.length<3)return
+    if(m===1||m<=n/least&&(m<=fine||flatBlock(tile,u/fine,v/fine,m/fine))){
+     const [a,b]=split(q,1,1,-x-z-size*(m+u+v))
+     emit(a);emit(b);return
+    }
+    const h=m/2,[right,left]=split(q,1,0,-x-size*(u+h))
+    for(const [part,k] of [[left,u],[right,u+h]])if(part.length>2){
+     const [down,up]=split(part,0,1,-z-size*(v+h))
+     visit(up,k,v,h);visit(down,k,v+h,h)
+    }
    }
-   if(n===1)visit(poly,0,0)
-   else grid(poly,x,z,size,visit)
+   visit(poly,0,0,n)
   })
  }
  for(const sheet of sheets)send(sheet)

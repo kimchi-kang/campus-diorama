@@ -32,7 +32,7 @@ if where:
     print('공개용 파일', len(files) + 2)
 else:
     files += sorted(Path('기타/도구/검사').glob('*.test.cjs'))
-    files += [APP / n for n in BUILT] + [Path('기타/README.md')] + sorted(Path('전체지침').glob('*.md')) + sorted(Path('학교별').glob('*/이어서하기.md'))
+    files += [APP / n for n in BUILT] + [Path('기타/README.md')] + sorted(Path('전체지침').glob('*.md')) + sorted(p for n in ('이어서하기', '대상별현황', '작업기록') for p in Path('학교별').glob(f'*/{n}.md'))
     with tempfile.TemporaryDirectory(dir='기타') as t:
         made = Path(t, f'Campus-{sum(p.suffix == ".jpg" for p in files)}.zip')
         with zipfile.ZipFile(made, 'w', zipfile.ZIP_DEFLATED) as z:

@@ -65,6 +65,7 @@ const plane=new T.PlaneGeometry(S,S,GN,GN).rotateX(-Math.PI/2),pos=plane.attribu
 for(let i=0;i<pos.count;i++)pos.setY(i,level(pos.getX(i),pos.getZ(i)))
 refineTerrain(plane)
 plane.computeVertexNormals()
+thinTerrain(plane)
 const lawnMat=new T.MeshStandardMaterial({map:groundTex,alphaMap:cut,alphaTest:.5,roughness:.98,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2})
 lawnMat.onBeforeCompile=s=>{
  s.vertexShader='varying vec2 vLawn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLawn=(modelMatrix*vec4(position,1.)).xz;')
@@ -331,7 +332,54 @@ model.traverse(m=>{
  if(m.count*(m.geometry.index||m.geometry.attributes.position).count/3>20000)repeated.push(m)
 })
 for(const m of repeated){m.updateMatrix();if(!m.matrix.equals(new T.Matrix4()))continue;const split=splitByTile(m);if(m===glassMesh)glassMesh=split}
-function useTiles(near){for(const [whole,parts] of tiled){whole.visible=!near;parts.visible=near}}
+// 넓은 지면과 포장은 원래 메시를 남겨 두고, 가까이 볼 때만 같은 정점을 100m 구역별 색인으로 나눠 화면 밖을 건너뛴다.
+// 학교별 코드가 걷기 전에 고친 지면도 반영하도록 지면은 처음 보일 때, 포장은 여는 동안 나눈다.
+const sheets=new Map()
+function splitSheet(mesh){
+ const g=mesh.geometry,P=g.attributes.position.array,I=g.index?.array,n=(I?I.length:P.length/3)/3,size=100
+ // 구역 번호를 세어 한 번에 늘어놓는다. 처음 확대할 때 화면이 멈칫하지 않게 객체를 만들지 않는다.
+ const ids=new Map(),cell=new Uint16Array(n),count=[],box=[]
+ for(let i=0,k=0;i<n;i++,k+=3){
+  const a=(I?I[k]:k)*3,b=(I?I[k+1]:k+1)*3,c=(I?I[k+2]:k+2)*3
+  const key=Math.floor((P[a]+P[b]+P[c])/3/size)*4096+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/size)
+  let q=ids.get(key)
+  if(q===undefined){ids.set(key,q=count.length);count.push(0);box.push([1e9,1e9,1e9,-1e9,-1e9,-1e9])}
+  cell[i]=q;count[q]++
+  const B=box[q]
+  for(const v of [a,b,c])for(let d=0;d<3;d++){const h=P[v+d];if(h<B[d])B[d]=h;if(h>B[d+3])B[d+3]=h}
+ }
+ const start=[0];for(const c of count)start.push(start.at(-1)+c)
+ const next=start.slice(),order=new Uint32Array(n*3)
+ for(let i=0,k=0;i<n;i++,k+=3){const o=next[cell[i]]++*3;order[o]=I?I[k]:k;order[o+1]=I?I[k+1]:k+1;order[o+2]=I?I[k+2]:k+2}
+ const index=new T.BufferAttribute(order,1),group=new T.Group()
+ count.forEach((c,q)=>{
+  const part=new T.BufferGeometry(),B=box[q]
+  for(const [name,a] of Object.entries(g.attributes))part.setAttribute(name,a)
+  part.setIndex(index);part.setDrawRange(start[q]*3,c*3)
+  part.boundingBox=new T.Box3(new T.Vector3(B[0],B[1],B[2]),new T.Vector3(B[3],B[4],B[5]));part.boundingSphere=part.boundingBox.getBoundingSphere(new T.Sphere())
+  const m=new T.Mesh(part,mesh.material);m.receiveShadow=mesh.receiveShadow;m.renderOrder=mesh.renderOrder;m.raycast=()=>{};group.add(m)
+ })
+ mesh.updateWorldMatrix(true,false);group.matrixAutoUpdate=false;group.matrix.copy(mesh.matrixWorld);group.visible=false;scene.add(group)
+ return {geometry:g,group}
+}
+const seen=m=>{for(;m;m=m.parent)if(!m.visible)return false;return true}
+function useSheets(near){
+ if(typeof pavement==='undefined')return
+ for(const root of [pavement,pavement.walkOnly])for(const m of root.children){
+  let s=sheets.get(m)
+  const show=near&&seen(m)
+  if(show&&s?.geometry!==m.geometry){
+   if(!m.isMesh||m.isInstancedMesh||m===pavement.curbs||m.castShadow||m.children.length||!m.frustumCulled||Array.isArray(m.material)||m.material.transparent)continue
+   if((m.geometry.index||m.geometry.attributes.position).count<60000)continue
+   if(s)scene.remove(s.group)
+   sheets.set(m,s=splitSheet(m))
+  }
+  if(!s)continue
+  s.group.visible=show;m.layers.mask=show?0:1
+ }
+}
+function useTiles(near){for(const [whole,parts] of tiled){whole.visible=!near;parts.visible=near};useSheets(near)}
+useSheets(true);useSheets(false)
 
 // 고정된 현관 배치를 기준으로 검사와 보행이 같은 후보 목록을 사용한다.
 entrancesAt=makeEntranceIndex(targets)
